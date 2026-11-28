@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Waktu pembuatan: 24 Nov 2026 pada 13.35
+-- Waktu pembuatan: 28 Nov 2026 pada 17.20
 -- Versi server: 10.4.32-MariaDB
 -- Versi PHP: 8.2.12
 
@@ -152,7 +152,8 @@ INSERT INTO `detail_keranjang` (`id_detail_keranjang`, `id_keranjang`, `id_produ
 (5, 5, 4, NULL, 1, '2026-10-18 07:41:12'),
 (6, 6, 4, NULL, 1, '2026-10-18 07:52:00'),
 (7, 7, 3, NULL, 1, '2026-10-18 13:43:20'),
-(8, 8, 3, NULL, 3, '2026-11-23 12:50:07');
+(8, 8, 3, NULL, 1, '2026-11-23 12:50:07'),
+(9, 9, 3, NULL, 1, '2026-11-28 16:06:39');
 
 -- --------------------------------------------------------
 
@@ -194,7 +195,9 @@ INSERT INTO `detail_pesanan` (`id_detail_pesanan`, `id_pesanan`, `id_produk`, `j
 (3, 3, 3, 1, 13999000.00, 13999000.00),
 (4, 4, 4, 1, 7498998.00, 7498998.00),
 (5, 5, 4, 1, 7498998.00, 7498998.00),
-(6, 6, 3, 1, 13999000.00, 13999000.00);
+(6, 6, 3, 1, 13999000.00, 13999000.00),
+(7, 7, 3, 1, 13999000.00, 13999000.00),
+(8, 8, 3, 1, 13999000.00, 13999000.00);
 
 -- --------------------------------------------------------
 
@@ -92355,7 +92358,9 @@ INSERT INTO `keranjang` (`id_keranjang`, `id_user`, `tanggal_dibuat`, `status_ke
 (5, 2, '2026-10-18 07:39:26', 'checkout'),
 (6, 2, '2026-10-18 07:41:41', 'checkout'),
 (7, 2, '2026-10-18 07:52:18', 'checkout'),
-(8, 2, '2026-10-18 13:44:30', 'aktif');
+(8, 2, '2026-10-18 13:44:30', 'checkout'),
+(9, 2, '2026-11-28 12:53:02', 'checkout'),
+(10, 2, '2026-11-28 16:06:54', 'aktif');
 
 -- --------------------------------------------------------
 
@@ -92424,7 +92429,9 @@ INSERT INTO `pembayaran` (`id_pembayaran`, `id_pesanan`, `id_bank`, `metode_pemb
 (3, 3, 1, 'transfer', NULL, 14014000.00, 'menunggu'),
 (4, 4, 1, 'transfer', NULL, 7513998.00, 'menunggu'),
 (5, 5, 1, 'transfer', NULL, 7513998.00, 'menunggu'),
-(6, 6, NULL, 'cod', NULL, 14014000.00, 'menunggu');
+(6, 6, NULL, 'cod', NULL, 14014000.00, 'menunggu'),
+(7, 7, NULL, 'cod', NULL, 14014000.00, 'menunggu'),
+(8, 8, NULL, 'cod', NULL, 14014000.00, 'menunggu');
 
 -- --------------------------------------------------------
 
@@ -92466,7 +92473,38 @@ INSERT INTO `pengiriman` (`id_pengiriman`, `id_pesanan`, `id_ekspedisi`, `no_res
 (3, 3, 5, 'TEST-EM-0003', '2026-10-18 07:57:41', NULL, 'dikirim'),
 (4, 4, 5, NULL, NULL, NULL, 'dikemas'),
 (5, 5, 5, NULL, NULL, NULL, 'menunggu'),
-(6, 6, 6, NULL, NULL, NULL, 'menunggu');
+(6, 6, 6, NULL, NULL, NULL, 'menunggu'),
+(7, 7, 5, NULL, NULL, NULL, 'menunggu'),
+(8, 8, 5, NULL, NULL, NULL, 'menunggu');
+
+-- --------------------------------------------------------
+
+--
+-- Struktur dari tabel `permohonan_pembatalan`
+--
+
+CREATE TABLE `permohonan_pembatalan` (
+  `id_pembatalan` int(10) UNSIGNED NOT NULL,
+  `id_pesanan` int(10) UNSIGNED NOT NULL,
+  `id_user` int(10) UNSIGNED NOT NULL,
+  `alasan` varchar(255) NOT NULL,
+  `keterangan` text DEFAULT NULL,
+  `status_pembatalan` enum('menunggu','disetujui','ditolak') NOT NULL DEFAULT 'menunggu',
+  `id_admin` int(10) UNSIGNED DEFAULT NULL,
+  `alasan_penolakan` text DEFAULT NULL,
+  `tanggal_pengajuan` datetime NOT NULL DEFAULT current_timestamp(),
+  `tanggal_diproses` datetime DEFAULT NULL,
+  `created_at` datetime DEFAULT current_timestamp(),
+  `updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data untuk tabel `permohonan_pembatalan`
+--
+
+INSERT INTO `permohonan_pembatalan` (`id_pembatalan`, `id_pesanan`, `id_user`, `alasan`, `keterangan`, `status_pembatalan`, `id_admin`, `alasan_penolakan`, `tanggal_pengajuan`, `tanggal_diproses`, `created_at`, `updated_at`) VALUES
+(1, 7, 2, 'Salah memilih produk', 'Ingin membatalkan pesanan', 'disetujui', 1, NULL, '2026-11-28 15:59:52', '2026-11-28 16:03:20', '2026-11-28 15:59:52', '2026-11-28 16:03:20'),
+(2, 8, 2, 'Ingin mengganti pesanan', 'Kayanya salah ukuran', 'ditolak', 1, 'Permohonan pembatalan ditolak karena pesanan sedang diproses untuk pembayaran.', '2026-11-28 16:07:29', '2026-11-28 16:08:57', '2026-11-28 16:07:29', '2026-11-28 16:08:57');
 
 -- --------------------------------------------------------
 
@@ -92495,7 +92533,9 @@ INSERT INTO `pesanan` (`id_pesanan`, `id_user`, `id_alamat`, `alamat_pengiriman_
 (3, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-10-18 07:39:25', 14014000.00, 'selesai', 15000.00),
 (4, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-10-18 07:41:40', 7513998.00, 'selesai', 15000.00),
 (5, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-10-18 07:52:18', 7513998.00, 'selesai', 15000.00),
-(6, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-10-18 13:44:30', 14014000.00, 'selesai', 15000.00);
+(6, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-10-18 13:44:30', 14014000.00, 'selesai', 15000.00),
+(7, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-11-28 12:53:02', 14014000.00, 'dibatalkan', 15000.00),
+(8, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-11-28 16:06:53', 14014000.00, 'menunggu_pembayaran', 15000.00);
 
 -- --------------------------------------------------------
 
@@ -92574,7 +92614,7 @@ CREATE TABLE `stok` (
 --
 
 INSERT INTO `stok` (`id_stok`, `id_produk`, `jumlah_stok`, `stok_minimum`, `update_at`) VALUES
-(3, 3, 4, 5, '2026-11-24 12:29:29'),
+(3, 3, 3, 5, '2026-11-28 16:06:53'),
 (4, 4, 2, 1, '2026-11-24 12:09:36');
 
 -- --------------------------------------------------------
@@ -92868,6 +92908,15 @@ ALTER TABLE `pengiriman`
   ADD KEY `id_ekspedisi` (`id_ekspedisi`);
 
 --
+-- Indeks untuk tabel `permohonan_pembatalan`
+--
+ALTER TABLE `permohonan_pembatalan`
+  ADD PRIMARY KEY (`id_pembatalan`),
+  ADD KEY `fk_pembatalan_pesanan` (`id_pesanan`),
+  ADD KEY `fk_pembatalan_user` (`id_user`),
+  ADD KEY `fk_pembatalan_admin` (`id_admin`);
+
+--
 -- Indeks untuk tabel `pesanan`
 --
 ALTER TABLE `pesanan`
@@ -92968,7 +93017,7 @@ ALTER TABLE `brand`
 -- AUTO_INCREMENT untuk tabel `detail_keranjang`
 --
 ALTER TABLE `detail_keranjang`
-  MODIFY `id_detail_keranjang` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id_detail_keranjang` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT untuk tabel `detail_pembelian`
@@ -92980,7 +93029,7 @@ ALTER TABLE `detail_pembelian`
 -- AUTO_INCREMENT untuk tabel `detail_pesanan`
 --
 ALTER TABLE `detail_pesanan`
-  MODIFY `id_detail_pesanan` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id_detail_pesanan` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT untuk tabel `ekspedisi`
@@ -93040,7 +93089,7 @@ ALTER TABLE `kategori`
 -- AUTO_INCREMENT untuk tabel `keranjang`
 --
 ALTER TABLE `keranjang`
-  MODIFY `id_keranjang` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id_keranjang` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT untuk tabel `migrations`
@@ -93052,7 +93101,7 @@ ALTER TABLE `migrations`
 -- AUTO_INCREMENT untuk tabel `pembayaran`
 --
 ALTER TABLE `pembayaran`
-  MODIFY `id_pembayaran` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id_pembayaran` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT untuk tabel `pembelian`
@@ -93064,13 +93113,19 @@ ALTER TABLE `pembelian`
 -- AUTO_INCREMENT untuk tabel `pengiriman`
 --
 ALTER TABLE `pengiriman`
-  MODIFY `id_pengiriman` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id_pengiriman` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+
+--
+-- AUTO_INCREMENT untuk tabel `permohonan_pembatalan`
+--
+ALTER TABLE `permohonan_pembatalan`
+  MODIFY `id_pembatalan` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT untuk tabel `pesanan`
 --
 ALTER TABLE `pesanan`
-  MODIFY `id_pesanan` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id_pesanan` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT untuk tabel `produk`
@@ -93195,6 +93250,14 @@ ALTER TABLE `pembelian`
 ALTER TABLE `pengiriman`
   ADD CONSTRAINT `pengiriman_ibfk_1` FOREIGN KEY (`id_pesanan`) REFERENCES `pesanan` (`id_pesanan`) ON UPDATE CASCADE,
   ADD CONSTRAINT `pengiriman_ibfk_2` FOREIGN KEY (`id_ekspedisi`) REFERENCES `ekspedisi` (`id_ekspedisi`) ON UPDATE CASCADE;
+
+--
+-- Ketidakleluasaan untuk tabel `permohonan_pembatalan`
+--
+ALTER TABLE `permohonan_pembatalan`
+  ADD CONSTRAINT `fk_pembatalan_admin` FOREIGN KEY (`id_admin`) REFERENCES `user` (`id_user`) ON DELETE SET NULL,
+  ADD CONSTRAINT `fk_pembatalan_pesanan` FOREIGN KEY (`id_pesanan`) REFERENCES `pesanan` (`id_pesanan`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_pembatalan_user` FOREIGN KEY (`id_user`) REFERENCES `user` (`id_user`) ON DELETE CASCADE;
 
 --
 -- Ketidakleluasaan untuk tabel `pesanan`
