@@ -5,7 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Pengiriman;
 use Illuminate\Http\Request;
-
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 class PengirimanController extends Controller
 {
     public function index(Request $request)
@@ -69,6 +70,7 @@ class PengirimanController extends Controller
     }
 
    
+
 public function updateStatus(Request $request, string $id)
 {
     $validated = $request->validate([
@@ -79,45 +81,59 @@ public function updateStatus(Request $request, string $id)
         'no_resi' => ['nullable', 'string', 'max:100'],
     ]);
 
-    $pengiriman = Pengiriman::findOrFail($id);
+    $pengiriman = DB::transaction(function () use ($validated, $id) {
 
-    $statusBaru = $validated['status_pengiriman'];
-    $statusLama = $pengiriman->status_pengiriman;
+        $pengiriman = Pengiriman::where('id_pengiriman', $id)
+            ->lockForUpdate()
+            ->firstOrFail();
 
-    $data = [
-        'status_pengiriman' => $statusBaru,
-        'no_resi' => $validated['no_resi'] ?? null,
-    ];
+        $pesanan = \App\Models\Pesanan::where(
+            'id_pesanan',
+            $pengiriman->id_pesanan
+        )->lockForUpdate()->firstOrFail();
 
-    // Catat waktu pertama kali pengiriman berstatus dikirim.
-    if (
-        $statusBaru === 'dikirim' &&
-        $statusLama !== 'dikirim' &&
-        !$pengiriman->tanggal_pengiriman
-    ) {
-        $data['tanggal_pengiriman'] = now();
-    }
+        if ($pesanan->status_pesanan === 'dibatalkan') {
+            throw ValidationException::withMessages([
+                'status_pengiriman' =>
+                    'Pesanan sudah dibatalkan. Status pengiriman tidak dapat diubah.',
+            ]);
+        }
 
-    // Catat waktu pertama kali pesanan berstatus diterima.
-    if (
-        $statusBaru === 'diterima' &&
-        $statusLama !== 'diterima' &&
-        !$pengiriman->tanggal_diterima
-    ) {
-        $data['tanggal_diterima'] = now();
+        $statusBaru = $validated['status_pengiriman'];
+        $statusLama = $pengiriman->status_pengiriman;
 
-        // Jika tanggal pengiriman belum tercatat,
-        // isi juga agar urutan waktunya tetap masuk akal.
-        if (!$pengiriman->tanggal_pengiriman) {
+        $data = [
+            'status_pengiriman' => $statusBaru,
+            'no_resi' => $validated['no_resi'] ?? null,
+        ];
+
+        if (
+            $statusBaru === 'dikirim' &&
+            $statusLama !== 'dikirim' &&
+            !$pengiriman->tanggal_pengiriman
+        ) {
             $data['tanggal_pengiriman'] = now();
         }
-    }
 
-    $pengiriman->update($data);
+        if (
+            $statusBaru === 'diterima' &&
+            $statusLama !== 'diterima' &&
+            !$pengiriman->tanggal_diterima
+        ) {
+            $data['tanggal_diterima'] = now();
+
+            if (!$pengiriman->tanggal_pengiriman) {
+                $data['tanggal_pengiriman'] = now();
+            }
+        }
+
+        $pengiriman->update($data);
+
+        return $pengiriman;
+    });
 
     return redirect()
         ->route('admin.pengiriman.show', $pengiriman->id_pengiriman)
         ->with('success', 'Data pengiriman berhasil diperbarui.');
 }
-
 }

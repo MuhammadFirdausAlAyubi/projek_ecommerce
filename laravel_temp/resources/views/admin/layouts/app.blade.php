@@ -582,6 +582,14 @@
         </a>
 
         <a
+            href="{{ route('admin.pembatalan.index') }}"
+            class="nav-link {{ request()->routeIs('admin.pembatalan.*') ? 'active' : '' }}"
+        >
+            <i class="fa-solid fa-ban"></i>
+            <span>Pembatalan Pesanan</span>
+        </a>
+
+        <a
             href="{{ route('admin.pembayaran.index') }}"
             class="nav-link {{ request()->routeIs('admin.pembayaran.*') ? 'active' : '' }}"
         >

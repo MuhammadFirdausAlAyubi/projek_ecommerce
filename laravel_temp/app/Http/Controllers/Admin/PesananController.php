@@ -76,23 +76,30 @@ class PesananController extends Controller
         return view('admin.pesanan.show', compact('pesanan'));
     }
 
-    public function updateStatus(Request $request, string $id)
-    {
-        $validated = $request->validate([
-            'status_pesanan' => [
-                'required',
-                'in:menunggu_pembayaran,dibayar,diproses,dikirim,selesai,dibatalkan',
-            ],
-        ]);
+    
+public function updateStatus(Request $request, string $id)
+{
+    $validated = $request->validate([
+        'status_pesanan' => [
+            'required',
+            'in:menunggu_pembayaran,dibayar,diproses,dikirim,selesai',
+        ],
+    ]);
 
-        $pesanan = Pesanan::findOrFail($id);
+    $pesanan = Pesanan::findOrFail($id);
 
-        $pesanan->update([
-            'status_pesanan' => $validated['status_pesanan'],
-        ]);
-
+    if ($pesanan->status_pesanan === 'dibatalkan') {
         return redirect()
             ->route('admin.pesanan.show', $pesanan->id_pesanan)
-            ->with('success', 'Status pesanan berhasil diperbarui.');
+            ->with('error', 'Pesanan yang sudah dibatalkan tidak dapat diubah kembali.');
     }
+
+    $pesanan->update([
+        'status_pesanan' => $validated['status_pesanan'],
+    ]);
+
+    return redirect()
+        ->route('admin.pesanan.show', $pesanan->id_pesanan)
+        ->with('success', 'Status pesanan berhasil diperbarui.');
+}
 }

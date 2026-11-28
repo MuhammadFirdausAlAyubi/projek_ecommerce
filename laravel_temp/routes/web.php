@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\AlamatController;
 use App\Http\Controllers\Admin\KeranjangController as AdminKeranjangController;
 use App\Http\Controllers\Admin\PesananController;
+use App\Http\Controllers\Admin\PembatalanPesananController;
 use App\Http\Controllers\Admin\PembayaranController;
 use App\Http\Controllers\Admin\ReturProdukController;
 use App\Http\Controllers\Admin\PengirimanController;
@@ -733,7 +734,11 @@ Route::middleware(['auth', 'user'])->group(function () {
         PesananPelangganController::class,
         'show',
     ])->name('pesanan-saya.show');
-
+    // PENGAJUAN PEMBATALAN PESANAN
+    Route::post('/pesanan-saya/{id}/ajukan-pembatalan', [
+        PesananPelangganController::class,
+        'ajukanPembatalan',
+    ])->name('pesanan-saya.pembatalan.ajukan');
     // RETUR PESANAN - PELANGGAN
     Route::get('/pesanan-saya/{id_pesanan}/retur', [
         ReturPelangganController::class,
@@ -848,7 +853,27 @@ Route::middleware(['auth', 'admin'])
             PembayaranController::class,
             'updateStatus',
         ])->name('pembayaran.updateStatus');
+        
+        // PEMBATALAN PESANAN
+        Route::get('/pembatalan-pesanan', [
+            PembatalanPesananController::class,
+            'index'
+        ])->name('pembatalan.index');
 
+        Route::get('/pembatalan-pesanan/{id}', [
+            PembatalanPesananController::class,
+            'show'
+        ])->name('pembatalan.show');
+
+        Route::put('/pembatalan-pesanan/{id}/setujui', [
+            PembatalanPesananController::class,
+            'setujui'
+        ])->name('pembatalan.setujui');
+
+        Route::put('/pembatalan-pesanan/{id}/tolak', [
+            PembatalanPesananController::class,
+            'tolak'
+        ])->name('pembatalan.tolak');
         // RETUR PRODUK
         Route::get('/retur', [ReturProdukController::class, 'index'])
             ->name('retur.index');

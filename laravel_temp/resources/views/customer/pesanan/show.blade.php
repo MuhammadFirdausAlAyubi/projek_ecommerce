@@ -357,11 +357,12 @@
     }
 
     /* BARIS INFO */
-    .em-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 22px;
-        align-items: stretch;
+   .em-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    align-items: stretch;
+    margin-bottom: 32px;
     }
 
     .em-grid .em-card {
@@ -598,7 +599,75 @@
         font-size: 13px;
         line-height: 1.7;
     }
+    /* PEMBATALAN PESANAN */
+    .em-cancel {
+        border: 1px solid #fecaca;
+        background: #fff7f7;
+    }
 
+    .em-cancel h4 {
+        color: #b42318;
+    }
+
+    .em-cancel select:focus,
+    .em-cancel textarea:focus {
+        outline: none;
+        border-color: #dc2626;
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, .12);
+    }
+
+    .em-cancel .em-submit {
+        background: #dc2626;
+    }
+
+    .em-cancel .em-submit:hover {
+        background: #b91c1c;
+    }
+
+    .em-btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 13px 26px;
+        border: 1px solid #dc2626;
+        border-radius: 12px;
+        background: #fff;
+        color: #dc2626;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .em-btn-cancel:hover {
+        background: #dc2626;
+        color: #fff;
+    }
+
+    .em-cancel-status {
+        margin: 6px 0 18px;
+        padding: 16px;
+        border: 1px solid #fde68a;
+        border-radius: 12px;
+        background: #fffbeb;
+        color: #92400e;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .em-cancel-status.approved {
+        border-color: #bbf7d0;
+        background: #f0fdf4;
+        color: #166534;
+    }
+
+    .em-cancel-status.rejected {
+        border-color: #fecaca;
+        background: #fef2f2;
+        color: #991b1b;
+    }
     /* ULASAN */
     .em-review {
         border: 1px solid #dbeafe;
@@ -725,6 +794,31 @@
             justify-content: center;
         }
     }
+    /* TOMBOL BELANJA DI CARD PEMBAYARAN */
+.em-payment-action {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+.em-payment-action .em-btn-shop {
+    padding: 12px 24px;
+}
+
+@media (max-width: 760px) {
+    .em-grid {
+        margin-bottom: 22px;
+    }
+
+    .em-payment-action {
+        justify-content: stretch;
+    }
+
+    .em-payment-action .em-btn-shop {
+        width: 100%;
+        justify-content: center;
+    }
+}
 </style>
 
 @php
@@ -791,7 +885,7 @@
             <div class="em-alert error">
                 <i class="fa-solid fa-circle-exclamation"></i>
                 <div>
-                    <strong>Periksa kembali data ulasan:</strong>
+<strong>Periksa kembali data yang kamu masukkan:</strong>
                     <ul>
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -1204,36 +1298,226 @@
                         <strong>Rp{{ number_format((float) $pesanan->ongkir, 0, ',', '.') }}</strong>
                     </div>
 
-                    <div class="em-total-row">
-                        <span>Total Pembayaran</span>
-                        <strong>
-                            Rp{{ number_format((float) $pesanan->total_harga, 0, ',', '.') }}
-                        </strong>
-                    </div>
+                   <div class="em-total-row">
+    <span>Total Pembayaran</span>
+    <strong>
+        Rp{{ number_format((float) $pesanan->total_harga, 0, ',', '.') }}
+    </strong>
+</div>
+
+<div class="em-payment-action">
+    <a href="{{ route('shop.index') }}" class="em-btn-shop">
+        <i class="fa-solid fa-bag-shopping"></i>
+        Belanja Lagi
+    </a>
+</div>
                 </div>
             </section>
 
         </div>
+{{-- PEMBATALAN PESANAN --}}
+@php
+    $pengajuanPembatalan = \Illuminate\Support\Facades\DB::table('permohonan_pembatalan')
+        ->where('id_pesanan', $pesanan->id_pesanan)
+        ->where('id_user', auth()->user()->id_user)
+        ->orderByDesc('tanggal_pengajuan')
+        ->first();
 
-        {{-- AKSI PESANAN --}}
-        <div class="em-bottom" style="gap: 12px; flex-wrap: wrap;">
-            @if ($pesanan->status_pesanan === 'selesai')
-                <a
-                    href="{{ route('pesanan-saya.retur.create', $pesanan->id_pesanan) }}"
-                    class="em-btn-retur"
-                >
-                    <i class="fa-solid fa-rotate-left"></i>
-                    Ajukan Retur
-                </a>
+    $statusBisaDibatalkan = in_array($pesanan->status_pesanan, [
+        'menunggu_pembayaran',
+        'dibayar',
+        'diproses',
+    ]);
+@endphp
+
+@if ($pengajuanPembatalan)
+
+    <section class="em-card">
+        <div class="em-card-body">
+
+            <h3 class="em-title">
+                <span class="ico">
+                    <i class="fa-solid fa-ban"></i>
+                </span>
+                Riwayat Pembatalan Pesanan
+            </h3>
+
+            @if ($pengajuanPembatalan->status_pembatalan === 'menunggu')
+                <div class="em-cancel-status">
+                    <strong>
+                        <i class="fa-solid fa-clock"></i>
+                        Menunggu Persetujuan Admin
+                    </strong>
+
+                    <p>
+                        Pengajuan pembatalan kamu sedang diperiksa oleh admin.
+                        Pesanan belum dibatalkan sampai admin memberikan keputusan.
+                    </p>
+                </div>
+
+            @elseif ($pengajuanPembatalan->status_pembatalan === 'disetujui')
+                <div class="em-cancel-status approved">
+                    <strong>
+                        <i class="fa-solid fa-circle-check"></i>
+                        Pembatalan Disetujui
+                    </strong>
+
+                    <p>
+                        Pengajuan pembatalan pesanan kamu telah disetujui oleh admin.
+                    </p>
+                </div>
+
+            @elseif ($pengajuanPembatalan->status_pembatalan === 'ditolak')
+                <div class="em-cancel-status rejected">
+                    <strong>
+                        <i class="fa-solid fa-circle-xmark"></i>
+                        Pembatalan Ditolak
+                    </strong>
+
+                    <p>
+                        Pengajuan pembatalan pesanan kamu ditolak oleh admin.
+                    </p>
+
+                    @if ($pengajuanPembatalan->alasan_penolakan)
+                        <p>
+                            <strong>Alasan penolakan:</strong>
+                            {{ $pengajuanPembatalan->alasan_penolakan }}
+                        </p>
+                    @endif
+                </div>
             @endif
 
-            <a href="{{ route('shop.index') }}" class="em-btn-shop">
-                <i class="fa-solid fa-bag-shopping"></i>
-                Belanja Lagi
-            </a>
-        </div>
+            <div class="em-info-row">
+                <span>Alasan Pengajuan</span>
+                <strong>{{ $pengajuanPembatalan->alasan }}</strong>
+            </div>
 
-    </div>
+            <div class="em-info-row">
+                <span>Keterangan</span>
+                <strong>{{ $pengajuanPembatalan->keterangan ?: '-' }}</strong>
+            </div>
+
+            <div class="em-info-row">
+                <span>Tanggal Pengajuan</span>
+                <strong>
+                    {{ \Illuminate\Support\Carbon::parse($pengajuanPembatalan->tanggal_pengajuan)->format('d M Y, H:i') }}
+                </strong>
+            </div>
+
+        </div>
+    </section>
+
+@elseif ($statusBisaDibatalkan)
+
+    <section class="em-card">
+        <div class="em-card-body">
+
+            <h3 class="em-title">
+                <span class="ico">
+                    <i class="fa-solid fa-ban"></i>
+                </span>
+                Pembatalan Pesanan
+            </h3>
+
+            <p class="em-muted">
+                Jika kamu ingin membatalkan pesanan, silakan ajukan permohonan
+                pembatalan. Admin akan memeriksa dan memberikan keputusan.
+            </p>
+
+            <div class="em-box em-cancel">
+
+                <h4>
+                    <i class="fa-solid fa-file-circle-exclamation"></i>
+                    Form Pengajuan Pembatalan
+                </h4>
+
+                <form
+                    action="{{ route('pesanan-saya.pembatalan.ajukan', $pesanan->id_pesanan) }}"
+                    method="POST"
+                    onsubmit="return confirm('Yakin ingin mengajukan pembatalan pesanan ini?');"
+                >
+                    @csrf
+
+                    <label for="alasan_pembatalan">
+                        Alasan Pembatalan
+                    </label>
+
+                    <select
+                        name="alasan"
+                        id="alasan_pembatalan"
+                        required
+                    >
+                        <option value="">Pilih alasan pembatalan</option>
+
+                        <option value="Salah memilih produk"
+                            @selected(old('alasan') === 'Salah memilih produk')>
+                            Salah memilih produk
+                        </option>
+
+                        <option value="Ingin mengganti pesanan"
+                            @selected(old('alasan') === 'Ingin mengganti pesanan')>
+                            Ingin mengganti pesanan
+                        </option>
+
+                        <option value="Ingin mengubah alamat pengiriman"
+                            @selected(old('alasan') === 'Ingin mengubah alamat pengiriman')>
+                            Ingin mengubah alamat pengiriman
+                        </option>
+
+                        <option value="Tidak jadi membeli"
+                            @selected(old('alasan') === 'Tidak jadi membeli')>
+                            Tidak jadi membeli
+                        </option>
+
+                        <option value="Metode pembayaran bermasalah"
+                            @selected(old('alasan') === 'Metode pembayaran bermasalah')>
+                            Metode pembayaran bermasalah
+                        </option>
+
+                        <option value="Alasan lainnya"
+                            @selected(old('alasan') === 'Alasan lainnya')>
+                            Alasan lainnya
+                        </option>
+                    </select>
+
+                    @error('alasan')
+                        <p class="em-error">{{ $message }}</p>
+                    @enderror
+
+                    <label for="keterangan_pembatalan">
+                        Keterangan Tambahan (Opsional)
+                    </label>
+
+                    <textarea
+                        name="keterangan"
+                        id="keterangan_pembatalan"
+                        maxlength="1000"
+                        placeholder="Jelaskan alasan pembatalan secara lebih lengkap..."
+                    >{{ old('keterangan') }}</textarea>
+
+                    @error('keterangan')
+                        <p class="em-error">{{ $message }}</p>
+                    @enderror
+
+                    <button type="submit" class="em-submit">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        Ajukan Pembatalan
+                    </button>
+
+                </form>
+            </div>
+
+            <p class="em-note">
+                <i class="fa-solid fa-circle-info"></i>
+                Pengajuan ini belum membatalkan pesanan secara langsung.
+                Pesanan hanya akan dibatalkan setelah disetujui oleh admin.
+            </p>
+
+        </div>
+    </section>
+
+@endif
+      
 </div>
 
 @endsection

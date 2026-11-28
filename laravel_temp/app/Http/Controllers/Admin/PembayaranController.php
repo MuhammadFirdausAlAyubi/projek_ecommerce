@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Pembayaran;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class PembayaranController extends Controller
 {
@@ -84,45 +85,56 @@ class PembayaranController extends Controller
         );
     }
 
-    public function updateStatus(Request $request, string $id)
-    {
-        $validated = $request->validate([
-            'status_pembayaran' => [
-                'required',
-                'in:menunggu,berhasil,gagal,dikembalikan',
-            ],
+  
+public function updateStatus(Request $request, string $id)
+{
+    $validated = $request->validate([
+        'status_pembayaran' => [
+            'required',
+            'in:menunggu,berhasil,gagal,dikembalikan',
+        ],
+    ]);
+
+    DB::transaction(function () use ($validated, $id) {
+
+        $pembayaran = Pembayaran::where('id_pembayaran', $id)
+            ->lockForUpdate()
+            ->firstOrFail();
+
+        $pesanan = \App\Models\Pesanan::where(
+            'id_pesanan',
+            $pembayaran->id_pesanan
+        )
+            ->lockForUpdate()
+            ->first();
+
+        if ($pesanan && $pesanan->status_pesanan === 'dibatalkan') {
+            throw ValidationException::withMessages([
+                'status_pembayaran' =>
+                    'Pembayaran tidak dapat diubah karena pesanan sudah dibatalkan.',
+            ]);
+        }
+
+        $statusPembayaran = $validated['status_pembayaran'];
+
+        $pembayaran->update([
+            'status_pembayaran' => $statusPembayaran,
         ]);
 
-        DB::transaction(function () use ($validated, $id) {
-            $pembayaran = Pembayaran::with('pesanan')
-                ->where('id_pembayaran', $id)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            $statusPembayaran = $validated['status_pembayaran'];
-
-            $pembayaran->update([
-                'status_pembayaran' => $statusPembayaran,
+        if (
+            $pesanan &&
+            $statusPembayaran === 'berhasil' &&
+            $pesanan->status_pesanan === 'menunggu_pembayaran'
+        ) {
+            $pesanan->update([
+                'status_pesanan' => 'dibayar',
             ]);
+        }
+    });
 
-            $pesanan = $pembayaran->pesanan;
+    return redirect()
+        ->route('admin.pembayaran.show', $id)
+        ->with('success', 'Status pembayaran berhasil diperbarui.');
+}
 
-            if (
-                $pesanan &&
-                $statusPembayaran === 'berhasil' &&
-                $pesanan->status_pesanan === 'menunggu_pembayaran'
-            ) {
-                $pesanan->update([
-                    'status_pesanan' => 'dibayar',
-                ]);
-            }
-        });
-
-        return redirect()
-            ->route('admin.pembayaran.show', $id)
-            ->with(
-                'success',
-                'Status pembayaran berhasil diperbarui.'
-            );
-    }
 }
