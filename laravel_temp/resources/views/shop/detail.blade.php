@@ -159,12 +159,17 @@
 
     $daftarGambar = $daftarGambar->take(4)->values();
 
-    $varianAktif = $produk->varianProduk
+    $semuaVarian = $produk->varianProduk ?? collect();
+
+    $varianAktif = $semuaVarian
         ->where('status_varian', true)
         ->values();
 
-    $memilikiVarian = $varianAktif->isNotEmpty();
+    // Produk tetap dianggap memiliki varian meskipun seluruh variannya nonaktif.
+    $memilikiVarian = $semuaVarian->isNotEmpty();
     $stokProduk = (int) ($produk->stok->jumlah_stok ?? 0);
+    $varianAwal = $varianAktif->first();
+    $hargaVarianAwalValid = $varianAwal && $varianAwal->harga !== null;
 
     $urlGambarProduk = function ($gambar) {
         if (!$gambar) return null;
@@ -179,11 +184,12 @@
         : null;
 
     $stokAwal = $memilikiVarian
-        ? (int) ($varianAktif->first()->jumlah_stok ?? 0)
+        ? (int) ($varianAwal->jumlah_stok ?? 0)
         : $stokProduk;
 
-    $hargaAwal = $memilikiVarian && $varianAktif->first()->harga !== null
-        ? (float) $varianAktif->first()->harga
+    // Harga varian tidak boleh fallback ke harga utama produk.
+    $hargaAwal = $memilikiVarian
+        ? ($hargaVarianAwalValid ? (float) $varianAwal->harga : 0)
         : (float) $produk->harga_jual;
 
     $daftarUlasan = ($produk->ulasanProduk ?? collect())->sortByDesc('created_at')->values();
@@ -280,7 +286,13 @@
 
             <div class="dt-price-box">
                 <span class="dt-price-label">Harga</span>
-                <div class="dt-price" id="detail-price">Rp {{ number_format($hargaAwal, 0, ',', '.') }}</div>
+                <div class="dt-price" id="detail-price">
+                    @if (!$memilikiVarian || $hargaVarianAwalValid)
+                        Rp {{ number_format($hargaAwal, 0, ',', '.') }}
+                    @else
+                        Harga belum tersedia
+                    @endif
+                </div>
             </div>
 
             @if ($memilikiVarian)
@@ -288,6 +300,7 @@
                     <h2>Pilih varian</h2>
                     <p class="dt-variant-help">Pilih warna atau tipe yang ingin dibeli.</p>
 
+                    @if ($varianAktif->isNotEmpty())
                     <div class="dt-variant-list" id="variant-list">
                         @foreach ($varianAktif as $index => $varian)
                             @php
@@ -312,9 +325,10 @@
                                 $swatchKey = strtolower(trim($varian->warna ?? ''));
                                 $swatchColor = $warnaSwatch[$swatchKey] ?? '#e5e7eb';
 
-                                $hargaVarian = $varian->harga !== null
+                                $hargaVarianValid = $varian->harga !== null;
+                                $hargaVarian = $hargaVarianValid
                                     ? (float) $varian->harga
-                                    : (float) $produk->harga_jual;
+                                    : 0;
 
                                 $gambarVarian = $urlGambarProduk($varian->gambar);
                             @endphp
@@ -323,6 +337,7 @@
                                 class="dt-variant {{ $index === 0 ? 'active' : '' }}"
                                 data-id="{{ $varian->id_varian }}"
                                 data-price="{{ $hargaVarian }}"
+                                data-price-valid="{{ $hargaVarianValid ? '1' : '0' }}"
                                 data-stock="{{ (int) $varian->jumlah_stok }}"
                                 data-image="{{ $gambarVarian ?? '' }}"
                                 aria-pressed="{{ $index === 0 ? 'true' : 'false' }}">
@@ -332,11 +347,20 @@
 
                                 <span class="dt-variant-label">
                                     <strong>{{ $labelVarian }}</strong>
-                                    <small>{{ (int) $varian->jumlah_stok > 0 ? 'Stok: ' . (int) $varian->jumlah_stok : 'Stok habis' }}</small>
+                                    <small>
+                                        @if (!$hargaVarianValid)
+                                            Harga belum tersedia
+                                        @else
+                                            {{ (int) $varian->jumlah_stok > 0 ? 'Stok: ' . (int) $varian->jumlah_stok : 'Stok habis' }}
+                                        @endif
+                                    </small>
                                 </span>
                             </button>
                         @endforeach
                     </div>
+                    @else
+                        <div class="dt-empty">Saat ini tidak ada varian yang tersedia.</div>
+                    @endif
                 </div>
             @endif
 
@@ -437,14 +461,14 @@
             <div class="dt-buy-card">
                 <h2 class="dt-buy-title">Atur pesanan</h2>
 
-                @if ($memilikiVarian || $stokProduk > 0)
+                @if (!$memilikiVarian || $varianAktif->isNotEmpty())
                     <form action="{{ route('keranjang.tambah', ['id_produk' => $produk->id_produk]) }}"
                         method="POST" id="form-tambah-keranjang">
                         @csrf
 
                         @if ($memilikiVarian)
                             <input type="hidden" name="id_varian" id="id-varian"
-                                value="{{ $varianAktif->first()->id_varian }}">
+                                value="{{ $varianAwal->id_varian }}">
                         @endif
 
                         <div class="dt-qty-row">
@@ -459,23 +483,29 @@
 
                         <div class="dt-subtotal">
                             <span>Subtotal</span>
-                            <strong id="detail-subtotal">Rp {{ number_format($hargaAwal, 0, ',', '.') }}</strong>
+                            <strong id="detail-subtotal">
+                                @if (!$memilikiVarian || $hargaVarianAwalValid)
+                                    Rp {{ number_format($hargaAwal, 0, ',', '.') }}
+                                @else
+                                    Harga belum tersedia
+                                @endif
+                            </strong>
                         </div>
 
                         <button type="submit" class="dt-btn dt-btn-outline"
-                            id="tombol-tambah-keranjang" {{ $stokAwal < 1 ? 'disabled' : '' }}>
+                            id="tombol-tambah-keranjang" {{ ($stokAwal < 1 || ($memilikiVarian && !$hargaVarianAwalValid)) ? 'disabled' : '' }}>
                             <i class="fa-solid fa-cart-plus" aria-hidden="true"></i>
-                            <span>{{ $stokAwal > 0 ? 'Tambah ke Keranjang' : 'Stok Habis' }}</span>
+                            <span>{{ $memilikiVarian && !$hargaVarianAwalValid ? 'Harga Belum Tersedia' : ($stokAwal > 0 ? 'Tambah ke Keranjang' : 'Stok Habis') }}</span>
                         </button>
 
                         <button type="submit" name="beli_langsung" value="1" class="dt-btn dt-btn-solid"
-                            id="tombol-beli-langsung" {{ $stokAwal < 1 ? 'disabled' : '' }}>
+                            id="tombol-beli-langsung" {{ ($stokAwal < 1 || ($memilikiVarian && !$hargaVarianAwalValid)) ? 'disabled' : '' }}>
                             <i class="fa-solid fa-bolt" aria-hidden="true"></i>
                             <span>Beli Sekarang</span>
                         </button>
                     </form>
                 @else
-                    <button type="button" class="dt-btn dt-btn-solid" disabled>Stok Habis</button>
+                    <button type="button" class="dt-btn dt-btn-solid" disabled>Varian Tidak Tersedia</button>
                 @endif
 
                 <button type="button" class="dt-share" id="tombol-bagikan">
@@ -575,12 +605,18 @@ document.addEventListener('DOMContentLoaded', function () {
         tombol.classList.add('active');
         tombol.setAttribute('aria-pressed', 'true');
 
-        hargaAktif = Number(tombol.dataset.price || 0);
+        const hargaValid = tombol.dataset.priceValid === '1';
+        hargaAktif = hargaValid ? Number(tombol.dataset.price || 0) : 0;
 
         if (inputVarian) inputVarian.value = tombol.dataset.id;
-        if (hargaElement) hargaElement.textContent = formatRupiah(hargaAktif);
+        if (hargaElement) {
+            hargaElement.textContent = hargaValid
+                ? formatRupiah(hargaAktif)
+                : 'Harga belum tersedia';
+        }
 
         const stok = Number(tombol.dataset.stock || 0);
+        const dapatDibeli = hargaValid && stok > 0;
 
         if (stokElement && stokTeks) {
             stokTeks.textContent = stok > 0 ? 'Stok tersedia: ' + stok : 'Stok habis';
@@ -596,14 +632,21 @@ document.addEventListener('DOMContentLoaded', function () {
             inputJumlah.max = Math.max(1, stok);
             ubahJumlah(1);
         }
-
-        if (tombolTambah) {
-            tombolTambah.disabled = stok < 1;
-            const teks = tombolTambah.querySelector('span');
-            if (teks) teks.textContent = stok > 0 ? 'Tambah ke Keranjang' : 'Stok Habis';
+        if (!hargaValid && subtotalElement) {
+            subtotalElement.textContent = 'Harga belum tersedia';
         }
 
-        if (tombolBeli) tombolBeli.disabled = stok < 1;
+        if (tombolTambah) {
+            tombolTambah.disabled = !dapatDibeli;
+            const teks = tombolTambah.querySelector('span');
+            if (teks) {
+                teks.textContent = !hargaValid
+                    ? 'Harga Belum Tersedia'
+                    : (stok > 0 ? 'Tambah ke Keranjang' : 'Stok Habis');
+            }
+        }
+
+        if (tombolBeli) tombolBeli.disabled = !dapatDibeli;
 
         const gambarVarian = tombol.dataset.image;
 

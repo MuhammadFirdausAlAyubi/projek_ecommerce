@@ -956,7 +956,23 @@
                             </div>
 
                             <div>
-                                <h4>{{ $detail->produk->nama_produk ?? 'Produk tidak tersedia' }}</h4>
+                               <h4>{{ $detail->produk->nama_produk ?? 'Produk tidak tersedia' }}</h4>
+
+                                @if ($detail->id_varian && $detail->varian)
+                                    <p>
+                                        Varian:
+                                        {{ $detail->varian->nama_varian }}
+
+                                        @if ($detail->varian->warna)
+                                            · {{ $detail->varian->warna }}
+                                        @endif
+
+                                        @if ($detail->varian->kapasitas)
+                                            · {{ $detail->varian->kapasitas }}
+                                        @endif
+                                    </p>
+                                @endif
+
                                 <p>
                                     {{ $detail->jumlah }} barang &times;
                                     Rp{{ number_format((float) $detail->harga_satuan, 0, ',', '.') }}

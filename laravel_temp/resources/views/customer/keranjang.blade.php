@@ -354,16 +354,41 @@
                         </div>
 
                         @foreach ($items as $item)
-                            @if ($item->produk)
+                           @if ($item->produk)
 
-                                @php
-                                    $harga = (float) $item->produk->harga_jual;
-                                    $subtotal = $harga * (int) $item->jumlah;
-                                    $stokTersedia = $item->produk->stok->jumlah_stok ?? null;
-                                @endphp
+    @php
+        $punyaVarian = !is_null($item->id_varian);
 
-                                <article class="em-item">
+        $varianTidakValid = $punyaVarian && (
+            !$item->varian ||
+            $item->varian->harga === null
+        );
 
+        $harga = $punyaVarian
+            ? (float) ($item->varian->harga ?? 0)
+            : (float) $item->produk->harga_jual;
+
+        $subtotal = $harga * (int) $item->jumlah;
+
+        $stokUtama = $item->produk->stok->jumlah_stok ?? 0;
+
+        $stokVarian = $punyaVarian
+            ? ($item->varian->jumlah_stok ?? 0)
+            : null;
+
+        $stokTersedia = $punyaVarian
+            ? min($stokUtama, $stokVarian)
+            : $stokUtama;
+    @endphp
+
+    <article class="em-item">
+
+                                @if ($varianTidakValid)
+                                    <div class="em-alert error">
+                                        Varian produk tidak valid atau belum memiliki harga.
+                                        Silakan hapus produk ini dari keranjang.
+                                    </div>
+                                @endif
                                     {{-- GAMBAR --}}
                                     <div class="em-thumb">
                                         @if ($item->produk->gambar)
@@ -382,11 +407,27 @@
                                                 <h3 class="em-name">{{ $item->produk->nama_produk }}</h3>
 
                                                 <div class="em-tags">
-                                                    <span class="em-tag">Kode produk: {{ $item->id_produk }}</span>
-                                                    @if ($item->id_varian)
-                                                        <span class="em-tag">Kode varian: {{ $item->id_varian }}</span>
+                                                <span class="em-tag">
+                                                    Kode produk: {{ $item->id_produk }}
+                                                </span>
+                                                    @if ($punyaVarian && $item->varian)
+                                                    <span class="em-tag">
+                                                        Varian: {{ $item->varian->nama_varian }}
+                                                    </span>
+
+                                                    @if ($item->varian->warna)
+                                                        <span class="em-tag">
+                                                            Warna: {{ $item->varian->warna }}
+                                                        </span>
                                                     @endif
-                                                </div>
+
+                                                    @if ($item->varian->kapasitas)
+                                                        <span class="em-tag">
+                                                            Kapasitas: {{ $item->varian->kapasitas }}
+                                                        </span>
+                                                    @endif
+                                                @endif
+                                            </div>
                                             </div>
 
                                             <div class="em-price">
@@ -505,9 +546,19 @@
                                 <strong>Rp{{ number_format((float) $total, 0, ',', '.') }}</strong>
                             </div>
 
-                            <a href="{{ route('checkout.index') }}" class="em-checkout">
-                                <i class="fa-solid fa-lock"></i> Lanjut ke Checkout
-                            </a>
+                            @if ($items->contains(function ($item) {
+                                return $item->id_varian !== null &&
+                                    (!$item->varian || $item->varian->harga === null);
+                            }))
+                                <button type="button" class="em-checkout" disabled
+                                    style="opacity:.5;cursor:not-allowed;">
+                                    Varian perlu diperiksa
+                                </button>
+                            @else
+                                <a href="{{ route('checkout.index') }}" class="em-checkout">
+                                    <i class="fa-solid fa-lock"></i> Lanjut ke Checkout
+                                </a>
+                            @endif
 
                             <p class="em-note">Ongkos kirim dan total akhir dihitung saat checkout.</p>
 

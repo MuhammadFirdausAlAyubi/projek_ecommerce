@@ -84,8 +84,10 @@ class PembatalanPesananController extends Controller
 
         abort_unless($permohonan, 404);
 
-        $pesanan = Pesanan::with('detailPesanan.produk')
-            ->findOrFail($permohonan->id_pesanan);
+        $pesanan = Pesanan::with([
+            'detailPesanan.produk',
+            'detailPesanan.varian',
+        ])->findOrFail($permohonan->id_pesanan);
 
         return view('admin.pembatalan.show', compact(
             'permohonan',
@@ -132,6 +134,9 @@ class PembatalanPesananController extends Controller
 
             foreach ($details as $detail) {
 
+                /*
+                 * Kembalikan stok utama produk.
+                 */
                 $stok = DB::table('stok')
                     ->where('id_produk', $detail->id_produk)
                     ->lockForUpdate()
@@ -150,12 +155,47 @@ class PembatalanPesananController extends Controller
                     ->increment('jumlah_stok', (int) $detail->jumlah, [
                         'update_at' => now()
                     ]);
+
+                /*
+                 * Jika pesanan menggunakan varian,
+                 * kembalikan stok hanya ke varian yang dibeli.
+                 */
+                if ($detail->id_varian !== null) {
+
+                    $varian = DB::table('varian_produk')
+                        ->where('id_varian', $detail->id_varian)
+                        ->where('id_produk', $detail->id_produk)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if (!$varian) {
+                        throw ValidationException::withMessages([
+                            'stok' => 'Data varian produk ID ' .
+                                $detail->id_varian .
+                                ' tidak ditemukan.'
+                        ]);
+                    }
+
+                    DB::table('varian_produk')
+                        ->where('id_varian', $detail->id_varian)
+                        ->where('id_produk', $detail->id_produk)
+                        ->increment(
+                            'jumlah_stok',
+                            (int) $detail->jumlah
+                        );
+                }
             }
 
+            /*
+             * Ubah status pesanan menjadi dibatalkan.
+             */
             $pesanan->update([
                 'status_pesanan' => 'dibatalkan'
             ]);
 
+            /*
+             * Tandai permohonan sudah disetujui.
+             */
             DB::table('permohonan_pembatalan')
                 ->where('id_pembatalan', $id)
                 ->update([

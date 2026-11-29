@@ -13,7 +13,12 @@ class DetailPesanan extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'id_pesanan', 'id_produk', 'jumlah', 'harga_satuan', 'subtotal',
+    'id_pesanan',
+    'id_produk',
+    'id_varian',
+    'jumlah',
+    'harga_satuan',
+    'subtotal',
     ];
 
     protected function casts(): array
@@ -33,8 +38,15 @@ class DetailPesanan extends Model
     {
         return $this->belongsTo(Produk::class, 'id_produk', 'id_produk');
     }
-
-     public function returProduk(): HasMany
+    public function varian(): BelongsTo
+    {
+        return $this->belongsTo(
+            VarianProduk::class,
+            'id_varian',
+            'id_varian'
+        );
+    }
+        public function returProduk(): HasMany
     {
         return $this->hasMany(
             ReturProduk::class,
