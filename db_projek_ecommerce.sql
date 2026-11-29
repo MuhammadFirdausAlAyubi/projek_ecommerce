@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Waktu pembuatan: 28 Nov 2026 pada 17.20
+-- Waktu pembuatan: 29 Nov 2026 pada 10.24
 -- Versi server: 10.4.32-MariaDB
 -- Versi PHP: 8.2.12
 
@@ -153,7 +153,9 @@ INSERT INTO `detail_keranjang` (`id_detail_keranjang`, `id_keranjang`, `id_produ
 (6, 6, 4, NULL, 1, '2026-10-18 07:52:00'),
 (7, 7, 3, NULL, 1, '2026-10-18 13:43:20'),
 (8, 8, 3, NULL, 1, '2026-11-23 12:50:07'),
-(9, 9, 3, NULL, 1, '2026-11-28 16:06:39');
+(9, 9, 3, NULL, 1, '2026-11-28 16:06:39'),
+(10, 10, 3, 1, 1, '2026-11-29 08:36:36'),
+(11, 11, 3, 1, 1, '2026-11-29 09:11:48');
 
 -- --------------------------------------------------------
 
@@ -180,6 +182,7 @@ CREATE TABLE `detail_pesanan` (
   `id_detail_pesanan` int(10) UNSIGNED NOT NULL,
   `id_pesanan` int(10) UNSIGNED NOT NULL,
   `id_produk` int(10) UNSIGNED NOT NULL,
+  `id_varian` bigint(20) UNSIGNED DEFAULT NULL,
   `jumlah` int(11) NOT NULL,
   `harga_satuan` decimal(12,2) NOT NULL,
   `subtotal` decimal(12,2) NOT NULL
@@ -189,15 +192,17 @@ CREATE TABLE `detail_pesanan` (
 -- Dumping data untuk tabel `detail_pesanan`
 --
 
-INSERT INTO `detail_pesanan` (`id_detail_pesanan`, `id_pesanan`, `id_produk`, `jumlah`, `harga_satuan`, `subtotal`) VALUES
-(1, 1, 4, 1, 7498998.00, 7498998.00),
-(2, 2, 3, 1, 13999000.00, 13999000.00),
-(3, 3, 3, 1, 13999000.00, 13999000.00),
-(4, 4, 4, 1, 7498998.00, 7498998.00),
-(5, 5, 4, 1, 7498998.00, 7498998.00),
-(6, 6, 3, 1, 13999000.00, 13999000.00),
-(7, 7, 3, 1, 13999000.00, 13999000.00),
-(8, 8, 3, 1, 13999000.00, 13999000.00);
+INSERT INTO `detail_pesanan` (`id_detail_pesanan`, `id_pesanan`, `id_produk`, `id_varian`, `jumlah`, `harga_satuan`, `subtotal`) VALUES
+(1, 1, 4, NULL, 1, 7498998.00, 7498998.00),
+(2, 2, 3, NULL, 1, 13999000.00, 13999000.00),
+(3, 3, 3, NULL, 1, 13999000.00, 13999000.00),
+(4, 4, 4, NULL, 1, 7498998.00, 7498998.00),
+(5, 5, 4, NULL, 1, 7498998.00, 7498998.00),
+(6, 6, 3, NULL, 1, 13999000.00, 13999000.00),
+(7, 7, 3, NULL, 1, 13999000.00, 13999000.00),
+(8, 8, 3, NULL, 1, 13999000.00, 13999000.00),
+(9, 9, 3, 1, 1, 13999000.00, 13999000.00),
+(10, 10, 3, 1, 1, 13999000.00, 13999000.00);
 
 -- --------------------------------------------------------
 
@@ -92360,7 +92365,9 @@ INSERT INTO `keranjang` (`id_keranjang`, `id_user`, `tanggal_dibuat`, `status_ke
 (7, 2, '2026-10-18 07:52:18', 'checkout'),
 (8, 2, '2026-10-18 13:44:30', 'checkout'),
 (9, 2, '2026-11-28 12:53:02', 'checkout'),
-(10, 2, '2026-11-28 16:06:54', 'aktif');
+(10, 2, '2026-11-28 16:06:54', 'checkout'),
+(11, 2, '2026-11-29 08:41:28', 'checkout'),
+(12, 2, '2026-11-29 09:11:58', 'aktif');
 
 -- --------------------------------------------------------
 
@@ -92431,7 +92438,9 @@ INSERT INTO `pembayaran` (`id_pembayaran`, `id_pesanan`, `id_bank`, `metode_pemb
 (5, 5, 1, 'transfer', NULL, 7513998.00, 'menunggu'),
 (6, 6, NULL, 'cod', NULL, 14014000.00, 'menunggu'),
 (7, 7, NULL, 'cod', NULL, 14014000.00, 'menunggu'),
-(8, 8, NULL, 'cod', NULL, 14014000.00, 'menunggu');
+(8, 8, NULL, 'cod', NULL, 14014000.00, 'menunggu'),
+(9, 9, NULL, 'cod', NULL, 14014000.00, 'menunggu'),
+(10, 10, NULL, 'cod', NULL, 14014000.00, 'menunggu');
 
 -- --------------------------------------------------------
 
@@ -92475,7 +92484,9 @@ INSERT INTO `pengiriman` (`id_pengiriman`, `id_pesanan`, `id_ekspedisi`, `no_res
 (5, 5, 5, NULL, NULL, NULL, 'menunggu'),
 (6, 6, 6, NULL, NULL, NULL, 'menunggu'),
 (7, 7, 5, NULL, NULL, NULL, 'menunggu'),
-(8, 8, 5, NULL, NULL, NULL, 'menunggu');
+(8, 8, 5, NULL, NULL, NULL, 'menunggu'),
+(9, 9, 2, NULL, NULL, NULL, 'menunggu'),
+(10, 10, 5, NULL, NULL, NULL, 'menunggu');
 
 -- --------------------------------------------------------
 
@@ -92504,7 +92515,9 @@ CREATE TABLE `permohonan_pembatalan` (
 
 INSERT INTO `permohonan_pembatalan` (`id_pembatalan`, `id_pesanan`, `id_user`, `alasan`, `keterangan`, `status_pembatalan`, `id_admin`, `alasan_penolakan`, `tanggal_pengajuan`, `tanggal_diproses`, `created_at`, `updated_at`) VALUES
 (1, 7, 2, 'Salah memilih produk', 'Ingin membatalkan pesanan', 'disetujui', 1, NULL, '2026-11-28 15:59:52', '2026-11-28 16:03:20', '2026-11-28 15:59:52', '2026-11-28 16:03:20'),
-(2, 8, 2, 'Ingin mengganti pesanan', 'Kayanya salah ukuran', 'ditolak', 1, 'Permohonan pembatalan ditolak karena pesanan sedang diproses untuk pembayaran.', '2026-11-28 16:07:29', '2026-11-28 16:08:57', '2026-11-28 16:07:29', '2026-11-28 16:08:57');
+(2, 8, 2, 'Ingin mengganti pesanan', 'Kayanya salah ukuran', 'ditolak', 1, 'Permohonan pembatalan ditolak karena pesanan sedang diproses untuk pembayaran.', '2026-11-28 16:07:29', '2026-11-28 16:08:57', '2026-11-28 16:07:29', '2026-11-28 16:08:57'),
+(3, 9, 2, 'Ingin mengganti pesanan', 'a', 'disetujui', 1, NULL, '2026-11-29 08:42:48', '2026-11-29 08:43:34', '2026-11-29 08:42:48', '2026-11-29 08:43:34'),
+(4, 10, 2, 'Ingin mengganti pesanan', 'adas', 'menunggu', NULL, NULL, '2026-11-29 09:13:12', NULL, '2026-11-29 09:13:12', '2026-11-29 09:13:12');
 
 -- --------------------------------------------------------
 
@@ -92535,7 +92548,9 @@ INSERT INTO `pesanan` (`id_pesanan`, `id_user`, `id_alamat`, `alamat_pengiriman_
 (5, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-10-18 07:52:18', 7513998.00, 'selesai', 15000.00),
 (6, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-10-18 13:44:30', 14014000.00, 'selesai', 15000.00),
 (7, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-11-28 12:53:02', 14014000.00, 'dibatalkan', 15000.00),
-(8, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-11-28 16:06:53', 14014000.00, 'menunggu_pembayaran', 15000.00);
+(8, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-11-28 16:06:53', 14014000.00, 'menunggu_pembayaran', 15000.00),
+(9, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-11-29 08:41:28', 14014000.00, 'dibatalkan', 15000.00),
+(10, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-11-29 09:11:58', 14014000.00, 'menunggu_pembayaran', 15000.00);
 
 -- --------------------------------------------------------
 
@@ -92614,8 +92629,8 @@ CREATE TABLE `stok` (
 --
 
 INSERT INTO `stok` (`id_stok`, `id_produk`, `jumlah_stok`, `stok_minimum`, `update_at`) VALUES
-(3, 3, 3, 5, '2026-11-28 16:06:53'),
-(4, 4, 2, 1, '2026-11-24 12:09:36');
+(3, 3, 6, 5, '2026-11-29 09:11:58'),
+(4, 4, 2, 3, '2026-11-29 08:39:43');
 
 -- --------------------------------------------------------
 
@@ -92729,8 +92744,8 @@ CREATE TABLE `varian_produk` (
 --
 
 INSERT INTO `varian_produk` (`id_varian`, `id_produk`, `nama_varian`, `warna`, `kapasitas`, `harga`, `jumlah_stok`, `gambar`, `status_varian`, `created_at`, `updated_at`) VALUES
-(1, 3, 'Icyblue 256GB', 'Icyblue', '256GB', 13999000.00, 2, 'produk/varian/y2s2T6XK5dQg4549r6uEjFAoBTCBLvPh8wfnblmd.png', 1, '2026-10-16 22:27:14', '2026-10-16 22:27:14'),
-(2, 3, 'Mint 256GB', 'Mint', '256GB', 13999000.00, 5, 'produk/varian/GFQ2t5pfFIoWexqGpg4vJDA57zwpGmznbg0JISqm.png', 1, '2026-10-16 22:27:14', '2026-10-16 22:27:14'),
+(1, 3, 'Icyblue 256GB', 'Icyblue', '256GB', 13999000.00, 2, 'produk/varian/y2s2T6XK5dQg4549r6uEjFAoBTCBLvPh8wfnblmd.png', 1, '2026-10-16 22:27:14', '2026-11-29 01:38:27'),
+(2, 3, 'Mint 256GB', 'Mint', '256GB', 13999000.00, 4, 'produk/varian/GFQ2t5pfFIoWexqGpg4vJDA57zwpGmznbg0JISqm.png', 1, '2026-10-16 22:27:14', '2026-11-29 01:38:27'),
 (3, 4, 'Silver', 'Silver', '256GB/16GB', 7499000.00, 2, 'produk/varian/XOCaWhH4sPEfZvpAPniVZEDgaWxtd5WLbHspEbvt.jpg', 1, '2026-10-16 22:43:44', '2026-11-24 05:09:36');
 
 --
@@ -93017,7 +93032,7 @@ ALTER TABLE `brand`
 -- AUTO_INCREMENT untuk tabel `detail_keranjang`
 --
 ALTER TABLE `detail_keranjang`
-  MODIFY `id_detail_keranjang` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id_detail_keranjang` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- AUTO_INCREMENT untuk tabel `detail_pembelian`
@@ -93029,7 +93044,7 @@ ALTER TABLE `detail_pembelian`
 -- AUTO_INCREMENT untuk tabel `detail_pesanan`
 --
 ALTER TABLE `detail_pesanan`
-  MODIFY `id_detail_pesanan` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id_detail_pesanan` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT untuk tabel `ekspedisi`
@@ -93089,7 +93104,7 @@ ALTER TABLE `kategori`
 -- AUTO_INCREMENT untuk tabel `keranjang`
 --
 ALTER TABLE `keranjang`
-  MODIFY `id_keranjang` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `id_keranjang` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
 --
 -- AUTO_INCREMENT untuk tabel `migrations`
@@ -93101,7 +93116,7 @@ ALTER TABLE `migrations`
 -- AUTO_INCREMENT untuk tabel `pembayaran`
 --
 ALTER TABLE `pembayaran`
-  MODIFY `id_pembayaran` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id_pembayaran` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT untuk tabel `pembelian`
@@ -93113,19 +93128,19 @@ ALTER TABLE `pembelian`
 -- AUTO_INCREMENT untuk tabel `pengiriman`
 --
 ALTER TABLE `pengiriman`
-  MODIFY `id_pengiriman` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id_pengiriman` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT untuk tabel `permohonan_pembatalan`
 --
 ALTER TABLE `permohonan_pembatalan`
-  MODIFY `id_pembatalan` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id_pembatalan` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT untuk tabel `pesanan`
 --
 ALTER TABLE `pesanan`
-  MODIFY `id_pesanan` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id_pesanan` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT untuk tabel `produk`
