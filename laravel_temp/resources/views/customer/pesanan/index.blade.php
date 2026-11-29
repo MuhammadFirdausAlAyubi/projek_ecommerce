@@ -230,12 +230,27 @@
                                             </div>
 
                                             <div>
-                                                <h3>{{ $detail->produk->nama_produk ?? 'Produk tidak tersedia' }}</h3>
+                                            <h3>{{ $detail->produk->nama_produk ?? 'Produk tidak tersedia' }}</h3>
+
+                                            @if ($detail->id_varian && $detail->varian)
                                                 <p>
-                                                    <b>{{ $detail->jumlah }} barang</b> &times;
-                                                    Rp{{ number_format((float) $detail->harga_satuan, 0, ',', '.') }}
+                                                    Varian: <b>{{ $detail->varian->nama_varian }}</b>
+
+                                                    @if ($detail->varian->warna)
+                                                        · {{ $detail->varian->warna }}
+                                                    @endif
+
+                                                    @if ($detail->varian->kapasitas)
+                                                        · {{ $detail->varian->kapasitas }}
+                                                    @endif
                                                 </p>
-                                            </div>
+                                            @endif
+
+                                            <p>
+                                                <b>{{ $detail->jumlah }} barang</b> &times;
+                                                Rp{{ number_format((float) $detail->harga_satuan, 0, ',', '.') }}
+                                            </p>
+                                        </div>
                                         </div>
 
                                         <div class="em-line-total">

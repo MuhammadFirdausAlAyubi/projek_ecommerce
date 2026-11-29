@@ -2,12 +2,28 @@
 @section('content')
 @php
     $alamatUtama = $alamat->firstWhere('is_utama', 1) ?? $alamat->first();
+
     $jumlahProduk = 0;
+    $adaVarianTidakValid = false;
+
     foreach ($keranjang->detailKeranjang as $detail) {
         if ($detail->produk) {
             $jumlahProduk += (int) $detail->jumlah;
         }
+
+        if (
+        $detail->id_varian !== null &&
+            (
+                !$detail->varian ||
+                !$detail->varian->status_varian ||
+                $detail->varian->harga === null
+            )
+        )
+        {
+            $adaVarianTidakValid = true;
+        }
     }
+
     $alamatTerpilih = old('id_alamat', $alamatUtama?->id_alamat);
     $ekspedisiTerpilih = old('id_ekspedisi', $ekspedisi->first()?->id_ekspedisi);
     $metodeTerpilih = old('metode_pembayaran', 'transfer');
@@ -534,46 +550,88 @@
                     <div>Jumlah</div>
                     <div style="text-align:right;">Subtotal</div>
                 </div>
-                @foreach ($keranjang->detailKeranjang as $item)
-                    @if ($item->produk)
-                        @php
-                            $produk = $item->produk;
-                            $harga = (float) $produk->harga_jual;
-                            $subtotalProduk = $harga * (int) $item->jumlah;
-                            $gambar = $produk->gambar ?? null;
-                            if ($gambar && !preg_match('/^https?:\/\//i', $gambar)) {
-                                $gambar = asset('storage/' . ltrim($gambar, '/'));
-                            }
-                        @endphp
-                        <div class="co-product-row">
-                            <div class="co-product-info">
-                                <div class="co-product-image">
-                                    @if ($gambar)
-                                        <img
-                                            src="{{ $gambar }}"
-                                            alt="{{ $produk->nama_produk }}"
-                                            onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
-                                        >
-                                        <span style="display:none;font-size:25px;color:#bbb;">▧</span>
-                                    @else
-                                        <span style="font-size:25px;color:#bbb;">▧</span>
-                                    @endif
-                                </div>
-                                <div style="min-width:0;">
-                                    <div class="co-product-name">
-                                        {{ $produk->nama_produk }}
-                                    </div>
-                                    <div class="co-muted">ELECTROMART</div>
-                                </div>
-                            </div>
-                            <div>Rp{{ number_format($harga, 0, ',', '.') }}</div>
-                            <div>{{ $item->jumlah }}</div>
-                            <div class="co-subtotal">
-                                Rp{{ number_format($subtotalProduk, 0, ',', '.') }}
-                            </div>
+            @foreach ($keranjang->detailKeranjang as $item)
+    @if ($item->produk)
+        @php
+            $produk = $item->produk;
+            $punyaVarian = !is_null($item->id_varian);
+
+            $varianTidakValid = $punyaVarian && (
+                !$item->varian ||
+                !$item->varian->status_varian ||
+                $item->varian->harga === null
+            );
+
+            $harga = $punyaVarian
+                ? (float) ($item->varian->harga ?? 0)
+                : (float) $produk->harga_jual;
+
+            $subtotalProduk = $harga * (int) $item->jumlah;
+
+            $gambar = $produk->gambar ?? null;
+
+            if ($gambar && !preg_match('/^https?:\/\//i', $gambar)) {
+                $gambar = asset('storage/' . ltrim($gambar, '/'));
+            }
+        @endphp
+
+        <div class="co-product-row">
+            <div class="co-product-info">
+                <div class="co-product-image">
+                    @if ($gambar)
+                        <img
+                            src="{{ $gambar }}"
+                            alt="{{ $produk->nama_produk }}"
+                            onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+                        >
+                        <span style="display:none;font-size:25px;color:#bbb;">▧</span>
+                    @else
+                        <span style="font-size:25px;color:#bbb;">▧</span>
+                    @endif
+                </div>
+
+                <div style="min-width:0;">
+                    <div class="co-product-name">
+                        {{ $produk->nama_produk }}
+                    </div>
+
+                    @if ($punyaVarian && $item->varian)
+                        <div class="co-muted">
+                            Varian: {{ $item->varian->nama_varian }}
+
+                            @if ($item->varian->warna)
+                                | Warna: {{ $item->varian->warna }}
+                            @endif
+
+                            @if ($item->varian->kapasitas)
+                                | Kapasitas: {{ $item->varian->kapasitas }}
+                            @endif
+                        </div>
+                    @else
+                        <div class="co-muted">ELECTROMART</div>
+                    @endif
+
+                    @if ($varianTidakValid)
+                        <div class="co-error">
+                            Varian tidak tersedia atau belum memiliki harga.
+                            Silakan kembali ke keranjang.
                         </div>
                     @endif
-                @endforeach
+                </div>
+            </div>
+
+            <div>
+                Rp{{ number_format($harga, 0, ',', '.') }}
+            </div>
+
+            <div>{{ $item->jumlah }}</div>
+
+            <div class="co-subtotal">
+                Rp{{ number_format($subtotalProduk, 0, ',', '.') }}
+            </div>
+        </div>
+    @endif
+@endforeach
                 <div class="co-product-footer">
                     <span style="color:#666;">Subtotal produk</span>
                     <strong>Rp{{ number_format($total, 0, ',', '.') }}</strong>
@@ -756,14 +814,21 @@
                                 Rp{{ number_format($total, 0, ',', '.') }}
                             </strong>
                         </div>
-                        <button
-                            type="submit"
-                            class="co-submit"
-                            id="submitOrder"
-                            @if ($ekspedisi->isEmpty()) disabled @endif
-                        >
+                        @if ($adaVarianTidakValid)
+                        <button type="button" class="co-submit" disabled>
+                            Periksa Varian Produk
+                        </button>
+
+                        <div class="co-error">
+                            Ada varian produk yang sudah tidak tersedia atau belum memiliki harga.
+                            Silakan kembali ke keranjang dan periksa pilihan varian produk.
+                        </div>
+                    @else
+                        <button type="submit" class="co-submit" id="submitOrder"
+                            @if ($ekspedisi->isEmpty()) disabled @endif>
                             Buat Pesanan
                         </button>
+                    @endif
                         <div class="co-secure">
                             🔒 Total akhir akan dihitung kembali oleh server.
                             Status pembayaran tidak otomatis menjadi berhasil.

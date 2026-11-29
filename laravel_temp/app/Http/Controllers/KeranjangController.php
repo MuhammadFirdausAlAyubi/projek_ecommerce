@@ -30,10 +30,25 @@ class KeranjangController extends Controller
     {
         $keranjang = $this->keranjangAktif();
 
-        $keranjang->load('detailKeranjang.produk');
+        $keranjang->load([
+            'detailKeranjang.produk.stok',
+            'detailKeranjang.varian',
+        ]);
 
         $total = $keranjang->detailKeranjang->sum(function ($detail) {
-            return $detail->jumlah * $detail->produk->harga_jual;
+            if ($detail->id_varian !== null) {
+                // Produk dengan varian harus memakai harga varian
+                if (!$detail->varian || $detail->varian->harga === null) {
+                    return 0;
+                }
+
+                $harga = (float) $detail->varian->harga;
+            } else {
+                // Produk tanpa varian memakai harga produk utama
+                $harga = (float) $detail->produk->harga_jual;
+            }
+
+            return (int) $detail->jumlah * $harga;
         });
 
         return view('customer.keranjang', compact(
@@ -46,12 +61,18 @@ class KeranjangController extends Controller
     public function tambah(Request $request, $id_produk)
     {
         $request->validate([
-            'jumlah' => ['nullable', 'integer', 'min:1'],
+            'jumlah' => ['required', 'integer', 'min:1'],
+            'id_varian' => ['nullable', 'integer'],
         ]);
 
         $jumlah = (int) $request->input('jumlah', 1);
+        $idVarian = $request->input('id_varian');
 
-        $hasil = DB::transaction(function () use ($id_produk, $jumlah) {
+        $hasil = DB::transaction(function () use (
+            $id_produk,
+            $jumlah,
+            $idVarian
+        ) {
             $produk = Produk::where('id_produk', $id_produk)
                 ->where('status_produk', 'aktif')
                 ->first();
@@ -60,13 +81,60 @@ class KeranjangController extends Controller
                 return 'Produk tidak ditemukan atau tidak aktif.';
             }
 
-            $stok = DB::table('stok')
+            // Kunci stok utama agar pemeriksaan stok tidak bentrok
+            // dengan transaksi lain yang sedang berlangsung.
+            $stokUtama = DB::table('stok')
                 ->where('id_produk', $id_produk)
                 ->lockForUpdate()
                 ->first();
 
-            if (!$stok || $stok->jumlah_stok < 1) {
-                return 'Stok produk sedang kosong.';
+            if (!$stokUtama) {
+                return 'Data stok produk tidak ditemukan.';
+            }
+
+            $varian = null;
+
+            // Jika produk memiliki varian
+            if ($idVarian !== null) {
+                $varian = DB::table('varian_produk')
+                    ->where('id_varian', $idVarian)
+                    ->where('id_produk', $id_produk)
+                    ->where('status_varian', 1)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$varian) {
+                    return 'Varian produk tidak ditemukan atau tidak aktif.';
+                }
+
+                if ($varian->harga === null) {
+                    return 'Harga varian belum diatur oleh admin.';
+                }
+
+                if ($jumlah > $varian->jumlah_stok) {
+                    return 'Jumlah melebihi stok varian yang tersedia (' .
+                        $varian->jumlah_stok . ').';
+                }
+
+                if ($jumlah > $stokUtama->jumlah_stok) {
+                    return 'Jumlah melebihi stok utama yang tersedia (' .
+                        $stokUtama->jumlah_stok . ').';
+                }
+            } else {
+                // Produk tanpa varian
+                $jumlahVarian = DB::table('varian_produk')
+                    ->where('id_produk', $id_produk)
+                    ->where('status_varian', 1)
+                    ->count();
+
+                if ($jumlahVarian > 0) {
+                    return 'Silakan pilih varian produk terlebih dahulu.';
+                }
+
+                if ($jumlah > $stokUtama->jumlah_stok) {
+                    return 'Jumlah melebihi stok yang tersedia (' .
+                        $stokUtama->jumlah_stok . ').';
+                }
             }
 
             $keranjang = $this->keranjangAktif();
@@ -74,15 +142,37 @@ class KeranjangController extends Controller
             $detail = DetailKeranjang::where(
                 'id_keranjang',
                 $keranjang->id_keranjang
-            )->where('id_produk', $id_produk)
+            )
+                ->where('id_produk', $id_produk)
+                ->where('id_varian', $idVarian)
                 ->lockForUpdate()
                 ->first();
 
             $jumlahBaru = $jumlah + ($detail->jumlah ?? 0);
 
-            if ($jumlahBaru > $stok->jumlah_stok) {
-                return 'Jumlah melebihi stok yang tersedia (' .
-                    $stok->jumlah_stok . ').';
+            // Hitung jumlah semua varian dari produk yang sama
+            // agar tidak melebihi stok utama produk.
+            $totalJumlahProduk = DetailKeranjang::where(
+                'id_keranjang',
+                $keranjang->id_keranjang
+            )
+                ->where('id_produk', $id_produk)
+                ->sum('jumlah');
+
+            $totalJumlahProduk = (int) $totalJumlahProduk + $jumlah;
+
+            if ($totalJumlahProduk > $stokUtama->jumlah_stok) {
+                return 'Total jumlah seluruh varian melebihi stok utama yang tersedia (' .
+                    $stokUtama->jumlah_stok . ').';
+            }
+
+            // Periksa stok varian yang dipilih
+            if (
+                $idVarian !== null &&
+                $jumlahBaru > $varian->jumlah_stok
+            ) {
+                return 'Jumlah melebihi stok varian yang tersedia (' .
+                    $varian->jumlah_stok . ').';
             }
 
             if ($detail) {
@@ -93,6 +183,7 @@ class KeranjangController extends Controller
                 DetailKeranjang::create([
                     'id_keranjang' => $keranjang->id_keranjang,
                     'id_produk' => $produk->id_produk,
+                    'id_varian' => $idVarian,
                     'jumlah' => $jumlah,
                     'tanggal_ditambahkan' => now(),
                 ]);
@@ -118,29 +209,84 @@ class KeranjangController extends Controller
 
         $keranjang = $this->keranjangAktif();
 
-        $detail = DetailKeranjang::where(
-            'id_keranjang',
-            $keranjang->id_keranjang
-        )->where(
-            'id_detail_keranjang',
+        $hasil = DB::transaction(function () use (
+            $request,
+            $keranjang,
             $id_detail_keranjang
-        )->with('produk')->firstOrFail();
+        ) {
+            $detail = DetailKeranjang::where(
+                'id_keranjang',
+                $keranjang->id_keranjang
+            )->where(
+                'id_detail_keranjang',
+                $id_detail_keranjang
+            )->lockForUpdate()->firstOrFail();
 
-        $stok = DB::table('stok')
-            ->where('id_produk', $detail->id_produk)
-            ->value('jumlah_stok');
+            $jumlah = (int) $request->jumlah;
 
-        if ($stok === null || $request->jumlah > $stok) {
-            return back()->with(
-                'error',
-                'Jumlah melebihi stok yang tersedia (' .
-                ($stok ?? 0) . ').'
-            );
+            $stokUtama = DB::table('stok')
+                ->where('id_produk', $detail->id_produk)
+                ->lockForUpdate()
+                ->first();
+
+            if (!$stokUtama) {
+                return 'Data stok produk tidak ditemukan.';
+            }
+
+            // Hitung jumlah produk lain dalam keranjang,
+            // termasuk varian lain dari produk yang sama.
+            $totalVarianLain = DetailKeranjang::where(
+                'id_keranjang',
+                $keranjang->id_keranjang
+            )
+                ->where('id_produk', $detail->id_produk)
+                ->where(
+                    'id_detail_keranjang',
+                    '!=',
+                    $id_detail_keranjang
+                )
+                ->sum('jumlah');
+
+            $totalKeseluruhan = (int) $totalVarianLain + $jumlah;
+
+            if ($totalKeseluruhan > $stokUtama->jumlah_stok) {
+                return 'Total jumlah seluruh varian melebihi stok utama yang tersedia (' .
+                    $stokUtama->jumlah_stok . ').';
+            }
+
+            // Jika produk menggunakan varian
+            if ($detail->id_varian !== null) {
+                $varian = DB::table('varian_produk')
+                    ->where('id_varian', $detail->id_varian)
+                    ->where('id_produk', $detail->id_produk)
+                    ->where('status_varian', 1)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$varian) {
+                    return 'Varian produk tidak ditemukan atau tidak aktif.';
+                }
+
+                if ($varian->harga === null) {
+                    return 'Harga varian belum diatur oleh admin.';
+                }
+
+                if ($jumlah > $varian->jumlah_stok) {
+                    return 'Jumlah melebihi stok varian yang tersedia (' .
+                        $varian->jumlah_stok . ').';
+                }
+            }
+
+            $detail->update([
+                'jumlah' => $jumlah,
+            ]);
+
+            return null;
+        });
+
+        if ($hasil !== null) {
+            return back()->with('error', $hasil);
         }
-
-        $detail->update([
-            'jumlah' => $request->jumlah,
-        ]);
 
         return redirect()->route('keranjang.index')
             ->with('success', 'Jumlah produk berhasil diperbarui.');

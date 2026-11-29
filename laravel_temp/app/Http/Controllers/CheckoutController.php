@@ -25,6 +25,7 @@ class CheckoutController extends Controller
 
         $keranjang = Keranjang::with([
             'detailKeranjang.produk',
+            'detailKeranjang.varian',
         ])
             ->where('id_user', $user->id_user)
             ->where('status_keranjang', 'aktif')
@@ -66,9 +67,13 @@ class CheckoutController extends Controller
 
         $total = $keranjang->detailKeranjang->sum(
             function ($detail) {
-                return (float) (
-                    $detail->produk->harga_jual ?? 0
-                ) * (int) $detail->jumlah;
+                if ($detail->id_varian !== null) {
+                    $harga = $detail->varian->harga ?? 0;
+                } else {
+                    $harga = $detail->produk->harga_jual ?? 0;
+                }
+
+                return (float) $harga * (int) $detail->jumlah;
             }
         );
 
@@ -235,7 +240,7 @@ class CheckoutController extends Controller
              * Ambil detail keranjang beserta produknya.
              */
             $items = $keranjang->detailKeranjang()
-                ->with('produk')
+                ->with(['produk', 'varian'])
                 ->lockForUpdate()
                 ->get();
 
@@ -250,13 +255,12 @@ class CheckoutController extends Controller
             $rincian = [];
 
             /*
-             * Periksa produk dan stok.
-             * Stok belum dikurangi sebelum validasi setiap
-             * produk berhasil.
+             * Periksa produk, harga, dan stok.
              */
             foreach ($items as $item) {
                 $produk = $item->produk;
                 $jumlahBeli = (int) $item->jumlah;
+                $idVarian = $item->id_varian;
 
                 if (!$produk || $produk->status_produk !== 'aktif') {
                     throw ValidationException::withMessages([
@@ -273,30 +277,81 @@ class CheckoutController extends Controller
                 }
 
                 /*
-                 * Kunci baris stok produk agar jumlah stok
-                 * diperiksa ulang sebelum dikurangi.
+                 * Kunci dan periksa stok utama produk.
+                 * Stok utama tetap berdiri sendiri dan tidak
+                 * dijumlahkan otomatis dari stok varian.
                  */
                 $stok = DB::table('stok')
                     ->where('id_produk', $produk->id_produk)
                     ->lockForUpdate()
                     ->first();
 
-                if (
-                    !$stok ||
-                    (int) $stok->jumlah_stok < $jumlahBeli
-                ) {
+                if (!$stok) {
                     throw ValidationException::withMessages([
                         'keranjang' =>
-                            'Stok ' . $produk->nama_produk
-                            . ' tidak mencukupi. Silakan periksa kembali keranjang kamu.',
+                            'Data stok produk ' . $produk->nama_produk
+                            . ' tidak ditemukan.',
                     ]);
                 }
 
-                $harga = (float) $produk->harga_jual;
+                if ((int) $stok->jumlah_stok < $jumlahBeli) {
+                    throw ValidationException::withMessages([
+                        'keranjang' =>
+                            'Stok utama ' . $produk->nama_produk
+                            . ' tidak mencukupi.',
+                    ]);
+                }
+
+                /*
+                 * Jika produk menggunakan varian,
+                 * gunakan harga dan stok dari varian tersebut.
+                 */
+                if ($idVarian !== null) {
+                    $varian = DB::table('varian_produk')
+                        ->where('id_varian', $idVarian)
+                        ->where('id_produk', $produk->id_produk)
+                        ->where('status_varian', 1)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if (!$varian) {
+                        throw ValidationException::withMessages([
+                            'keranjang' =>
+                                'Varian produk ' . $produk->nama_produk
+                                . ' sudah tidak tersedia.',
+                        ]);
+                    }
+
+                    if ($varian->harga === null) {
+                        throw ValidationException::withMessages([
+                            'keranjang' =>
+                                'Harga varian ' . $varian->nama_varian
+                                . ' belum diatur. Silakan hubungi admin.',
+                        ]);
+                    }
+
+                    if ((int) $varian->jumlah_stok < $jumlahBeli) {
+                        throw ValidationException::withMessages([
+                            'keranjang' =>
+                                'Stok varian ' . $varian->nama_varian
+                                . ' tidak mencukupi.',
+                        ]);
+                    }
+
+                    $harga = (float) $varian->harga;
+                } else {
+                    /*
+                     * Produk tanpa varian menggunakan
+                     * harga utama produk.
+                     */
+                    $harga = (float) $produk->harga_jual;
+                }
+
                 $subtotal = $harga * $jumlahBeli;
 
                 $rincian[] = [
                     'id_produk' => $produk->id_produk,
+                    'id_varian' => $idVarian,
                     'jumlah' => $jumlahBeli,
                     'harga_satuan' => $harga,
                     'subtotal' => $subtotal,
@@ -328,12 +383,14 @@ class CheckoutController extends Controller
             $pesanan->save();
 
             /*
-             * Simpan detail produk yang dibeli.
+             * Simpan detail produk yang dibeli,
+             * termasuk id_varian jika produk memiliki varian.
              */
             foreach ($rincian as $detail) {
                 DetailPesanan::create([
                     'id_pesanan' => $pesanan->id_pesanan,
                     'id_produk' => $detail['id_produk'],
+                    'id_varian' => $detail['id_varian'],
                     'jumlah' => $detail['jumlah'],
                     'harga_satuan' =>
                         $detail['harga_satuan'],
@@ -342,18 +399,21 @@ class CheckoutController extends Controller
             }
 
             /*
-             * Kurangi stok setelah pesanan dan detail
-             * berhasil disiapkan.
+             * Kurangi stok utama dan stok varian.
              *
-             * Pemeriksaan jumlah stok dilakukan lagi pada
-             * query UPDATE untuk menjaga konsistensi.
+             * Produk dengan varian:
+             * - Stok utama berkurang.
+             * - Stok varian yang dibeli berkurang.
              *
-             * Jika UPDATE gagal, lempar exception agar
-             * seluruh transaksi dibatalkan.
+             * Produk tanpa varian:
+             * - Hanya stok utama yang berkurang.
              */
             foreach ($rincian as $detail) {
                 $jumlahBeli = $detail['jumlah'];
 
+                /*
+                 * Kurangi stok utama produk.
+                 */
                 $stokBerhasilDikurangi = DB::table('stok')
                     ->where('id_produk', $detail['id_produk'])
                     ->where(
@@ -374,6 +434,38 @@ class CheckoutController extends Controller
                         'keranjang' =>
                             'Stok produk berubah atau tidak mencukupi. Silakan coba checkout kembali.',
                     ]);
+                }
+
+                /*
+                 * Jika menggunakan varian,
+                 * kurangi stok varian yang dipilih saja.
+                 */
+                if ($detail['id_varian'] !== null) {
+                    $stokVarianBerhasilDikurangi = DB::table('varian_produk')
+                        ->where(
+                            'id_varian',
+                            $detail['id_varian']
+                        )
+                        ->where(
+                            'id_produk',
+                            $detail['id_produk']
+                        )
+                        ->where(
+                            'jumlah_stok',
+                            '>=',
+                            $jumlahBeli
+                        )
+                        ->decrement(
+                            'jumlah_stok',
+                            $jumlahBeli
+                        );
+
+                    if ($stokVarianBerhasilDikurangi !== 1) {
+                        throw ValidationException::withMessages([
+                            'keranjang' =>
+                                'Stok varian berubah atau tidak mencukupi. Silakan coba checkout kembali.',
+                        ]);
+                    }
                 }
             }
 
