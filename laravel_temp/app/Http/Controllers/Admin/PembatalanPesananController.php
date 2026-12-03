@@ -36,7 +36,11 @@ class PembatalanPesananController extends Controller
             });
         }
 
-        if (in_array($request->status, ['menunggu', 'disetujui', 'ditolak'], true)) {
+        if (in_array($request->status, [
+            'menunggu',
+            'disetujui',
+            'ditolak'
+        ], true)) {
             $query->where('p.status_pembatalan', $request->status);
         }
 
@@ -48,13 +52,16 @@ class PembatalanPesananController extends Controller
         $total = DB::table('permohonan_pembatalan')->count();
 
         $menunggu = DB::table('permohonan_pembatalan')
-            ->where('status_pembatalan', 'menunggu')->count();
+            ->where('status_pembatalan', 'menunggu')
+            ->count();
 
         $disetujui = DB::table('permohonan_pembatalan')
-            ->where('status_pembatalan', 'disetujui')->count();
+            ->where('status_pembatalan', 'disetujui')
+            ->count();
 
         $ditolak = DB::table('permohonan_pembatalan')
-            ->where('status_pembatalan', 'ditolak')->count();
+            ->where('status_pembatalan', 'ditolak')
+            ->count();
 
         return view('admin.pembatalan.index', compact(
             'permohonan',
@@ -100,6 +107,7 @@ class PembatalanPesananController extends Controller
     {
         DB::transaction(function () use ($id) {
 
+            // Kunci permohonan pembatalan
             $permohonan = DB::table('permohonan_pembatalan')
                 ->where('id_pembatalan', $id)
                 ->lockForUpdate()
@@ -115,6 +123,7 @@ class PembatalanPesananController extends Controller
                 ]);
             }
 
+            // Kunci pesanan
             $pesanan = Pesanan::where(
                 'id_pesanan',
                 $permohonan->id_pesanan
@@ -130,72 +139,79 @@ class PembatalanPesananController extends Controller
                 ]);
             }
 
-            $details = $pesanan->detailPesanan()->get();
+            // Pastikan stok belum pernah dikembalikan
+            if ((int) $pesanan->stok_dikembalikan === 0) {
 
-            foreach ($details as $detail) {
-
-                /*
-                 * Kembalikan stok utama produk.
-                 */
-                $stok = DB::table('stok')
-                    ->where('id_produk', $detail->id_produk)
+                // Ambil seluruh detail pesanan
+                $details = $pesanan->detailPesanan()
                     ->lockForUpdate()
-                    ->first();
+                    ->get();
 
-                if (!$stok) {
-                    throw ValidationException::withMessages([
-                        'stok' => 'Data stok produk ID ' .
-                            $detail->id_produk .
-                            ' tidak ditemukan.'
-                    ]);
-                }
+                foreach ($details as $detail) {
 
-                DB::table('stok')
-                    ->where('id_stok', $stok->id_stok)
-                    ->increment('jumlah_stok', (int) $detail->jumlah, [
-                        'update_at' => now()
-                    ]);
+                    $jumlah = (int) $detail->jumlah;
 
-                /*
-                 * Jika pesanan menggunakan varian,
-                 * kembalikan stok hanya ke varian yang dibeli.
-                 */
-                if ($detail->id_varian !== null) {
+                    if ($jumlah <= 0) {
+                        throw ValidationException::withMessages([
+                            'stok' => 'Jumlah produk tidak valid.'
+                        ]);
+                    }
 
-                    $varian = DB::table('varian_produk')
-                        ->where('id_varian', $detail->id_varian)
+                    // Kembalikan stok utama produk
+                    $stok = DB::table('stok')
                         ->where('id_produk', $detail->id_produk)
                         ->lockForUpdate()
                         ->first();
 
-                    if (!$varian) {
+                    if (!$stok) {
                         throw ValidationException::withMessages([
-                            'stok' => 'Data varian produk ID ' .
-                                $detail->id_varian .
+                            'stok' => 'Data stok produk ID ' .
+                                $detail->id_produk .
                                 ' tidak ditemukan.'
                         ]);
                     }
 
-                    DB::table('varian_produk')
-                        ->where('id_varian', $detail->id_varian)
+                    DB::table('stok')
                         ->where('id_produk', $detail->id_produk)
-                        ->increment(
-                            'jumlah_stok',
-                            (int) $detail->jumlah
-                        );
+                        ->increment('jumlah_stok', $jumlah);
+
+                    // Kembalikan stok varian jika menggunakan varian
+                    if ($detail->id_varian !== null) {
+
+                        $varian = DB::table('varian_produk')
+                            ->where('id_varian', $detail->id_varian)
+                            ->where('id_produk', $detail->id_produk)
+                            ->lockForUpdate()
+                            ->first();
+
+                        if (!$varian) {
+                            throw ValidationException::withMessages([
+                                'stok' => 'Data varian ID ' .
+                                    $detail->id_varian .
+                                    ' tidak ditemukan.'
+                            ]);
+                        }
+
+                        DB::table('varian_produk')
+                            ->where('id_varian', $detail->id_varian)
+                            ->where('id_produk', $detail->id_produk)
+                            ->increment('jumlah_stok', $jumlah);
+                    }
                 }
+
+                // Tandai stok sudah dikembalikan
+                DB::table('pesanan')
+                    ->where('id_pesanan', $pesanan->id_pesanan)
+                    ->update([
+                        'stok_dikembalikan' => 1
+                    ]);
             }
 
-            /*
-             * Ubah status pesanan menjadi dibatalkan.
-             */
-            $pesanan->update([
-                'status_pesanan' => 'dibatalkan'
-            ]);
+            // Ubah status pesanan menjadi dibatalkan
+            $pesanan->status_pesanan = 'dibatalkan';
+            $pesanan->save();
 
-            /*
-             * Tandai permohonan sudah disetujui.
-             */
+            // Tandai permohonan sudah disetujui
             DB::table('permohonan_pembatalan')
                 ->where('id_pembatalan', $id)
                 ->update([
@@ -209,7 +225,10 @@ class PembatalanPesananController extends Controller
 
         return redirect()
             ->route('admin.pembatalan.show', $id)
-            ->with('success', 'Permohonan pembatalan berhasil disetujui dan stok dikembalikan.');
+            ->with(
+                'success',
+                'Permohonan pembatalan berhasil disetujui dan stok dikembalikan.'
+            );
     }
 
     // Menolak permohonan
@@ -253,6 +272,9 @@ class PembatalanPesananController extends Controller
 
         return redirect()
             ->route('admin.pembatalan.show', $id)
-            ->with('success', 'Permohonan pembatalan berhasil ditolak.');
+            ->with(
+                'success',
+                'Permohonan pembatalan berhasil ditolak.'
+            );
     }
 }

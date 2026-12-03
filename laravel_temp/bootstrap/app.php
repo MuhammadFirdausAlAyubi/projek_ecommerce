@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Foundation\Application;
@@ -12,10 +11,18 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+
+        // Middleware untuk Admin dan User
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
             'user' => \App\Http\Middleware\UserMiddleware::class,
         ]);
+
+        // Pengecualian CSRF untuk notifikasi pembayaran Midtrans
+        $middleware->validateCsrfTokens(except: [
+            'midtrans/notification',
+        ]);
+
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

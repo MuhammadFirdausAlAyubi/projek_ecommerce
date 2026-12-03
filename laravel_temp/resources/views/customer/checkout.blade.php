@@ -26,8 +26,7 @@
 
     $alamatTerpilih = old('id_alamat', $alamatUtama?->id_alamat);
     $ekspedisiTerpilih = old('id_ekspedisi', $ekspedisi->first()?->id_ekspedisi);
-    $metodeTerpilih = old('metode_pembayaran', 'transfer');
-    $bankTerpilih = old('id_bank');
+    $metodeTerpilih = 'midtrans';
 @endphp
 <style>
     .checkout-page {
@@ -681,107 +680,47 @@
                     @enderror
                 </div>
             </section>
-            {{-- PILIH PEMBAYARAN --}}
-            <section class="co-card">
-                <div class="co-card-head">
-                    <h2>💳 Metode Pembayaran</h2>
+            
+{{-- PILIH PEMBAYARAN --}}
+<section class="co-card">
+    <div class="co-card-head">
+        <h2>💳 Metode Pembayaran</h2>
+    </div>
+
+    <div class="co-body">
+        <input
+            type="hidden"
+            name="metode_pembayaran"
+            value="midtrans"
+        >
+
+        <div class="co-payment-option"
+             style="cursor:default; border-color:#2563eb; background:#eff6ff;">
+
+            <span class="co-payment-logo">💳</span>
+
+            <div class="co-option-main">
+                <div class="co-option-name">
+                    Pembayaran melalui Midtrans
                 </div>
-                <div class="co-body">
-                    <div class="co-payment-list">
-                        <label class="co-payment-option">
-                            <input
-                                type="radio"
-                                name="metode_pembayaran"
-                                value="transfer"
-                                required
-                                @checked($metodeTerpilih === 'transfer')
-                            >
-                            <span class="co-payment-logo">🏦</span>
-                            <div class="co-option-main">
-                                <div class="co-option-name">Transfer Bank</div>
-                                <div class="co-option-description">
-                                    Transfer ke rekening yang tersedia.
-                                </div>
-                            </div>
-                        </label>
-                        <div
-                            id="bankDetails"
-                            class="co-bank-details"
-                            style="{{ $metodeTerpilih === 'transfer' ? '' : 'display:none;' }}"
-                        >
-                            @if ($bank->isNotEmpty())
-                                <label for="id_bank" style="font-size:13px;font-weight:650;">
-                                    Pilih rekening bank
-                                </label>
-                                <select
-                                    name="id_bank"
-                                    id="id_bank"
-                                    class="co-bank-select"
-                                    @if ($metodeTerpilih === 'transfer') required @endif
-                                >
-                                    <option value="">-- Pilih bank --</option>
-                                    @foreach ($bank as $rekening)
-                                        <option
-                                            value="{{ $rekening->id_bank }}"
-                                            @selected((string) $bankTerpilih === (string) $rekening->id_bank)
-                                        >
-                                            {{ $rekening->nama_bank }}
-                                            — {{ $rekening->no_rekening }}
-                                            ({{ $rekening->atas_nama }})
-                                        </option>
-                                    @endforeach
-                                </select>
-                            @else
-                                <div class="co-alert">
-                                    Rekening bank belum tersedia. Admin perlu menambahkan rekening melalui menu Bank.
-                                </div>
-                                <select name="id_bank" id="id_bank" class="co-bank-select" disabled>
-                                    <option value="">Belum ada rekening tersedia</option>
-                                </select>
-                            @endif
-                            @error('id_bank')
-                                <span class="co-error">{{ $message }}</span>
-                            @enderror
-                        </div>
-                        <label class="co-payment-option">
-                            <input
-                                type="radio"
-                                name="metode_pembayaran"
-                                value="cod"
-                                required
-                                @checked($metodeTerpilih === 'cod')
-                            >
-                            <span class="co-payment-logo">📦</span>
-                            <div class="co-option-main">
-                                <div class="co-option-name">COD (Bayar di Tempat)</div>
-                                <div class="co-option-description">
-                                    Pembayaran kepada kurir saat barang diterima.
-                                    Pastikan layanan ini tersedia untuk tujuanmu.
-                                </div>
-                            </div>
-                        </label>
-                        <label class="co-payment-option">
-                            <input
-                                type="radio"
-                                name="metode_pembayaran"
-                                value="ewallet"
-                                required
-                                @checked($metodeTerpilih === 'ewallet')
-                            >
-                            <span class="co-payment-logo">📱</span>
-                            <div class="co-option-main">
-                                <div class="co-option-name">E-Wallet</div>
-                                <div class="co-option-description">
-                                    Metode dicatat sebagai e-wallet. Pembayaran otomatis belum terintegrasi.
-                                </div>
-                            </div>
-                        </label>
-                    </div>
-                    @error('metode_pembayaran')
-                        <span class="co-error">{{ $message }}</span>
-                    @enderror
+
+                <div class="co-option-description">
+                    Pilih metode pembayaran yang tersedia
+                    pada halaman Midtrans, seperti transfer
+                    Virtual Account, e-wallet, QRIS, dan
+                    metode lainnya yang didukung.
                 </div>
-            </section>
+            </div>
+        </div>
+
+        <div class="co-secure" style="margin-top:14px;">
+            🔒 Pembayaran diproses melalui Midtrans Sandbox.
+            Status pembayaran akan diperbarui setelah
+            menerima konfirmasi transaksi yang valid.
+        </div>
+    </div>
+</section>
+
             {{-- RINGKASAN PESANAN --}}
             <div class="co-summary-layout">
                 <div>
@@ -839,69 +778,55 @@
         </form>
     </div>
 </div>
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const subtotal = {{ (float) $total }};
     const ongkirText = document.getElementById('ongkirText');
     const totalText = document.getElementById('totalText');
-    const bankDetails = document.getElementById('bankDetails');
-    const bankSelect = document.getElementById('id_bank');
-    const submitOrder = document.getElementById('submitOrder');
+
     const formatRupiah = (number) => {
         return 'Rp' + new Intl.NumberFormat('id-ID', {
             maximumFractionDigits: 0
         }).format(number);
     };
+
     function updateTotal() {
         const selectedShipping = document.querySelector(
             'input[name="id_ekspedisi"]:checked'
         );
+
         const ongkir = selectedShipping
             ? Number(selectedShipping.dataset.ongkir || 0)
             : 0;
+
         ongkirText.textContent = formatRupiah(ongkir);
         totalText.textContent = formatRupiah(subtotal + ongkir);
     }
-    function updatePayment() {
-        const selectedPayment = document.querySelector(
-            'input[name="metode_pembayaran"]:checked'
-        );
-        const isTransfer = selectedPayment &&
-            selectedPayment.value === 'transfer';
-        if (bankDetails) {
-            bankDetails.style.display = isTransfer ? 'block' : 'none';
-        }
-        if (bankSelect) {
-            const bankOptionAvailable = Array.from(bankSelect.options)
-                .some(option => option.value !== '');
-            bankSelect.required = Boolean(isTransfer && bankOptionAvailable);
-        }
-    }
-    document.querySelectorAll('input[name="id_ekspedisi"]').forEach(input => {
-        input.addEventListener('change', updateTotal);
-    });
-    document.querySelectorAll('input[name="metode_pembayaran"]').forEach(input => {
-        input.addEventListener('change', updatePayment);
-    });
-    document.getElementById('checkoutForm').addEventListener('submit', function (event) {
-        const address = document.querySelector('input[name="id_alamat"]:checked');
-        const shipping = document.querySelector('input[name="id_ekspedisi"]:checked');
-        const payment = document.querySelector('input[name="metode_pembayaran"]:checked');
-        if (!address || !shipping || !payment) {
-            event.preventDefault();
-            alert('Pilih alamat, ekspedisi, dan metode pembayaran terlebih dahulu.');
-            return;
-        }
-        if (
-            payment.value === 'transfer' &&
-            (!bankSelect || !bankSelect.value || bankSelect.disabled)
-        ) {
-            event.preventDefault();
-            alert('Pilih rekening bank yang tersedia terlebih dahulu.');
-        }
-    });
+
+    document.querySelectorAll('input[name="id_ekspedisi"]')
+        .forEach(input => {
+            input.addEventListener('change', updateTotal);
+        });
+
+    document.getElementById('checkoutForm')
+        .addEventListener('submit', function (event) {
+            const address = document.querySelector(
+                'input[name="id_alamat"]:checked'
+            );
+
+            const shipping = document.querySelector(
+                'input[name="id_ekspedisi"]:checked'
+            );
+
+            if (!address || !shipping) {
+                event.preventDefault();
+                alert('Pilih alamat dan ekspedisi terlebih dahulu.');
+            }
+        });
+
     updateTotal();
-    updatePayment();
 });
 </script>
 @endsection
+
