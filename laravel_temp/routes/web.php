@@ -32,6 +32,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\AlamatPelangganController;
 use App\Http\Controllers\PesananPelangganController;
 use App\Http\Controllers\ReturPelangganController;
+use App\Http\Controllers\MidtransNotificationController;
 
 /*
 |--------------------------------------------------------------------------
@@ -641,6 +642,16 @@ Route::post('/logout', [UserController::class, 'logout'])
 
 /*
 |--------------------------------------------------------------------------
+| NOTIFIKASI PEMBAYARAN MIDTRANS
+|--------------------------------------------------------------------------
+*/
+
+Route::post('/midtrans/notification', [
+    MidtransNotificationController::class,
+    'handle',
+])->name('midtrans.notification');
+    /*
+|--------------------------------------------------------------------------
 | KHUSUS USER / PELANGGAN
 |--------------------------------------------------------------------------
 */
@@ -734,6 +745,11 @@ Route::middleware(['auth', 'user'])->group(function () {
         PesananPelangganController::class,
         'show',
     ])->name('pesanan-saya.show');
+    // ROUTE BAYAR ULANG MIDTRANS
+    Route::post('/pesanan-saya/{id}/bayar-ulang', [
+        PesananPelangganController::class,
+        'bayarUlang',
+    ])->name('pesanan-saya.bayar-ulang');
     // PENGAJUAN PEMBATALAN PESANAN
     Route::post('/pesanan-saya/{id}/ajukan-pembatalan', [
         PesananPelangganController::class,
@@ -912,5 +928,5 @@ Route::middleware(['auth', 'admin'])
 
         Route::delete('/ulasan/{id}', [AdminUlasanProdukController::class, 'destroy'])
             ->name('ulasan.destroy');
-
+        
     });

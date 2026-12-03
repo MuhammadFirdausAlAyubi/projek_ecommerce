@@ -797,21 +797,28 @@
     /* TOMBOL BELANJA DI CARD PEMBAYARAN */
 .em-payment-action {
     display: flex;
-    justify-content: flex-end;
+    flex-direction: column;
+    gap: 12px;
     margin-top: 20px;
 }
 
 .em-payment-action .em-btn-shop {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     padding: 12px 24px;
+    border-radius: 12px;
+    background: linear-gradient(120deg, #1d4ed8, #2563eb);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
 }
 
 @media (max-width: 760px) {
     .em-grid {
         margin-bottom: 22px;
-    }
-
-    .em-payment-action {
-        justify-content: stretch;
     }
 
     .em-payment-action .em-btn-shop {
@@ -1321,12 +1328,45 @@
     </strong>
 </div>
 
+
 <div class="em-payment-action">
+
+    {{-- TOMBOL BAYAR ULANG MIDTRANS --}}
+    @if (
+        $pesanan->status_pesanan === 'menunggu_pembayaran' &&
+        $pesanan->pembayaran &&
+        $pesanan->pembayaran->metode_pembayaran === 'midtrans' &&
+        in_array($pesanan->pembayaran->status_pembayaran, ['menunggu', 'gagal'], true)
+    )
+        <form
+            action="{{ route('pesanan-saya.bayar-ulang', $pesanan->id_pesanan) }}"
+            method="POST"
+            style="width: 100%;"
+        >
+            @csrf
+
+            <button
+                type="submit"
+                class="em-btn-shop"
+                style="width: 100%; justify-content: center; border: none; cursor: pointer;"
+            >
+                <i class="fa-solid fa-credit-card"></i>
+
+                {{ $pesanan->pembayaran->status_pembayaran === 'gagal'
+                    ? 'Coba Bayar Lagi'
+                    : 'Lanjutkan Pembayaran' }}
+            </button>
+        </form>
+    @endif
+
+    {{-- TOMBOL BELANJA LAGI --}}
     <a href="{{ route('shop.index') }}" class="em-btn-shop">
         <i class="fa-solid fa-bag-shopping"></i>
         Belanja Lagi
     </a>
+
 </div>
+
                 </div>
             </section>
 
