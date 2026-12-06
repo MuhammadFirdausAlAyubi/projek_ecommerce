@@ -690,6 +690,164 @@
         </section>
 
     </div>
+    
+{{-- INFORMASI PEMBAYARAN DAN REFUND --}}
+
+<section class="detail-card produk-card">
+
+    <div class="detail-card-header">
+        <h3>
+            <i class="fa-solid fa-money-bill-transfer"></i>
+            Informasi Pembayaran dan Refund
+        </h3>
+        <p>Informasi transaksi pembayaran dan pengembalian dana pelanggan.</p>
+    </div>
+
+    <div class="detail-card-body">
+
+        <div class="detail-info-row">
+            <div class="detail-info-label">Metode Pembayaran</div>
+            <div class="detail-info-value">
+                {{ $pembayaran->metode_pembayaran ?? '-' }}
+            </div>
+        </div>
+
+        <div class="detail-info-row">
+            <div class="detail-info-label">Nominal Pembayaran</div>
+            <div class="detail-info-value" style="color:#246bfd;">
+                Rp {{ number_format((float) ($pembayaran->nominal ?? 0), 0, ',', '.') }}
+            </div>
+        </div>
+
+        <div class="detail-info-row">
+            <div class="detail-info-label">Status Pembayaran</div>
+            <div class="detail-info-value">
+                {{ $pembayaran->status_pembayaran ?? '-' }}
+            </div>
+        </div>
+
+        <div class="detail-info-row">
+            <div class="detail-info-label">Status Refund</div>
+            <div class="detail-info-value">
+                @php
+                    $statusRefund = $pembayaran->refund_status ?? 'tidak_ada';
+                @endphp
+
+                @if($statusRefund === 'manual_pending' || $statusRefund === 'pending')
+                    <span class="status-badge status-menunggu">
+                        Menunggu Pengembalian Dana
+                    </span>
+                @elseif($statusRefund === 'success')
+                    <span class="status-badge status-disetujui">
+                        Refund Berhasil
+                    </span>
+                @elseif($statusRefund === 'failed')
+                    <span class="status-badge status-ditolak">
+                        Refund Gagal
+                    </span>
+                @else
+                    {{ ucfirst(str_replace('_', ' ', $statusRefund)) }}
+                @endif
+            </div>
+        </div>
+
+        @if($pembayaran && $pembayaran->refund_amount)
+            <div class="detail-info-row">
+                <div class="detail-info-label">Nominal Refund</div>
+                <div class="detail-info-value">
+                    Rp {{ number_format((float) $pembayaran->refund_amount, 0, ',', '.') }}
+                </div>
+            </div>
+        @endif
+
+        @if($pembayaran && $pembayaran->refund_id)
+            <div class="detail-info-row">
+                <div class="detail-info-label">Nomor Referensi Refund</div>
+                <div class="detail-info-value">
+                    {{ $pembayaran->refund_id }}
+                </div>
+            </div>
+        @endif
+
+    </div>
+
+    {{-- FORM KONFIRMASI REFUND MANUAL --}}
+
+    @if(
+        $statusPembatalan === 'disetujui' &&
+        $pembayaran &&
+        $pembayaran->refund_status === 'manual_pending'
+    )
+
+        <div class="detail-card-body" style="border-top:1px solid #edf0f5;">
+
+            <div class="alert-detail alert-warning">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                Pesanan telah dibatalkan. Silakan lakukan transfer
+                pengembalian dana kepada pelanggan terlebih dahulu.
+                Setelah transfer berhasil, masukkan nomor referensi transaksi.
+            </div>
+
+            <form
+                action="{{ route('admin.pembatalan.refund', $permohonan->id_pembatalan) }}"
+                method="POST"
+                onsubmit="return confirm('Pastikan dana benar-benar sudah ditransfer kepada pelanggan. Konfirmasi refund sekarang?');"
+            >
+                @csrf
+                @method('PUT')
+
+                <label for="refund_id" class="form-label">
+                    Nomor Referensi Transfer Bank
+                </label>
+
+                <input
+                    type="text"
+                    name="refund_id"
+                    id="refund_id"
+                    class="form-textarea"
+                    style="min-height:46px;resize:none;"
+                    maxlength="255"
+                    value="{{ old('refund_id') }}"
+                    placeholder="Masukkan nomor referensi transfer"
+                    required
+                >
+
+                @error('refund_id')
+                    <div class="form-error">
+                        {{ $message }}
+                    </div>
+                @enderror
+
+                <small class="form-hint">
+                    Masukkan nomor referensi transaksi bank sebagai bukti
+                    pengembalian dana.
+                </small>
+
+                <button
+                    type="submit"
+                    class="btn-detail btn-setujui"
+                    style="margin-top:20px;"
+                >
+                    <i class="fa-solid fa-check-circle"></i>
+                    Konfirmasi Refund Berhasil
+                </button>
+
+            </form>
+
+        </div>
+
+    @elseif($pembayaran && $pembayaran->refund_status === 'success')
+
+        <div class="detail-card-body">
+            <div class="alert-detail alert-success">
+                <i class="fa-solid fa-circle-check"></i>
+                Pengembalian dana telah dikonfirmasi berhasil.
+            </div>
+        </div>
+
+    @endif
+
+</section>
 
     {{-- RINCIAN PRODUK --}}
 

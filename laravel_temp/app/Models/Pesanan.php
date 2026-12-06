@@ -30,6 +30,8 @@ protected function casts(): array
         'tanggal_pesanan' => 'datetime',
         'total_harga' => 'decimal:2',
         'ongkir' => 'decimal:2',
+        'stok_dikembalikan' => 'boolean',
+
     ];
 }
 

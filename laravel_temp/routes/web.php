@@ -890,6 +890,11 @@ Route::middleware(['auth', 'admin'])
             PembatalanPesananController::class,
             'tolak'
         ])->name('pembatalan.tolak');
+        // KONFIRMASI REFUND MANUAL
+        Route::put('/pembatalan-pesanan/{id}/refund', [
+            PembatalanPesananController::class,
+            'konfirmasiRefund'
+        ])->name('pembatalan.refund');
         // RETUR PRODUK
         Route::get('/retur', [ReturProdukController::class, 'index'])
             ->name('retur.index');
