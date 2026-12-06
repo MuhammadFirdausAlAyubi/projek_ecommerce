@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Waktu pembuatan: 03 Des 2026 pada 16.14
+-- Waktu pembuatan: 06 Des 2026 pada 16.01
 -- Versi server: 10.4.32-MariaDB
 -- Versi PHP: 8.2.12
 
@@ -157,7 +157,28 @@ INSERT INTO `detail_keranjang` (`id_detail_keranjang`, `id_keranjang`, `id_produ
 (10, 10, 3, 1, 1, '2026-11-29 08:36:36'),
 (11, 11, 3, 1, 1, '2026-11-29 09:11:48'),
 (12, 12, 4, 3, 1, '2026-12-03 14:59:20'),
-(13, 13, 3, 1, 1, '2026-12-03 15:12:41');
+(13, 13, 3, 1, 1, '2026-12-03 15:12:41'),
+(14, 14, 3, 1, 1, '2026-12-06 04:18:42'),
+(15, 15, 3, 2, 1, '2026-12-06 05:31:56'),
+(16, 16, 3, 2, 1, '2026-12-06 05:50:16'),
+(18, 17, 3, 2, 1, '2026-12-06 06:35:47'),
+(19, 18, 3, 2, 1, '2026-12-06 07:16:04'),
+(20, 19, 4, 3, 1, '2026-12-06 07:18:19'),
+(21, 20, 4, 3, 1, '2026-12-06 10:31:24'),
+(22, 21, 3, 2, 1, '2026-12-06 10:33:44'),
+(23, 22, 3, 2, 1, '2026-12-06 10:35:31'),
+(24, 23, 3, 1, 2, '2026-12-06 12:47:18'),
+(25, 24, 3, 1, 1, '2026-12-06 13:19:47'),
+(26, 25, 3, 1, 1, '2026-12-06 13:21:13'),
+(27, 26, 3, 1, 1, '2026-12-06 13:22:15'),
+(28, 27, 3, 1, 1, '2026-12-06 13:24:14'),
+(29, 28, 3, 1, 1, '2026-12-06 13:25:48'),
+(30, 29, 3, 1, 1, '2026-12-06 13:28:47'),
+(31, 30, 3, 1, 1, '2026-12-06 13:30:12'),
+(32, 31, 5, NULL, 1, '2026-12-06 13:35:45'),
+(35, 32, 5, NULL, 1, '2026-12-06 13:48:28'),
+(36, 33, 3, 1, 1, '2026-12-06 14:03:43'),
+(37, 34, 3, 1, 1, '2026-12-06 14:18:49');
 
 -- --------------------------------------------------------
 
@@ -206,7 +227,45 @@ INSERT INTO `detail_pesanan` (`id_detail_pesanan`, `id_pesanan`, `id_produk`, `i
 (9, 9, 3, 1, 1, 13999000.00, 13999000.00),
 (10, 10, 3, 1, 1, 13999000.00, 13999000.00),
 (11, 11, 4, 3, 1, 7499000.00, 7499000.00),
-(12, 12, 3, 1, 1, 13999000.00, 13999000.00);
+(12, 12, 3, 1, 1, 13999000.00, 13999000.00),
+(13, 13, 3, 1, 1, 13999000.00, 13999000.00),
+(14, 14, 3, 2, 1, 13999000.00, 13999000.00),
+(15, 15, 3, 2, 1, 13999000.00, 13999000.00),
+(16, 16, 3, 2, 1, 13999000.00, 13999000.00),
+(17, 17, 3, 2, 1, 13999000.00, 13999000.00),
+(18, 18, 4, 3, 1, 7499000.00, 7499000.00),
+(19, 19, 4, 3, 1, 7499000.00, 7499000.00),
+(20, 20, 3, 2, 1, 13999000.00, 13999000.00),
+(21, 21, 3, 2, 1, 13999000.00, 13999000.00),
+(22, 22, 3, 1, 2, 13999000.00, 27998000.00),
+(23, 23, 3, 1, 1, 13999000.00, 13999000.00),
+(24, 24, 3, 1, 1, 13999000.00, 13999000.00),
+(25, 25, 3, 1, 1, 13999000.00, 13999000.00),
+(26, 26, 3, 1, 1, 13999000.00, 13999000.00),
+(27, 27, 3, 1, 1, 13999000.00, 13999000.00),
+(28, 28, 3, 1, 1, 13999000.00, 13999000.00),
+(29, 29, 3, 1, 1, 13999000.00, 13999000.00),
+(30, 30, 5, NULL, 1, 15000.00, 15000.00),
+(31, 31, 5, NULL, 1, 15000.00, 15000.00),
+(32, 32, 3, 1, 1, 13999000.00, 13999000.00),
+(33, 33, 5, NULL, 1, 15000.00, 15000.00),
+(34, 34, 3, 1, 1, 13999000.00, 13999000.00),
+(35, 35, 3, 1, 1, 13999000.00, 13999000.00),
+(36, 36, 3, 2, 1, 13999000.00, 13999000.00),
+(37, 37, 5, NULL, 1, 15000.00, 15000.00),
+(38, 38, 5, NULL, 1, 15000.00, 15000.00),
+(39, 39, 3, 2, 1, 13999000.00, 13999000.00),
+(40, 40, 5, NULL, 1, 15000.00, 15000.00),
+(41, 41, 5, NULL, 1, 15000.00, 15000.00),
+(42, 42, 5, NULL, 1, 15000.00, 15000.00),
+(43, 43, 5, NULL, 1, 15000.00, 15000.00),
+(44, 44, 4, 3, 1, 7499000.00, 7499000.00),
+(45, 45, 5, NULL, 1, 15000.00, 15000.00),
+(46, 46, 5, NULL, 1, 15000.00, 15000.00),
+(47, 47, 3, 1, 1, 13999000.00, 13999000.00),
+(48, 48, 5, NULL, 1, 15000.00, 15000.00),
+(49, 49, 5, NULL, 1, 15000.00, 15000.00),
+(50, 50, 5, NULL, 1, 15000.00, 15000.00);
 
 -- --------------------------------------------------------
 
@@ -277,7 +336,8 @@ INSERT INTO `foto_produk` (`id_foto_produk`, `id_produk`, `gambar`, `urutan`, `c
 (13, 4, 'produk/R9OZHzPbQ6hCXzhTz2gEqvqR9Z1YwcD8Zdf7WIoP.png', 2, '2026-11-24 05:09:36', '2026-11-24 05:09:36'),
 (14, 4, 'produk/zCVqCQPF3cpnK293pHYJWKHwXOOzxjUTxLPYNKIi.png', 3, '2026-11-24 05:09:36', '2026-11-24 05:09:36'),
 (15, 4, 'produk/ynL5PvXVH4bFnRg6lDZJGORPM0iNmBCZXgSsyaK2.png', 4, '2026-11-24 05:09:36', '2026-11-24 05:09:36'),
-(22, 3, 'produk/jS7tWF1EWGAYiWg07EVkdPlUKrQrbfAcjbdb6iSe.png', 1, '2026-11-24 05:29:29', '2026-11-24 05:29:29');
+(22, 3, 'produk/jS7tWF1EWGAYiWg07EVkdPlUKrQrbfAcjbdb6iSe.png', 1, '2026-11-24 05:29:29', '2026-11-24 05:29:29'),
+(23, 5, 'produk/WyBPheYkVcgCOjDcEpqHSxEmwaUSDRaprCNTKqna.png', 1, '2026-12-06 06:34:35', '2026-12-06 06:34:35');
 
 -- --------------------------------------------------------
 
@@ -92372,7 +92432,29 @@ INSERT INTO `keranjang` (`id_keranjang`, `id_user`, `tanggal_dibuat`, `status_ke
 (10, 2, '2026-11-28 16:06:54', 'checkout'),
 (11, 2, '2026-11-29 08:41:28', 'checkout'),
 (12, 2, '2026-11-29 09:11:58', 'checkout'),
-(13, 2, '2026-12-03 15:04:17', 'checkout');
+(13, 2, '2026-12-03 15:04:17', 'checkout'),
+(14, 2, '2026-12-06 04:18:42', 'checkout'),
+(15, 2, '2026-12-06 04:20:14', 'checkout'),
+(16, 2, '2026-12-06 05:50:16', 'checkout'),
+(17, 2, '2026-12-06 05:55:19', 'checkout'),
+(18, 2, '2026-12-06 07:16:04', 'checkout'),
+(19, 2, '2026-12-06 07:16:48', 'checkout'),
+(20, 2, '2026-12-06 10:31:24', 'checkout'),
+(21, 2, '2026-12-06 10:33:44', 'checkout'),
+(22, 2, '2026-12-06 10:34:53', 'checkout'),
+(23, 2, '2026-12-06 10:36:03', 'checkout'),
+(24, 2, '2026-12-06 12:58:16', 'checkout'),
+(25, 2, '2026-12-06 13:21:13', 'checkout'),
+(26, 2, '2026-12-06 13:22:15', 'checkout'),
+(27, 2, '2026-12-06 13:24:14', 'checkout'),
+(28, 2, '2026-12-06 13:25:48', 'checkout'),
+(29, 2, '2026-12-06 13:28:01', 'checkout'),
+(30, 2, '2026-12-06 13:30:12', 'checkout'),
+(31, 2, '2026-12-06 13:31:18', 'checkout'),
+(32, 2, '2026-12-06 13:42:22', 'checkout'),
+(33, 2, '2026-12-06 14:03:43', 'checkout'),
+(34, 2, '2026-12-06 14:18:41', 'checkout'),
+(35, 2, '2026-12-06 14:46:16', 'aktif');
 
 -- --------------------------------------------------------
 
@@ -92397,7 +92479,44 @@ CREATE TABLE `midtrans_transaksi` (
 
 INSERT INTO `midtrans_transaksi` (`id`, `id_pembayaran`, `order_id`, `snap_token`, `snap_redirect_url`, `transaction_status`, `created_at`, `updated_at`) VALUES
 (1, 11, 'EM-11-JYRP99VG', '8d6d79ef-3552-4a06-b923-d5b1507edc7b', 'https://app.sandbox.midtrans.com/snap/v4/redirection/8d6d79ef-3552-4a06-b923-d5b1507edc7b', 'pending', '2026-12-03 07:59:41', '2026-12-03 07:59:41'),
-(2, 12, 'EM-12-NBD9EWWW', 'f6b3469e-2525-4161-b0e1-b4891a2f81af', 'https://app.sandbox.midtrans.com/snap/v4/redirection/f6b3469e-2525-4161-b0e1-b4891a2f81af', 'pending', '2026-12-03 08:13:05', '2026-12-03 08:13:05');
+(2, 12, 'EM-12-NBD9EWWW', 'f6b3469e-2525-4161-b0e1-b4891a2f81af', 'https://app.sandbox.midtrans.com/snap/v4/redirection/f6b3469e-2525-4161-b0e1-b4891a2f81af', 'pending', '2026-12-03 08:13:05', '2026-12-03 08:13:05'),
+(3, 13, 'EM-13-UPSQEZ0T', '0d68d1ef-8a09-4deb-a5c1-a0e0d0078489', 'https://app.sandbox.midtrans.com/snap/v4/redirection/0d68d1ef-8a09-4deb-a5c1-a0e0d0078489', 'settlement', '2026-12-05 21:18:55', '2026-12-05 23:59:42'),
+(4, 14, 'EM-14-7NQGBCT1', 'dd0d9288-06c3-4ec2-b90d-b2a4fb6e7ac0', 'https://app.sandbox.midtrans.com/snap/v4/redirection/dd0d9288-06c3-4ec2-b90d-b2a4fb6e7ac0', 'settlement', '2026-12-05 22:32:46', '2026-12-06 00:00:41'),
+(5, 15, 'EM-15-BSOUHPRJ', 'dc80c2b5-3f44-4900-a3cc-8efa316d3538', 'https://app.sandbox.midtrans.com/snap/v4/redirection/dc80c2b5-3f44-4900-a3cc-8efa316d3538', 'pending', '2026-12-05 22:50:24', '2026-12-05 22:50:24'),
+(6, 16, 'EM-16-SK1OBK6K', '67818cd1-faa1-48f5-afb8-02db2fcf4958', 'https://app.sandbox.midtrans.com/snap/v4/redirection/67818cd1-faa1-48f5-afb8-02db2fcf4958', 'settlement', '2026-12-05 23:43:02', '2026-12-06 00:01:46'),
+(7, 11, 'EM-11-KAIWTOAS', '4f36fc33-b357-4fca-9772-244dc5d73a43', 'https://app.sandbox.midtrans.com/snap/v4/redirection/4f36fc33-b357-4fca-9772-244dc5d73a43', 'pending', '2026-12-06 00:01:10', '2026-12-06 00:01:20'),
+(8, 17, 'EM-17-ETABFMC3', 'df2330bf-f555-40c4-a530-164b912189f0', 'https://app.sandbox.midtrans.com/snap/v4/redirection/df2330bf-f555-40c4-a530-164b912189f0', 'settlement', '2026-12-06 00:16:15', '2026-12-06 00:17:42'),
+(9, 19, 'EM-19-4ZXMXLAN', '991ac419-3aad-499f-b5e2-840eb60044d0', 'https://app.sandbox.midtrans.com/snap/v4/redirection/991ac419-3aad-499f-b5e2-840eb60044d0', 'pending', '2026-12-06 03:31:33', '2026-12-06 03:31:33'),
+(10, 20, 'EM-20-CWURJZWU', '4352b86d-74b3-4e59-9242-18f30d057223', 'https://app.sandbox.midtrans.com/snap/v4/redirection/4352b86d-74b3-4e59-9242-18f30d057223', 'pending', '2026-12-06 03:33:53', '2026-12-06 03:33:53'),
+(11, 21, 'EM-21-1GUTCGUZ', '56eef6c1-1295-4b74-aa35-3fa7d031223f', 'https://app.sandbox.midtrans.com/snap/v4/redirection/56eef6c1-1295-4b74-aa35-3fa7d031223f', 'pending', '2026-12-06 03:35:41', '2026-12-06 03:35:41'),
+(12, 22, 'EM-22-FGT4J0IO', 'eb2cd330-02a8-4883-b2e8-775c3180b8ce', 'https://app.sandbox.midtrans.com/snap/v4/redirection/eb2cd330-02a8-4883-b2e8-775c3180b8ce', 'settlement', '2026-12-06 05:47:44', '2026-12-06 06:50:11'),
+(13, 23, 'EM-23-KHWXF3O3', 'ef4b01cf-7f39-4b0c-a15f-7ba7e2e4423d', 'https://app.sandbox.midtrans.com/snap/v4/redirection/ef4b01cf-7f39-4b0c-a15f-7ba7e2e4423d', 'settlement', '2026-12-06 06:20:01', '2026-12-06 06:20:21'),
+(14, 24, 'EM-24-LOGGGJG4', 'b1aa7d14-7a03-4d09-ba93-2a59d8cb48b0', 'https://app.sandbox.midtrans.com/snap/v4/redirection/b1aa7d14-7a03-4d09-ba93-2a59d8cb48b0', 'settlement', '2026-12-06 06:21:27', '2026-12-06 06:22:00'),
+(15, 25, 'EM-25-F0HCLYZW', '6688f643-4ef6-4f64-8bbb-201e257dbcf7', 'https://app.sandbox.midtrans.com/snap/v4/redirection/6688f643-4ef6-4f64-8bbb-201e257dbcf7', 'settlement', '2026-12-06 06:22:24', '2026-12-06 06:23:14'),
+(16, 26, 'EM-26-HDM7NB3V', 'e1eac666-095f-404f-82b6-b08c97e90f4a', 'https://app.sandbox.midtrans.com/snap/v4/redirection/e1eac666-095f-404f-82b6-b08c97e90f4a', 'settlement', '2026-12-06 06:24:22', '2026-12-06 06:25:32'),
+(17, 27, 'EM-27-4IWPODTS', '2ce0fb3f-c10a-464f-b548-c9ffab93fd10', 'https://app.sandbox.midtrans.com/snap/v4/redirection/2ce0fb3f-c10a-464f-b548-c9ffab93fd10', 'settlement', '2026-12-06 06:25:56', '2026-12-06 06:26:18'),
+(18, 28, 'EM-28-6R0OXP4U', '018c7a76-c2bc-4af6-9cb1-71060bfa3496', 'https://app.sandbox.midtrans.com/snap/v4/redirection/018c7a76-c2bc-4af6-9cb1-71060bfa3496', 'settlement', '2026-12-06 06:29:03', '2026-12-06 06:29:45'),
+(19, 29, 'EM-29-XBFBCSD3', '7a697059-8e0e-48cb-bfd9-3c44d15fadab', 'https://app.sandbox.midtrans.com/snap/v4/redirection/7a697059-8e0e-48cb-bfd9-3c44d15fadab', 'pending', '2026-12-06 06:30:20', '2026-12-06 06:30:20'),
+(20, 30, 'EM-30-0DPYENUR', 'bd8db735-9a05-4a32-9129-0f7df703d9ad', 'https://app.sandbox.midtrans.com/snap/v4/redirection/bd8db735-9a05-4a32-9129-0f7df703d9ad', 'refund', '2026-12-06 06:35:54', '2026-12-06 06:41:23'),
+(21, 32, 'EM-32-UC9MLHUL', '51941b0c-fef6-4bf1-b588-ef6ea5851b3e', 'https://app.sandbox.midtrans.com/snap/v4/redirection/51941b0c-fef6-4bf1-b588-ef6ea5851b3e', 'settlement', '2026-12-06 07:03:51', '2026-12-06 07:04:06'),
+(22, 33, 'EM-33-XMNLWBDS', 'd38e2df4-41dd-4aa3-a21d-0c766ae082fd', 'https://app.sandbox.midtrans.com/snap/v4/redirection/d38e2df4-41dd-4aa3-a21d-0c766ae082fd', 'settlement', '2026-12-06 07:19:06', '2026-12-06 07:19:45'),
+(23, 34, 'EM-34-3MSTHD9Z', '350c76a4-d066-431d-8f2b-001a874e7d88', 'https://app.sandbox.midtrans.com/snap/v4/redirection/350c76a4-d066-431d-8f2b-001a874e7d88', 'pending', '2026-12-06 07:22:39', '2026-12-06 07:22:39'),
+(24, 35, 'EM-35-YUF4EXGN', '410359fb-1633-4fa2-91c3-d7e158b81852', 'https://app.sandbox.midtrans.com/snap/v4/redirection/410359fb-1633-4fa2-91c3-d7e158b81852', 'settlement', '2026-12-06 07:30:36', '2026-12-06 07:30:51'),
+(25, 36, 'EM-36-6S2JC1AN', '005cddbd-2735-4345-95a2-f6da989a7f9b', 'https://app.sandbox.midtrans.com/snap/v4/redirection/005cddbd-2735-4345-95a2-f6da989a7f9b', 'pending', '2026-12-06 07:33:25', '2026-12-06 07:33:25'),
+(26, 37, 'EM-37-MHYJH4FS', '2f50d975-1c82-4d3f-b840-6c7d8c10bab9', 'https://app.sandbox.midtrans.com/snap/v4/redirection/2f50d975-1c82-4d3f-b840-6c7d8c10bab9', 'pending', '2026-12-06 07:33:58', '2026-12-06 07:33:58'),
+(27, 38, 'EM-38-C0F2MVPS', 'f8f3a0b9-50b9-439e-9303-b8acdbcad9be', 'https://app.sandbox.midtrans.com/snap/v4/redirection/f8f3a0b9-50b9-439e-9303-b8acdbcad9be', 'pending', '2026-12-06 07:34:27', '2026-12-06 07:34:27'),
+(28, 39, 'EM-39-TMCYP9SZ', '2870f6aa-8fdd-4331-af66-3548eb5e1c59', 'https://app.sandbox.midtrans.com/snap/v4/redirection/2870f6aa-8fdd-4331-af66-3548eb5e1c59', 'pending', '2026-12-06 07:38:55', '2026-12-06 07:38:55'),
+(29, 40, 'EM-40-IOSE9MPP', '5a4352ce-bce6-4823-ba84-43a376a71559', 'https://app.sandbox.midtrans.com/snap/v4/redirection/5a4352ce-bce6-4823-ba84-43a376a71559', 'pending', '2026-12-06 07:43:08', '2026-12-06 07:43:08'),
+(30, 41, 'EM-41-FTIYUZ4A', '54ed71ae-e7e2-42d0-8cf7-2aaf1ef8cf78', 'https://app.sandbox.midtrans.com/snap/v4/redirection/54ed71ae-e7e2-42d0-8cf7-2aaf1ef8cf78', 'pending', '2026-12-06 07:43:27', '2026-12-06 07:43:27'),
+(31, 42, 'EM-42-NRUQ2NKQ', '3f440fbe-52eb-4d29-bf9b-ca4df5b4db4a', 'https://app.sandbox.midtrans.com/snap/v4/redirection/3f440fbe-52eb-4d29-bf9b-ca4df5b4db4a', 'pending', '2026-12-06 07:44:25', '2026-12-06 07:44:25'),
+(32, 43, 'EM-43-GPBVRGSP', '70653f5c-f53b-4c30-a15a-8ff7115a30cc', 'https://app.sandbox.midtrans.com/snap/v4/redirection/70653f5c-f53b-4c30-a15a-8ff7115a30cc', 'pending', '2026-12-06 07:44:44', '2026-12-06 07:44:44'),
+(33, 44, 'EM-44-3SZ47Z3W', 'dcbf6938-11f0-4526-aa08-852fcbe0e554', 'https://app.sandbox.midtrans.com/snap/v4/redirection/dcbf6938-11f0-4526-aa08-852fcbe0e554', 'pending', '2026-12-06 07:45:33', '2026-12-06 07:45:33'),
+(34, 45, 'EM-45-HKWVA2WV', '50870e66-a6e9-44da-b234-84c04ee81a0c', 'https://app.sandbox.midtrans.com/snap/v4/redirection/50870e66-a6e9-44da-b234-84c04ee81a0c', 'pending', '2026-12-06 07:46:28', '2026-12-06 07:46:28'),
+(35, 46, 'EM-46-OBIVDJ2G', '1fc8c0b8-b433-4e96-a7d3-7bc8ffd59cbc', 'https://app.sandbox.midtrans.com/snap/v4/redirection/1fc8c0b8-b433-4e96-a7d3-7bc8ffd59cbc', 'pending', '2026-12-06 07:46:44', '2026-12-06 07:46:44'),
+(36, 47, 'EM-47-NE0SP1IG', '780f5648-e4b8-40ca-8243-ad991a3d29a8', 'https://app.sandbox.midtrans.com/snap/v4/redirection/780f5648-e4b8-40ca-8243-ad991a3d29a8', 'pending', '2026-12-06 07:54:07', '2026-12-06 07:54:07'),
+(37, 48, 'EM-48-5Z7FGSBY', 'f4c5178a-4add-4186-ab8a-1429b5fbf8f7', 'https://app.sandbox.midtrans.com/snap/v4/redirection/f4c5178a-4add-4186-ab8a-1429b5fbf8f7', 'pending', '2026-12-06 07:55:43', '2026-12-06 07:55:43'),
+(38, 49, 'EM-49-KSKZS6T0', 'de7f16e3-7482-45c4-bb32-224c8c5f955b', 'https://app.sandbox.midtrans.com/snap/v4/redirection/de7f16e3-7482-45c4-bb32-224c8c5f955b', 'pending', '2026-12-06 07:56:11', '2026-12-06 07:56:11'),
+(39, 50, 'EM-50-QMCYV1E4', 'd215efde-36e0-4245-9b9f-0e5b01385262', 'https://app.sandbox.midtrans.com/snap/v4/redirection/d215efde-36e0-4245-9b9f-0e5b01385262', 'pending', '2026-12-06 07:56:45', '2026-12-06 07:56:45');
 
 -- --------------------------------------------------------
 
@@ -92479,8 +92598,46 @@ INSERT INTO `pembayaran` (`id_pembayaran`, `id_pesanan`, `id_bank`, `metode_pemb
 (8, 8, NULL, 'cod', NULL, 14014000.00, 'menunggu', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, NULL),
 (9, 9, NULL, 'cod', NULL, 14014000.00, 'menunggu', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, NULL),
 (10, 10, NULL, 'cod', NULL, 14014000.00, 'menunggu', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, NULL),
-(11, 11, NULL, 'midtrans', NULL, 7514000.00, 'menunggu', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, NULL),
-(12, 12, NULL, 'midtrans', NULL, 14014000.00, 'menunggu', 'EM-12-NBD9EWWW', 'f6b3469e-2525-4161-b0e1-b4891a2f81af', 'https://app.sandbox.midtrans.com/snap/v4/redirection/f6b3469e-2525-4161-b0e1-b4891a2f81af', 'pending', NULL, NULL, 0.00, NULL);
+(11, 11, NULL, 'midtrans', NULL, 7514000.00, 'menunggu', 'EM-11-KAIWTOAS', '4f36fc33-b357-4fca-9772-244dc5d73a43', 'https://app.sandbox.midtrans.com/snap/v4/redirection/4f36fc33-b357-4fca-9772-244dc5d73a43', 'pending', 'accept', NULL, 0.00, NULL),
+(12, 12, NULL, 'midtrans', NULL, 14014000.00, 'menunggu', 'EM-12-NBD9EWWW', 'f6b3469e-2525-4161-b0e1-b4891a2f81af', 'https://app.sandbox.midtrans.com/snap/v4/redirection/f6b3469e-2525-4161-b0e1-b4891a2f81af', 'pending', NULL, NULL, 0.00, NULL),
+(13, 13, NULL, 'midtrans', '2026-12-06 06:59:42', 14014000.00, 'berhasil', 'EM-13-UPSQEZ0T', '0d68d1ef-8a09-4deb-a5c1-a0e0d0078489', 'https://app.sandbox.midtrans.com/snap/v4/redirection/0d68d1ef-8a09-4deb-a5c1-a0e0d0078489', 'settlement', 'accept', NULL, 0.00, NULL),
+(14, 14, NULL, 'midtrans', '2026-12-06 07:00:41', 14014000.00, 'dikembalikan', 'EM-14-7NQGBCT1', 'dd0d9288-06c3-4ec2-b90d-b2a4fb6e7ac0', 'https://app.sandbox.midtrans.com/snap/v4/redirection/dd0d9288-06c3-4ec2-b90d-b2a4fb6e7ac0', 'settlement', 'accept', 'success', 14014000.00, 'ABV1212'),
+(15, 15, NULL, 'midtrans', NULL, 14014000.00, 'menunggu', 'EM-15-BSOUHPRJ', 'dc80c2b5-3f44-4900-a3cc-8efa316d3538', 'https://app.sandbox.midtrans.com/snap/v4/redirection/dc80c2b5-3f44-4900-a3cc-8efa316d3538', 'pending', NULL, NULL, 0.00, NULL),
+(16, 16, NULL, 'midtrans', '2026-12-06 06:52:56', 14014000.00, 'berhasil', 'EM-16-SK1OBK6K', '67818cd1-faa1-48f5-afb8-02db2fcf4958', 'https://app.sandbox.midtrans.com/snap/v4/redirection/67818cd1-faa1-48f5-afb8-02db2fcf4958', 'settlement', 'accept', NULL, 0.00, NULL),
+(17, 17, NULL, 'midtrans', '2026-12-06 07:17:42', 14014000.00, 'berhasil', 'EM-17-ETABFMC3', 'df2330bf-f555-40c4-a530-164b912189f0', 'https://app.sandbox.midtrans.com/snap/v4/redirection/df2330bf-f555-40c4-a530-164b912189f0', 'settlement', 'accept', 'manual_pending', 0.00, NULL),
+(18, 18, NULL, 'cod', NULL, 7514000.00, 'menunggu', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, NULL),
+(19, 19, NULL, 'midtrans', NULL, 7514000.00, 'menunggu', 'EM-19-4ZXMXLAN', '991ac419-3aad-499f-b5e2-840eb60044d0', 'https://app.sandbox.midtrans.com/snap/v4/redirection/991ac419-3aad-499f-b5e2-840eb60044d0', 'pending', NULL, NULL, 0.00, NULL),
+(20, 20, NULL, 'midtrans', NULL, 14014000.00, 'menunggu', 'EM-20-CWURJZWU', '4352b86d-74b3-4e59-9242-18f30d057223', 'https://app.sandbox.midtrans.com/snap/v4/redirection/4352b86d-74b3-4e59-9242-18f30d057223', 'pending', NULL, NULL, 0.00, NULL),
+(21, 21, NULL, 'midtrans', NULL, 14014000.00, 'menunggu', 'EM-21-1GUTCGUZ', '56eef6c1-1295-4b74-aa35-3fa7d031223f', 'https://app.sandbox.midtrans.com/snap/v4/redirection/56eef6c1-1295-4b74-aa35-3fa7d031223f', 'pending', NULL, NULL, 0.00, NULL),
+(22, 22, NULL, 'midtrans', '2026-12-06 13:50:11', 28013000.00, 'berhasil', 'EM-22-FGT4J0IO', 'eb2cd330-02a8-4883-b2e8-775c3180b8ce', 'https://app.sandbox.midtrans.com/snap/v4/redirection/eb2cd330-02a8-4883-b2e8-775c3180b8ce', 'settlement', 'accept', NULL, 0.00, NULL),
+(23, 23, NULL, 'midtrans', '2026-12-06 13:20:21', 14014000.00, 'berhasil', 'EM-23-KHWXF3O3', 'ef4b01cf-7f39-4b0c-a15f-7ba7e2e4423d', 'https://app.sandbox.midtrans.com/snap/v4/redirection/ef4b01cf-7f39-4b0c-a15f-7ba7e2e4423d', 'settlement', 'accept', NULL, 0.00, NULL),
+(24, 24, NULL, 'midtrans', '2026-12-06 13:22:00', 14014000.00, 'berhasil', 'EM-24-LOGGGJG4', 'b1aa7d14-7a03-4d09-ba93-2a59d8cb48b0', 'https://app.sandbox.midtrans.com/snap/v4/redirection/b1aa7d14-7a03-4d09-ba93-2a59d8cb48b0', 'settlement', 'accept', NULL, 0.00, NULL),
+(25, 25, NULL, 'midtrans', '2026-12-06 13:23:14', 14014000.00, 'berhasil', 'EM-25-F0HCLYZW', '6688f643-4ef6-4f64-8bbb-201e257dbcf7', 'https://app.sandbox.midtrans.com/snap/v4/redirection/6688f643-4ef6-4f64-8bbb-201e257dbcf7', 'settlement', 'accept', NULL, 0.00, NULL),
+(26, 26, NULL, 'midtrans', '2026-12-06 13:25:32', 14014000.00, 'berhasil', 'EM-26-HDM7NB3V', 'e1eac666-095f-404f-82b6-b08c97e90f4a', 'https://app.sandbox.midtrans.com/snap/v4/redirection/e1eac666-095f-404f-82b6-b08c97e90f4a', 'settlement', 'accept', NULL, 0.00, NULL),
+(27, 27, NULL, 'midtrans', '2026-12-06 13:26:18', 14014000.00, 'berhasil', 'EM-27-4IWPODTS', '2ce0fb3f-c10a-464f-b548-c9ffab93fd10', 'https://app.sandbox.midtrans.com/snap/v4/redirection/2ce0fb3f-c10a-464f-b548-c9ffab93fd10', 'settlement', 'accept', NULL, 0.00, NULL),
+(28, 28, NULL, 'midtrans', '2026-12-06 13:29:45', 14014000.00, 'berhasil', 'EM-28-6R0OXP4U', '018c7a76-c2bc-4af6-9cb1-71060bfa3496', 'https://app.sandbox.midtrans.com/snap/v4/redirection/018c7a76-c2bc-4af6-9cb1-71060bfa3496', 'settlement', 'accept', NULL, 0.00, NULL),
+(29, 29, NULL, 'midtrans', NULL, 14014000.00, 'menunggu', 'EM-29-XBFBCSD3', '7a697059-8e0e-48cb-bfd9-3c44d15fadab', 'https://app.sandbox.midtrans.com/snap/v4/redirection/7a697059-8e0e-48cb-bfd9-3c44d15fadab', 'pending', NULL, NULL, 0.00, NULL),
+(30, 30, NULL, 'midtrans', '2026-12-06 13:38:07', 30000.00, 'dikembalikan', 'EM-30-0DPYENUR', 'bd8db735-9a05-4a32-9129-0f7df703d9ad', 'https://app.sandbox.midtrans.com/snap/v4/redirection/bd8db735-9a05-4a32-9129-0f7df703d9ad', 'refund', 'accept', 'success', 30000.00, NULL),
+(31, 31, NULL, 'cod', NULL, 30000.00, 'menunggu', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, NULL),
+(32, 32, NULL, 'midtrans', '2026-12-06 14:04:06', 14014000.00, 'dikembalikan', 'EM-32-UC9MLHUL', '51941b0c-fef6-4bf1-b588-ef6ea5851b3e', 'https://app.sandbox.midtrans.com/snap/v4/redirection/51941b0c-fef6-4bf1-b588-ef6ea5851b3e', 'settlement', 'accept', 'success', 14014000.00, 'aswawda'),
+(33, 33, NULL, 'midtrans', '2026-12-06 14:19:45', 30000.00, 'berhasil', 'EM-33-XMNLWBDS', 'd38e2df4-41dd-4aa3-a21d-0c766ae082fd', 'https://app.sandbox.midtrans.com/snap/v4/redirection/d38e2df4-41dd-4aa3-a21d-0c766ae082fd', 'settlement', 'accept', NULL, 0.00, NULL),
+(34, 34, NULL, 'midtrans', NULL, 14014000.00, 'menunggu', 'EM-34-3MSTHD9Z', '350c76a4-d066-431d-8f2b-001a874e7d88', 'https://app.sandbox.midtrans.com/snap/v4/redirection/350c76a4-d066-431d-8f2b-001a874e7d88', 'pending', NULL, NULL, 0.00, NULL),
+(35, 35, NULL, 'midtrans', '2026-12-06 14:30:51', 14014000.00, 'berhasil', 'EM-35-YUF4EXGN', '410359fb-1633-4fa2-91c3-d7e158b81852', 'https://app.sandbox.midtrans.com/snap/v4/redirection/410359fb-1633-4fa2-91c3-d7e158b81852', 'settlement', 'accept', NULL, 0.00, NULL),
+(36, 36, NULL, 'midtrans', NULL, 14014000.00, 'menunggu', 'EM-36-6S2JC1AN', '005cddbd-2735-4345-95a2-f6da989a7f9b', 'https://app.sandbox.midtrans.com/snap/v4/redirection/005cddbd-2735-4345-95a2-f6da989a7f9b', 'pending', NULL, NULL, 0.00, NULL),
+(37, 37, NULL, 'midtrans', NULL, 30000.00, 'menunggu', 'EM-37-MHYJH4FS', '2f50d975-1c82-4d3f-b840-6c7d8c10bab9', 'https://app.sandbox.midtrans.com/snap/v4/redirection/2f50d975-1c82-4d3f-b840-6c7d8c10bab9', 'pending', NULL, NULL, 0.00, NULL),
+(38, 38, NULL, 'midtrans', NULL, 30000.00, 'menunggu', 'EM-38-C0F2MVPS', 'f8f3a0b9-50b9-439e-9303-b8acdbcad9be', 'https://app.sandbox.midtrans.com/snap/v4/redirection/f8f3a0b9-50b9-439e-9303-b8acdbcad9be', 'pending', NULL, NULL, 0.00, NULL),
+(39, 39, NULL, 'midtrans', NULL, 14014000.00, 'menunggu', 'EM-39-TMCYP9SZ', '2870f6aa-8fdd-4331-af66-3548eb5e1c59', 'https://app.sandbox.midtrans.com/snap/v4/redirection/2870f6aa-8fdd-4331-af66-3548eb5e1c59', 'pending', NULL, NULL, 0.00, NULL),
+(40, 40, NULL, 'midtrans', NULL, 30000.00, 'menunggu', 'EM-40-IOSE9MPP', '5a4352ce-bce6-4823-ba84-43a376a71559', 'https://app.sandbox.midtrans.com/snap/v4/redirection/5a4352ce-bce6-4823-ba84-43a376a71559', 'pending', NULL, NULL, 0.00, NULL),
+(41, 41, NULL, 'midtrans', NULL, 30000.00, 'menunggu', 'EM-41-FTIYUZ4A', '54ed71ae-e7e2-42d0-8cf7-2aaf1ef8cf78', 'https://app.sandbox.midtrans.com/snap/v4/redirection/54ed71ae-e7e2-42d0-8cf7-2aaf1ef8cf78', 'pending', NULL, NULL, 0.00, NULL),
+(42, 42, NULL, 'midtrans', NULL, 30000.00, 'menunggu', 'EM-42-NRUQ2NKQ', '3f440fbe-52eb-4d29-bf9b-ca4df5b4db4a', 'https://app.sandbox.midtrans.com/snap/v4/redirection/3f440fbe-52eb-4d29-bf9b-ca4df5b4db4a', 'pending', NULL, NULL, 0.00, NULL),
+(43, 43, NULL, 'midtrans', NULL, 30000.00, 'menunggu', 'EM-43-GPBVRGSP', '70653f5c-f53b-4c30-a15a-8ff7115a30cc', 'https://app.sandbox.midtrans.com/snap/v4/redirection/70653f5c-f53b-4c30-a15a-8ff7115a30cc', 'pending', NULL, NULL, 0.00, NULL),
+(44, 44, NULL, 'midtrans', NULL, 7514000.00, 'menunggu', 'EM-44-3SZ47Z3W', 'dcbf6938-11f0-4526-aa08-852fcbe0e554', 'https://app.sandbox.midtrans.com/snap/v4/redirection/dcbf6938-11f0-4526-aa08-852fcbe0e554', 'pending', NULL, NULL, 0.00, NULL),
+(45, 45, NULL, 'midtrans', NULL, 30000.00, 'menunggu', 'EM-45-HKWVA2WV', '50870e66-a6e9-44da-b234-84c04ee81a0c', 'https://app.sandbox.midtrans.com/snap/v4/redirection/50870e66-a6e9-44da-b234-84c04ee81a0c', 'pending', NULL, NULL, 0.00, NULL),
+(46, 46, NULL, 'midtrans', NULL, 30000.00, 'menunggu', 'EM-46-OBIVDJ2G', '1fc8c0b8-b433-4e96-a7d3-7bc8ffd59cbc', 'https://app.sandbox.midtrans.com/snap/v4/redirection/1fc8c0b8-b433-4e96-a7d3-7bc8ffd59cbc', 'pending', NULL, NULL, 0.00, NULL),
+(47, 47, NULL, 'midtrans', NULL, 14014000.00, 'menunggu', 'EM-47-NE0SP1IG', '780f5648-e4b8-40ca-8243-ad991a3d29a8', 'https://app.sandbox.midtrans.com/snap/v4/redirection/780f5648-e4b8-40ca-8243-ad991a3d29a8', 'pending', NULL, NULL, 0.00, NULL),
+(48, 48, NULL, 'midtrans', NULL, 30000.00, 'menunggu', 'EM-48-5Z7FGSBY', 'f4c5178a-4add-4186-ab8a-1429b5fbf8f7', 'https://app.sandbox.midtrans.com/snap/v4/redirection/f4c5178a-4add-4186-ab8a-1429b5fbf8f7', 'pending', NULL, NULL, 0.00, NULL),
+(49, 49, NULL, 'midtrans', NULL, 30000.00, 'menunggu', 'EM-49-KSKZS6T0', 'de7f16e3-7482-45c4-bb32-224c8c5f955b', 'https://app.sandbox.midtrans.com/snap/v4/redirection/de7f16e3-7482-45c4-bb32-224c8c5f955b', 'pending', NULL, NULL, 0.00, NULL),
+(50, 50, NULL, 'midtrans', NULL, 30000.00, 'menunggu', 'EM-50-QMCYV1E4', 'd215efde-36e0-4245-9b9f-0e5b01385262', 'https://app.sandbox.midtrans.com/snap/v4/redirection/d215efde-36e0-4245-9b9f-0e5b01385262', 'pending', NULL, NULL, 0.00, NULL);
 
 -- --------------------------------------------------------
 
@@ -92528,7 +92685,45 @@ INSERT INTO `pengiriman` (`id_pengiriman`, `id_pesanan`, `id_ekspedisi`, `no_res
 (9, 9, 2, NULL, NULL, NULL, 'menunggu'),
 (10, 10, 5, NULL, NULL, NULL, 'menunggu'),
 (11, 11, 5, NULL, NULL, NULL, 'menunggu'),
-(12, 12, 5, NULL, NULL, NULL, 'menunggu');
+(12, 12, 5, NULL, NULL, NULL, 'menunggu'),
+(13, 13, 5, NULL, NULL, NULL, 'menunggu'),
+(14, 14, 3, NULL, NULL, NULL, 'menunggu'),
+(15, 15, 5, NULL, NULL, NULL, 'menunggu'),
+(16, 16, 5, NULL, NULL, NULL, 'menunggu'),
+(17, 17, 5, NULL, NULL, NULL, 'menunggu'),
+(18, 18, 5, NULL, NULL, NULL, 'menunggu'),
+(19, 19, 5, NULL, NULL, NULL, 'menunggu'),
+(20, 20, 5, NULL, NULL, NULL, 'menunggu'),
+(21, 21, 5, NULL, NULL, NULL, 'menunggu'),
+(22, 22, 5, NULL, NULL, NULL, 'menunggu'),
+(23, 23, 3, NULL, NULL, NULL, 'menunggu'),
+(24, 24, 5, NULL, NULL, NULL, 'menunggu'),
+(25, 25, 5, NULL, NULL, NULL, 'menunggu'),
+(26, 26, 5, NULL, NULL, NULL, 'menunggu'),
+(27, 27, 5, NULL, NULL, NULL, 'menunggu'),
+(28, 28, 5, NULL, NULL, NULL, 'menunggu'),
+(29, 29, 5, NULL, NULL, NULL, 'menunggu'),
+(30, 30, 5, NULL, NULL, NULL, 'menunggu'),
+(31, 31, 5, NULL, NULL, NULL, 'menunggu'),
+(32, 32, 5, NULL, NULL, NULL, 'menunggu'),
+(33, 33, 5, NULL, NULL, NULL, 'menunggu'),
+(34, 34, 5, NULL, NULL, NULL, 'menunggu'),
+(35, 35, 5, NULL, NULL, NULL, 'menunggu'),
+(36, 36, 5, NULL, NULL, NULL, 'menunggu'),
+(37, 37, 5, NULL, NULL, NULL, 'menunggu'),
+(38, 38, 5, NULL, NULL, NULL, 'menunggu'),
+(39, 39, 5, NULL, NULL, NULL, 'menunggu'),
+(40, 40, 5, NULL, NULL, NULL, 'menunggu'),
+(41, 41, 5, NULL, NULL, NULL, 'menunggu'),
+(42, 42, 5, NULL, NULL, NULL, 'menunggu'),
+(43, 43, 5, NULL, NULL, NULL, 'menunggu'),
+(44, 44, 5, NULL, NULL, NULL, 'menunggu'),
+(45, 45, 5, NULL, NULL, NULL, 'menunggu'),
+(46, 46, 5, NULL, NULL, NULL, 'menunggu'),
+(47, 47, 5, NULL, NULL, NULL, 'menunggu'),
+(48, 48, 5, NULL, NULL, NULL, 'menunggu'),
+(49, 49, 5, NULL, NULL, NULL, 'menunggu'),
+(50, 50, 5, NULL, NULL, NULL, 'menunggu');
 
 -- --------------------------------------------------------
 
@@ -92559,7 +92754,15 @@ INSERT INTO `permohonan_pembatalan` (`id_pembatalan`, `id_pesanan`, `id_user`, `
 (1, 7, 2, 'Salah memilih produk', 'Ingin membatalkan pesanan', 'disetujui', 1, NULL, '2026-11-28 15:59:52', '2026-11-28 16:03:20', '2026-11-28 15:59:52', '2026-11-28 16:03:20'),
 (2, 8, 2, 'Ingin mengganti pesanan', 'Kayanya salah ukuran', 'ditolak', 1, 'Permohonan pembatalan ditolak karena pesanan sedang diproses untuk pembayaran.', '2026-11-28 16:07:29', '2026-11-28 16:08:57', '2026-11-28 16:07:29', '2026-11-28 16:08:57'),
 (3, 9, 2, 'Ingin mengganti pesanan', 'a', 'disetujui', 1, NULL, '2026-11-29 08:42:48', '2026-11-29 08:43:34', '2026-11-29 08:42:48', '2026-11-29 08:43:34'),
-(4, 10, 2, 'Ingin mengganti pesanan', 'adas', 'menunggu', NULL, NULL, '2026-11-29 09:13:12', NULL, '2026-11-29 09:13:12', '2026-11-29 09:13:12');
+(4, 10, 2, 'Ingin mengganti pesanan', 'adas', 'menunggu', NULL, NULL, '2026-11-29 09:13:12', NULL, '2026-11-29 09:13:12', '2026-11-29 09:13:12'),
+(5, 15, 2, 'Ingin mengganti pesanan', 'JOIFDJo', 'disetujui', 1, NULL, '2026-12-06 07:26:45', '2026-12-06 07:30:11', '2026-12-06 07:26:45', '2026-12-06 07:30:11'),
+(6, 18, 2, 'Salah memilih produk', 'a', 'disetujui', 1, NULL, '2026-12-06 07:56:09', '2026-12-06 07:56:47', '2026-12-06 07:56:09', '2026-12-06 07:56:47'),
+(7, 17, 2, 'Salah memilih produk', 'jhj', 'disetujui', 1, NULL, '2026-12-06 07:58:23', '2026-12-06 08:46:41', '2026-12-06 07:58:23', '2026-12-06 08:46:41'),
+(8, 16, 2, 'Ingin mengganti pesanan', 'abc', 'menunggu', NULL, NULL, '2026-12-06 09:03:31', NULL, '2026-12-06 09:03:31', '2026-12-06 09:03:31'),
+(9, 14, 2, 'Metode pembayaran bermasalah', 'asoy', 'disetujui', 1, NULL, '2026-12-06 10:14:44', '2026-12-06 10:30:06', '2026-12-06 10:14:44', '2026-12-06 10:30:06'),
+(10, 28, 2, 'Ingin mengubah alamat pengiriman', 'ok', 'menunggu', NULL, NULL, '2026-12-06 13:31:46', NULL, '2026-12-06 13:31:46', '2026-12-06 13:31:46'),
+(11, 30, 2, 'Salah memilih produk', 'salah', 'disetujui', 1, NULL, '2026-12-06 13:39:25', '2026-12-06 13:40:07', '2026-12-06 13:39:25', '2026-12-06 13:40:07'),
+(12, 32, 2, 'Metode pembayaran bermasalah', 'asu', 'disetujui', 1, NULL, '2026-12-06 14:04:42', '2026-12-06 14:05:20', '2026-12-06 14:04:42', '2026-12-06 14:05:20');
 
 -- --------------------------------------------------------
 
@@ -92595,7 +92798,45 @@ INSERT INTO `pesanan` (`id_pesanan`, `id_user`, `id_alamat`, `alamat_pengiriman_
 (9, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-11-29 08:41:28', 14014000.00, 'dibatalkan', 15000.00, 0),
 (10, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-11-29 09:11:58', 14014000.00, 'menunggu_pembayaran', 15000.00, 0),
 (11, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-03 14:59:40', 7514000.00, 'menunggu_pembayaran', 15000.00, 0),
-(12, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-03 15:13:04', 14014000.00, 'menunggu_pembayaran', 15000.00, 0);
+(12, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-03 15:13:04', 14014000.00, 'menunggu_pembayaran', 15000.00, 0),
+(13, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 04:18:53', 14014000.00, 'dibayar', 15000.00, 0),
+(14, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 05:32:45', 14014000.00, 'dibatalkan', 15000.00, 1),
+(15, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 05:50:23', 14014000.00, 'dibatalkan', 15000.00, 1),
+(16, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 06:43:01', 14014000.00, 'dibayar', 15000.00, 0),
+(17, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 07:16:14', 14014000.00, 'dibatalkan', 15000.00, 1),
+(18, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 07:18:28', 7514000.00, 'dibatalkan', 15000.00, 1),
+(19, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 10:31:33', 7514000.00, 'menunggu_pembayaran', 15000.00, 0),
+(20, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 10:33:52', 14014000.00, 'menunggu_pembayaran', 15000.00, 0),
+(21, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 10:35:40', 14014000.00, 'menunggu_pembayaran', 15000.00, 0),
+(22, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 12:47:43', 28013000.00, 'dibayar', 15000.00, 0),
+(23, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 13:20:00', 14014000.00, 'dibayar', 15000.00, 0),
+(24, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 13:21:26', 14014000.00, 'dibayar', 15000.00, 0),
+(25, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 13:22:23', 14014000.00, 'dibayar', 15000.00, 0),
+(26, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 13:24:21', 14014000.00, 'dibayar', 15000.00, 0),
+(27, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 13:25:55', 14014000.00, 'dibayar', 15000.00, 0),
+(28, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 13:29:02', 14014000.00, 'dibayar', 15000.00, 0),
+(29, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 13:30:19', 14014000.00, 'menunggu_pembayaran', 15000.00, 0),
+(30, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 13:35:53', 30000.00, 'dibatalkan', 15000.00, 1),
+(31, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 13:48:40', 30000.00, 'dikirim', 15000.00, 0),
+(32, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 14:03:50', 14014000.00, 'dibatalkan', 15000.00, 1),
+(33, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 14:19:05', 30000.00, 'dibayar', 15000.00, 0),
+(34, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 14:22:38', 14014000.00, 'menunggu_pembayaran', 15000.00, 0),
+(35, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 14:30:36', 14014000.00, 'dibayar', 15000.00, 0),
+(36, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 14:33:25', 14014000.00, 'menunggu_pembayaran', 15000.00, 0),
+(37, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 14:33:58', 30000.00, 'menunggu_pembayaran', 15000.00, 0),
+(38, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 14:34:26', 30000.00, 'menunggu_pembayaran', 15000.00, 0),
+(39, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 14:38:54', 14014000.00, 'menunggu_pembayaran', 15000.00, 0),
+(40, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 14:43:07', 30000.00, 'menunggu_pembayaran', 15000.00, 0),
+(41, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 14:43:26', 30000.00, 'menunggu_pembayaran', 15000.00, 0),
+(42, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 14:44:25', 30000.00, 'menunggu_pembayaran', 15000.00, 0),
+(43, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 14:44:43', 30000.00, 'menunggu_pembayaran', 15000.00, 0),
+(44, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 14:45:32', 7514000.00, 'menunggu_pembayaran', 15000.00, 0),
+(45, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 14:46:27', 30000.00, 'menunggu_pembayaran', 15000.00, 0),
+(46, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 14:46:43', 30000.00, 'menunggu_pembayaran', 15000.00, 0),
+(47, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 14:54:06', 14014000.00, 'menunggu_pembayaran', 15000.00, 0),
+(48, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 14:55:42', 30000.00, 'menunggu_pembayaran', 15000.00, 0),
+(49, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 14:56:11', 30000.00, 'menunggu_pembayaran', 15000.00, 0),
+(50, 2, 1, 'Ayubi, 08123456789, Rumah Ardi Boskuuu, TIGARAKSA, KABUPATEN TANGERANG, BANTEN, 15720', '2026-12-06 14:56:44', 30000.00, 'menunggu_pembayaran', 15000.00, 0);
 
 -- --------------------------------------------------------
 
@@ -92622,7 +92863,8 @@ CREATE TABLE `produk` (
 
 INSERT INTO `produk` (`id_produk`, `id_kategori`, `id_brand`, `nama_produk`, `deskripsi`, `spesifikasi`, `harga_jual`, `gambar`, `status_produk`, `created_at`) VALUES
 (3, 1, 1, 'Samsung Galaxy S25', 'Samsung Galaxy S25 merupakan smartphone premium dengan desain modern, performa tinggi, dan fitur Galaxy AI untuk mendukung produktivitas serta hiburan sehari-hari.', 'Layar Dynamic AMOLED 2X 6,2 inci, prosesor Snapdragon 8 Elite for Galaxy, kamera utama 50 MP, kamera ultrawide 12 MP, kamera telefoto 10 MP, dan baterai 4.000 mAh.', 13999000.00, 'produk/jS7tWF1EWGAYiWg07EVkdPlUKrQrbfAcjbdb6iSe.png', 'aktif', '2026-10-17 05:27:14'),
-(4, 2, 2, 'ASUS Vivobook 14', 'Laptop ASUS Vivobook 14 dengan desain ringkas dan modern, cocok untuk pelajar, mahasiswa, serta kebutuhan kerja sehari-hari.', 'Prosesor Intel Core i5, RAM 8 GB, SSD 512 GB, layar 14 inci Full HD.', 7498998.00, 'produk/0KfX13j9RwJrtTTh1EP6DrrBVriNReFmLEFc4EIA.png', 'aktif', '2026-10-17 05:43:44');
+(4, 2, 2, 'ASUS Vivobook 14', 'Laptop ASUS Vivobook 14 dengan desain ringkas dan modern, cocok untuk pelajar, mahasiswa, serta kebutuhan kerja sehari-hari.', 'Prosesor Intel Core i5, RAM 8 GB, SSD 512 GB, layar 14 inci Full HD.', 7498998.00, 'produk/0KfX13j9RwJrtTTh1EP6DrrBVriNReFmLEFc4EIA.png', 'aktif', '2026-10-17 05:43:44'),
+(5, 4, 16, 'Headset Jbl', 'Headset yang nyaman untuk digunakan', 'Dengan jedag jedug', 15000.00, 'produk/WyBPheYkVcgCOjDcEpqHSxEmwaUSDRaprCNTKqna.png', 'aktif', '2026-12-06 13:34:35');
 
 -- --------------------------------------------------------
 
@@ -92674,8 +92916,9 @@ CREATE TABLE `stok` (
 --
 
 INSERT INTO `stok` (`id_stok`, `id_produk`, `jumlah_stok`, `stok_minimum`, `update_at`) VALUES
-(3, 3, 5, 5, '2026-12-03 15:13:04'),
-(4, 4, 1, 3, '2026-12-03 14:59:40');
+(3, 3, 41, 5, '2026-12-06 14:54:06'),
+(4, 4, 35, 3, '2026-12-06 14:45:32'),
+(5, 5, 77, 5, '2026-12-06 14:56:44');
 
 -- --------------------------------------------------------
 
@@ -92789,9 +93032,9 @@ CREATE TABLE `varian_produk` (
 --
 
 INSERT INTO `varian_produk` (`id_varian`, `id_produk`, `nama_varian`, `warna`, `kapasitas`, `harga`, `jumlah_stok`, `gambar`, `status_varian`, `created_at`, `updated_at`) VALUES
-(1, 3, 'Icyblue 256GB', 'Icyblue', '256GB', 13999000.00, 1, 'produk/varian/y2s2T6XK5dQg4549r6uEjFAoBTCBLvPh8wfnblmd.png', 1, '2026-10-16 22:27:14', '2026-11-29 01:38:27'),
-(2, 3, 'Mint 256GB', 'Mint', '256GB', 13999000.00, 4, 'produk/varian/GFQ2t5pfFIoWexqGpg4vJDA57zwpGmznbg0JISqm.png', 1, '2026-10-16 22:27:14', '2026-11-29 01:38:27'),
-(3, 4, 'Silver', 'Silver', '256GB/16GB', 7499000.00, 1, 'produk/varian/XOCaWhH4sPEfZvpAPniVZEDgaWxtd5WLbHspEbvt.jpg', 1, '2026-10-16 22:43:44', '2026-11-24 05:09:36');
+(1, 3, 'Icyblue 256GB', 'Icyblue', '256GB', 13999000.00, 8, 'produk/varian/y2s2T6XK5dQg4549r6uEjFAoBTCBLvPh8wfnblmd.png', 1, '2026-10-16 22:27:14', '2026-12-06 05:45:33'),
+(2, 3, 'Mint 256GB', 'Mint', '256GB', 13999000.00, 33, 'produk/varian/GFQ2t5pfFIoWexqGpg4vJDA57zwpGmznbg0JISqm.png', 1, '2026-10-16 22:27:14', '2026-12-06 05:45:33'),
+(3, 4, 'Silver', 'Silver', '256GB/16GB', 7499000.00, 35, 'produk/varian/XOCaWhH4sPEfZvpAPniVZEDgaWxtd5WLbHspEbvt.jpg', 1, '2026-10-16 22:43:44', '2026-12-06 05:44:59');
 
 --
 -- Indexes for dumped tables
@@ -93085,7 +93328,7 @@ ALTER TABLE `brand`
 -- AUTO_INCREMENT untuk tabel `detail_keranjang`
 --
 ALTER TABLE `detail_keranjang`
-  MODIFY `id_detail_keranjang` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+  MODIFY `id_detail_keranjang` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=38;
 
 --
 -- AUTO_INCREMENT untuk tabel `detail_pembelian`
@@ -93097,7 +93340,7 @@ ALTER TABLE `detail_pembelian`
 -- AUTO_INCREMENT untuk tabel `detail_pesanan`
 --
 ALTER TABLE `detail_pesanan`
-  MODIFY `id_detail_pesanan` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+  MODIFY `id_detail_pesanan` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=51;
 
 --
 -- AUTO_INCREMENT untuk tabel `ekspedisi`
@@ -93115,7 +93358,7 @@ ALTER TABLE `failed_jobs`
 -- AUTO_INCREMENT untuk tabel `foto_produk`
 --
 ALTER TABLE `foto_produk`
-  MODIFY `id_foto_produk` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
+  MODIFY `id_foto_produk` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
 
 --
 -- AUTO_INCREMENT untuk tabel `indonesia_cities`
@@ -93157,13 +93400,13 @@ ALTER TABLE `kategori`
 -- AUTO_INCREMENT untuk tabel `keranjang`
 --
 ALTER TABLE `keranjang`
-  MODIFY `id_keranjang` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+  MODIFY `id_keranjang` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=36;
 
 --
 -- AUTO_INCREMENT untuk tabel `midtrans_transaksi`
 --
 ALTER TABLE `midtrans_transaksi`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=40;
 
 --
 -- AUTO_INCREMENT untuk tabel `migrations`
@@ -93175,7 +93418,7 @@ ALTER TABLE `migrations`
 -- AUTO_INCREMENT untuk tabel `pembayaran`
 --
 ALTER TABLE `pembayaran`
-  MODIFY `id_pembayaran` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+  MODIFY `id_pembayaran` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=51;
 
 --
 -- AUTO_INCREMENT untuk tabel `pembelian`
@@ -93187,25 +93430,25 @@ ALTER TABLE `pembelian`
 -- AUTO_INCREMENT untuk tabel `pengiriman`
 --
 ALTER TABLE `pengiriman`
-  MODIFY `id_pengiriman` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+  MODIFY `id_pengiriman` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=51;
 
 --
 -- AUTO_INCREMENT untuk tabel `permohonan_pembatalan`
 --
 ALTER TABLE `permohonan_pembatalan`
-  MODIFY `id_pembatalan` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id_pembatalan` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
 --
 -- AUTO_INCREMENT untuk tabel `pesanan`
 --
 ALTER TABLE `pesanan`
-  MODIFY `id_pesanan` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+  MODIFY `id_pesanan` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=51;
 
 --
 -- AUTO_INCREMENT untuk tabel `produk`
 --
 ALTER TABLE `produk`
-  MODIFY `id_produk` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id_produk` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT untuk tabel `retur_produk`
@@ -93217,7 +93460,7 @@ ALTER TABLE `retur_produk`
 -- AUTO_INCREMENT untuk tabel `stok`
 --
 ALTER TABLE `stok`
-  MODIFY `id_stok` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id_stok` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT untuk tabel `supplier`
