@@ -1331,33 +1331,38 @@
 
 <div class="em-payment-action">
 
-    {{-- TOMBOL BAYAR ULANG MIDTRANS --}}
-    @if (
-        $pesanan->status_pesanan === 'menunggu_pembayaran' &&
-        $pesanan->pembayaran &&
-        $pesanan->pembayaran->metode_pembayaran === 'midtrans' &&
-        in_array($pesanan->pembayaran->status_pembayaran, ['menunggu', 'gagal'], true)
-    )
-        <form
-            action="{{ route('pesanan-saya.bayar-ulang', $pesanan->id_pesanan) }}"
-            method="POST"
-            style="width: 100%;"
+   
+{{-- TOMBOL BAYAR ULANG MIDTRANS --}}
+@if (
+    $pesanan->status_pesanan === 'menunggu_pembayaran' &&
+    $pesanan->pembayaran &&
+    $pesanan->pembayaran->metode_pembayaran === 'midtrans' &&
+    in_array($pesanan->pembayaran->status_pembayaran, ['menunggu', 'gagal'], true)
+)
+    <div id="midtransMessage" class="em-alert error" style="display:none;"></div>
+
+    <form
+        id="formBayarUlang"
+        action="{{ route('pesanan-saya.bayar-ulang', $pesanan->id_pesanan) }}"
+        method="POST"
+        style="width:100%;"
+    >
+        @csrf
+
+        <button
+            type="submit"
+            id="btnBayarUlang"
+            class="em-btn-shop"
+            style="width:100%;justify-content:center;border:none;cursor:pointer;"
         >
-            @csrf
+            <i class="fa-solid fa-credit-card"></i>
+            {{ $pesanan->pembayaran->status_pembayaran === 'gagal'
+                ? 'Coba Bayar Lagi'
+                : 'Lanjutkan Pembayaran' }}
+        </button>
+    </form>
+@endif
 
-            <button
-                type="submit"
-                class="em-btn-shop"
-                style="width: 100%; justify-content: center; border: none; cursor: pointer;"
-            >
-                <i class="fa-solid fa-credit-card"></i>
-
-                {{ $pesanan->pembayaran->status_pembayaran === 'gagal'
-                    ? 'Coba Bayar Lagi'
-                    : 'Lanjutkan Pembayaran' }}
-            </button>
-        </form>
-    @endif
 
     {{-- TOMBOL BELANJA LAGI --}}
     <a href="{{ route('shop.index') }}" class="em-btn-shop">
@@ -1576,4 +1581,166 @@
       
 </div>
 
+<script>
+
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('formBayarUlang');
+    if (!form) return;
+
+    const button = document.getElementById('btnBayarUlang');
+    const message = document.getElementById('midtransMessage');
+
+    let posisiScroll = window.scrollY;
+    let pembayaranBerhasil = false;
+
+    function pulihkanScroll() {
+        window.scrollTo({
+            top: posisiScroll,
+            left: 0,
+            behavior: 'instant'
+        });
+    }
+
+    function showMessage(text, type = 'error') {
+        message.textContent = text;
+        message.style.display = 'block';
+        message.className = type === 'success'
+            ? 'em-alert success'
+            : 'em-alert error';
+    }
+
+    function resetButton(text = 'Lanjutkan Pembayaran') {
+        button.disabled = false;
+        button.innerHTML =
+            '<i class="fa-solid fa-credit-card"></i> ' + text;
+    }
+
+    function loadSnap(clientKey, isProduction) {
+        return new Promise((resolve, reject) => {
+            if (window.snap && typeof window.snap.pay === 'function') {
+                resolve();
+                return;
+            }
+
+            const script = document.createElement('script');
+
+            script.src = isProduction
+                ? 'https://app.midtrans.com/snap/snap.js'
+                : 'https://app.sandbox.midtrans.com/snap/snap.js';
+
+            script.setAttribute('data-client-key', clientKey);
+
+            script.onload = () => {
+                if (window.snap && typeof window.snap.pay === 'function') {
+                    resolve();
+                } else {
+                    reject(new Error('Midtrans Snap gagal dimuat.'));
+                }
+            };
+
+            script.onerror = () => {
+                reject(new Error('Tidak dapat memuat Midtrans.'));
+            };
+
+            document.head.appendChild(script);
+        });
+    }
+
+    form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+
+        if (button.disabled) return;
+
+        posisiScroll = window.scrollY;
+        button.blur();
+        button.disabled = true;
+        button.textContent = 'Menyiapkan Pembayaran...';
+        message.style.display = 'none';
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: new FormData(form)
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || 'Gagal menyiapkan pembayaran.'
+                );
+            }
+
+            if (!data.snap_token || !data.client_key) {
+                throw new Error('Token pembayaran tidak tersedia.');
+            }
+
+            await loadSnap(data.client_key, data.is_production);
+
+            pulihkanScroll();
+            resetButton();
+
+            window.snap.pay(data.snap_token, {
+                onSuccess: function () {
+                    pembayaranBerhasil = true;
+
+                    showMessage(
+                        'Pembayaran berhasil. Memperbarui status pesanan...',
+                        'success'
+                    );
+
+                    sessionStorage.setItem(
+                        'emPaymentScroll',
+                        String(posisiScroll)
+                    );
+
+                    setTimeout(() => window.location.reload(), 1500);
+                },
+
+                onPending: function () {
+                    showMessage(
+                        'Pembayaran masih menunggu. Kamu bisa menyelesaikannya nanti.'
+                    );
+                    resetButton();
+                    pulihkanScroll();
+                },
+
+                onError: function () {
+                    showMessage(
+                        'Pembayaran mengalami kendala. Silakan coba kembali.'
+                    );
+                    resetButton('Coba Bayar Lagi');
+                    pulihkanScroll();
+                },
+
+                onClose: function () {
+                    if (pembayaranBerhasil) return;
+
+                    showMessage(
+                        'Popup pembayaran ditutup. Kamu masih bisa melanjutkan pembayaran.'
+                    );
+
+                    resetButton();
+                    pulihkanScroll();
+                }
+            });
+
+            // Pulihkan posisi setelah Snap mulai membuka popup.
+            requestAnimationFrame(pulihkanScroll);
+
+        } catch (error) {
+            showMessage(
+                error.message || 'Terjadi kesalahan saat menyiapkan pembayaran.'
+            );
+
+            resetButton('Coba Bayar Lagi');
+            pulihkanScroll();
+        }
+    });
+});
+</script>
 @endsection

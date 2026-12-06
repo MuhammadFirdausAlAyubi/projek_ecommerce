@@ -452,6 +452,38 @@
             margin-top: 8px;
         }
     }
+
+/* STATUS PROSES CHECKOUT */
+#checkoutMessage {
+    margin-bottom: 16px;
+}
+
+#checkoutMessage.co-message-success {
+    background: #effaf2;
+    color: #237a3b;
+    border-color: #ccebd4;
+}
+
+#checkoutMessage.co-message-error {
+    background: #fff1ee;
+    color: #bd3c25;
+    border-color: #ffd2ca;
+}
+
+.co-submit.is-loading {
+    opacity: .65;
+    cursor: wait;
+}
+
+.co-payment-option {
+    width: 100%;
+}
+
+.co-payment-option:has(input:checked) {
+    border-color: #2563eb;
+    background: #eff6ff;
+}
+
 </style>
 <div class="checkout-page">
     <div class="co-container">
@@ -681,6 +713,7 @@
                 </div>
             </section>
             
+
 {{-- PILIH PEMBAYARAN --}}
 <section class="co-card">
     <div class="co-card-head">
@@ -688,38 +721,64 @@
     </div>
 
     <div class="co-body">
-        <input
-            type="hidden"
-            name="metode_pembayaran"
-            value="midtrans"
-        >
+        <div class="co-payment-list">
 
-        <div class="co-payment-option"
-             style="cursor:default; border-color:#2563eb; background:#eff6ff;">
+            <label class="co-payment-option">
+                <input
+                    type="radio"
+                    name="metode_pembayaran"
+                    value="midtrans"
+                    checked
+                    required
+                >
 
-            <span class="co-payment-logo">💳</span>
+                <span class="co-payment-logo">💳</span>
 
-            <div class="co-option-main">
-                <div class="co-option-name">
-                    Pembayaran melalui Midtrans
+                <div class="co-option-main">
+                    <div class="co-option-name">
+                        Non-COD (Pembayaran Online)
+                    </div>
+
+                    <div class="co-option-description">
+                        Bayar melalui Virtual Account, QRIS,
+                        e-wallet, kartu, dan metode lain yang
+                        tersedia di Midtrans.
+                    </div>
                 </div>
+            </label>
 
-                <div class="co-option-description">
-                    Pilih metode pembayaran yang tersedia
-                    pada halaman Midtrans, seperti transfer
-                    Virtual Account, e-wallet, QRIS, dan
-                    metode lainnya yang didukung.
+            <label class="co-payment-option">
+                <input
+                    type="radio"
+                    name="metode_pembayaran"
+                    value="cod"
+                    required
+                >
+
+                <span class="co-payment-logo">📦</span>
+
+                <div class="co-option-main">
+                    <div class="co-option-name">
+                        COD (Bayar di Tempat)
+                    </div>
+
+                    <div class="co-option-description">
+                        Bayar langsung kepada kurir ketika
+                        pesanan diterima.
+                    </div>
                 </div>
-            </div>
+            </label>
+
         </div>
 
-        <div class="co-secure" style="margin-top:14px;">
-            🔒 Pembayaran diproses melalui Midtrans Sandbox.
-            Status pembayaran akan diperbarui setelah
-            menerima konfirmasi transaksi yang valid.
+        <div class="co-secure">
+            🔒 Pembayaran online diproses secara aman
+            melalui Midtrans.
         </div>
     </div>
 </section>
+
+<div id="checkoutMessage" class="co-alert" style="display:none;"></div>
 
             {{-- RINGKASAN PESANAN --}}
             <div class="co-summary-layout">
@@ -779,29 +838,178 @@
     </div>
 </div>
 
+
 <script>
+
 document.addEventListener('DOMContentLoaded', function () {
     const subtotal = {{ (float) $total }};
     const ongkirText = document.getElementById('ongkirText');
     const totalText = document.getElementById('totalText');
+    const form = document.getElementById('checkoutForm');
+    const submitButton = document.getElementById('submitOrder');
+    const messageBox = document.getElementById('checkoutMessage');
 
-    const formatRupiah = (number) => {
+    if (!form || !messageBox) return;
+
+    let checkoutDiproses = false;
+
+    function formatRupiah(number) {
         return 'Rp' + new Intl.NumberFormat('id-ID', {
             maximumFractionDigits: 0
         }).format(number);
-    };
+    }
 
     function updateTotal() {
-        const selectedShipping = document.querySelector(
+        const shipping = document.querySelector(
             'input[name="id_ekspedisi"]:checked'
         );
 
-        const ongkir = selectedShipping
-            ? Number(selectedShipping.dataset.ongkir || 0)
+        const ongkir = shipping
+            ? Number(shipping.dataset.ongkir || 0)
             : 0;
 
         ongkirText.textContent = formatRupiah(ongkir);
         totalText.textContent = formatRupiah(subtotal + ongkir);
+    }
+
+    function showMessage(message, type = 'error') {
+        messageBox.textContent = message;
+        messageBox.style.display = 'block';
+        messageBox.className = type === 'success'
+            ? 'co-alert co-message-success'
+            : 'co-alert co-message-error';
+    }
+
+    function setLoading(loading) {
+        if (!submitButton) return;
+
+        submitButton.disabled = loading;
+        submitButton.classList.toggle('is-loading', loading);
+        submitButton.textContent = loading
+            ? 'Memproses Pesanan...'
+            : 'Buat Pesanan';
+    }
+
+    function loadMidtransSnap(clientKey, isProduction) {
+        return new Promise((resolve, reject) => {
+            if (window.snap && typeof window.snap.pay === 'function') {
+                resolve();
+                return;
+            }
+
+            const script = document.createElement('script');
+
+            script.src = isProduction
+                ? 'https://app.midtrans.com/snap/snap.js'
+                : 'https://app.sandbox.midtrans.com/snap/snap.js';
+
+            script.setAttribute('data-client-key', clientKey);
+
+            script.onload = function () {
+                if (window.snap && typeof window.snap.pay === 'function') {
+                    resolve();
+                } else {
+                    reject(new Error('Midtrans Snap gagal dimuat.'));
+                }
+            };
+
+            script.onerror = function () {
+                reject(new Error('Gagal memuat pembayaran Midtrans.'));
+            };
+
+            document.head.appendChild(script);
+        });
+    }
+
+    // ===== KUNCI POSISI SCROLL SELAMA POPUP MIDTRANS =====
+    let scrollLockId = null;
+    let scrollLockPrevBehavior = '';
+
+    function lockScroll(y) {
+        unlockScroll();
+
+        scrollLockPrevBehavior = document.documentElement.style.scrollBehavior;
+        document.documentElement.style.scrollBehavior = 'auto';
+
+        function jaga() {
+            if (window.scrollY !== y) {
+                window.scrollTo(0, y);
+            }
+
+            scrollLockId = requestAnimationFrame(jaga);
+        }
+
+        scrollLockId = requestAnimationFrame(jaga);
+    }
+
+    function unlockScroll() {
+        if (scrollLockId !== null) {
+            cancelAnimationFrame(scrollLockId);
+            scrollLockId = null;
+            document.documentElement.style.scrollBehavior = scrollLockPrevBehavior;
+        }
+    }
+
+    async function openMidtransPopup(data) {
+        await loadMidtransSnap(data.client_key, data.is_production);
+
+        setLoading(false);
+
+        // Simpan posisi scroll sebelum popup dibuka, lalu kunci.
+        lockScroll(window.scrollY);
+
+        window.snap.pay(data.snap_token, {
+            onSuccess: function (result) {
+                unlockScroll();
+
+                showMessage(
+                    'Pembayaran berhasil dikirim. Memperbarui status pesanan...',
+                    'success'
+                );
+
+                setTimeout(() => {
+                    window.location.href = data.redirect_url;
+                }, 1500);
+            },
+
+            onPending: function (result) {
+                unlockScroll();
+
+                showMessage(
+                    'Pembayaran belum selesai. Anda bisa melanjutkan pembayaran dari halaman detail pesanan.',
+                    'error'
+                );
+
+                setTimeout(() => {
+                    window.location.href = data.redirect_url;
+                }, 2500);
+            },
+
+            onError: function (result) {
+                unlockScroll();
+
+                showMessage(
+                    'Pembayaran mengalami kendala. Silakan coba lagi dari halaman detail pesanan.',
+                    'error'
+                );
+
+                setTimeout(() => {
+                    window.location.href = data.redirect_url;
+                }, 2500);
+            },
+
+            onClose: function () {
+                // Lepaskan kunci setelah efek fokus popup selesai.
+                setTimeout(unlockScroll, 300);
+
+                showMessage(
+                    'Popup pembayaran ditutup. Pesanan tetap tersimpan dan pembayaran bisa dilanjutkan dari detail pesanan.',
+                    'error'
+                );
+
+                setLoading(false);
+            }
+        });
     }
 
     document.querySelectorAll('input[name="id_ekspedisi"]')
@@ -809,24 +1017,115 @@ document.addEventListener('DOMContentLoaded', function () {
             input.addEventListener('change', updateTotal);
         });
 
-    document.getElementById('checkoutForm')
-        .addEventListener('submit', function (event) {
-            const address = document.querySelector(
-                'input[name="id_alamat"]:checked'
-            );
-
-            const shipping = document.querySelector(
-                'input[name="id_ekspedisi"]:checked'
-            );
-
-            if (!address || !shipping) {
-                event.preventDefault();
-                alert('Pilih alamat dan ekspedisi terlebih dahulu.');
-            }
-        });
-
     updateTotal();
+
+    form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+
+        if (checkoutDiproses) return;
+
+        const address = document.querySelector(
+            'input[name="id_alamat"]:checked'
+        );
+
+        const shipping = document.querySelector(
+            'input[name="id_ekspedisi"]:checked'
+        );
+
+        const payment = document.querySelector(
+            'input[name="metode_pembayaran"]:checked'
+        );
+
+        if (!address || !shipping || !payment) {
+            showMessage(
+                'Pilih alamat, ekspedisi, dan metode pembayaran terlebih dahulu.'
+            );
+            return;
+        }
+
+        if (!submitButton || submitButton.disabled) return;
+
+        checkoutDiproses = true;
+        messageBox.style.display = 'none';
+        setLoading(true);
+
+        let responseData = null;
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: new FormData(form)
+            });
+
+            responseData = await response.json();
+
+            if (!response.ok || !responseData.success) {
+                const error = new Error(
+                    responseData.message || 'Checkout gagal.'
+                );
+                error.responseData = responseData;
+                throw error;
+            }
+
+            if (responseData.metode_pembayaran === 'cod') {
+                showMessage(
+                    'Pesanan COD berhasil dibuat. Mengalihkan ke detail pesanan...',
+                    'success'
+                );
+
+                window.location.href = responseData.redirect_url;
+                return;
+            }
+
+            if (
+                responseData.metode_pembayaran === 'midtrans' &&
+                responseData.snap_token &&
+                responseData.client_key &&
+                responseData.redirect_url
+            ) {
+                await openMidtransPopup(responseData);
+                return;
+            }
+
+            throw new Error('Respons pembayaran tidak valid.');
+
+        } catch (error) {
+            console.error('Checkout error:', error);
+
+            const dataError = error.responseData || responseData;
+
+            showMessage(
+                error.message || 'Terjadi kesalahan saat checkout.'
+            );
+
+            if (dataError && dataError.redirect_url) {
+                if (submitButton) {
+                    submitButton.disabled = true;
+                    submitButton.textContent = 'Pesanan Sudah Dibuat';
+                }
+
+                setTimeout(function () {
+                    window.location.href = dataError.redirect_url;
+                }, 2500);
+
+                return;
+            }
+
+            if (dataError && dataError.errors) {
+                checkoutDiproses = false;
+                setLoading(false);
+                return;
+            }
+
+            checkoutDiproses = false;
+            setLoading(false);
+        }
+    });
 });
 </script>
-@endsection
 
+@endsection

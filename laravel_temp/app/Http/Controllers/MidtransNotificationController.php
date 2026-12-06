@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Controller;
 use App\Models\Pembayaran;
 use App\Models\Pesanan;
 use Illuminate\Http\Request;
@@ -11,12 +12,11 @@ use Illuminate\Support\Facades\Log;
 class MidtransNotificationController extends Controller
 {
     /**
-     * Menerima notifikasi pembayaran dari Midtrans.
+     * Menerima notifikasi pembayaran dan refund dari Midtrans.
      */
     public function handle(Request $request)
     {
         try {
-            // Ambil data notifikasi Midtrans
             $orderId = $request->input('order_id');
             $statusCode = $request->input('status_code');
             $grossAmount = $request->input('gross_amount');
@@ -24,11 +24,12 @@ class MidtransNotificationController extends Controller
 
             $transactionStatus = $request->input('transaction_status');
             $fraudStatus = $request->input('fraud_status');
+
             $refundStatus = $request->input('refund_status');
             $refundAmount = $request->input('refund_amount');
             $refundId = $request->input('refund_id');
 
-            // Validasi data wajib
+            // 1. Validasi data notifikasi.
             if (
                 !$orderId ||
                 !$statusCode ||
@@ -41,23 +42,22 @@ class MidtransNotificationController extends Controller
                 ], 400);
             }
 
-            // Ambil Server Key
-            $serverKey = config('midtrans.server_key');
+            // 2. Validasi signature menggunakan Signature Secret Key.
+            $signatureSecretKey = config('midtrans.signature_key');
 
-            if (!$serverKey) {
+            if (!$signatureSecretKey) {
                 Log::error(
-                    'Midtrans Server Key belum dikonfigurasi.'
+                    'Midtrans Signature Secret Key belum dikonfigurasi.'
                 );
 
                 return response()->json([
-                    'message' => 'Konfigurasi pembayaran bermasalah.',
+                    'message' => 'Konfigurasi Signature Secret Key bermasalah.',
                 ], 500);
             }
 
-            // Verifikasi signature Midtrans
             $expectedSignature = hash(
                 'sha512',
-                $orderId . $statusCode . $grossAmount . $serverKey
+                $orderId . $statusCode . $grossAmount . $signatureSecretKey
             );
 
             if (!hash_equals($expectedSignature, $signatureKey)) {
@@ -70,9 +70,7 @@ class MidtransNotificationController extends Controller
                 ], 403);
             }
 
-            /*
-             * Cari transaksi melalui tabel riwayat terlebih dahulu.
-             */
+            // 3. Cari riwayat transaksi.
             $riwayat = DB::table('midtrans_transaksi')
                 ->where('order_id', $orderId)
                 ->first();
@@ -83,7 +81,6 @@ class MidtransNotificationController extends Controller
                     $riwayat->id_pembayaran
                 )->first();
             } else {
-                // Fallback transaksi lama yang belum tercatat di riwayat
                 $pembayaranAwal = Pembayaran::where(
                     'midtrans_order_id',
                     $orderId
@@ -91,37 +88,33 @@ class MidtransNotificationController extends Controller
             }
 
             if (!$pembayaranAwal) {
-                Log::warning(
-                    'Pembayaran Midtrans tidak ditemukan.',
-                    [
-                        'order_id' => $orderId,
-                    ]
-                );
+                Log::warning('Pembayaran Midtrans tidak ditemukan.', [
+                    'order_id' => $orderId,
+                ]);
 
                 return response()->json([
                     'message' => 'Data pembayaran tidak ditemukan.',
                 ], 404);
             }
 
-            // Cocokkan nominal transaksi
+            // 4. Validasi nominal transaksi.
             if (
                 !is_numeric($grossAmount) ||
                 round((float) $grossAmount, 2) !==
                 round((float) $pembayaranAwal->nominal, 2)
             ) {
-                Log::warning(
-                    'Nominal pembayaran Midtrans tidak cocok.',
-                    [
-                        'order_id' => $orderId,
-                        'gross_amount' => $grossAmount,
-                        'nominal_database' => $pembayaranAwal->nominal,
-                    ]
-                );
+                Log::warning('Nominal pembayaran tidak cocok.', [
+                    'order_id' => $orderId,
+                    'gross_amount' => $grossAmount,
+                    'nominal_database' => $pembayaranAwal->nominal,
+                ]);
 
                 return response()->json([
                     'message' => 'Nominal pembayaran tidak cocok.',
                 ], 403);
             }
+
+            $notifikasiDiabaikan = false;
 
             DB::transaction(function () use (
                 $orderId,
@@ -130,10 +123,10 @@ class MidtransNotificationController extends Controller
                 $fraudStatus,
                 $refundStatus,
                 $refundAmount,
-                $refundId
+                $refundId,
+                &$notifikasiDiabaikan
             ) {
-
-                // Kunci data pembayaran
+                // 5. Kunci pembayaran.
                 $payment = Pembayaran::where(
                     'id_pembayaran',
                     $pembayaranAwal->id_pembayaran
@@ -141,29 +134,95 @@ class MidtransNotificationController extends Controller
                     ->lockForUpdate()
                     ->firstOrFail();
 
-                // Pastikan nominal masih sesuai
-                if (
-                    round((float) $payment->nominal, 2) !==
-                    round((float) $pembayaranAwal->nominal, 2)
-                ) {
-                    throw new \RuntimeException(
-                        'Nominal pembayaran berubah saat pemrosesan.'
-                    );
-                }
-
-                // Perbarui riwayat transaksi
-                DB::table('midtrans_transaksi')
+                // Kunci riwayat transaksi.
+                $riwayat = DB::table('midtrans_transaksi')
                     ->where('order_id', $orderId)
-                    ->update([
-                        'transaction_status' => $transactionStatus,
-                        'updated_at' => now(),
+                    ->lockForUpdate()
+                    ->first();
+
+                $currentStatus = $riwayat
+                    ? $riwayat->transaction_status
+                    : $payment->transaction_status;
+
+                /*
+                 * 6. CEGAH NOTIFIKASI LAMA MENIMPA STATUS TERBARU.
+                 */
+                $statusTidakBolehTurun = [
+                    'settlement' => [
+                        'pending',
+                        'capture',
+                        'authorize',
+                        'deny',
+                        'cancel',
+                        'expire',
+                        'failure',
+                    ],
+
+                    'capture' => [
+                        'pending',
+                        'authorize',
+                        'deny',
+                        'cancel',
+                        'expire',
+                        'failure',
+                    ],
+
+                    'partial_refund' => [
+                        'pending',
+                        'capture',
+                        'settlement',
+                        'authorize',
+                        'deny',
+                        'cancel',
+                        'expire',
+                        'failure',
+                    ],
+
+                    'refund' => [
+                        'pending',
+                        'capture',
+                        'settlement',
+                        'partial_refund',
+                        'authorize',
+                        'deny',
+                        'cancel',
+                        'expire',
+                        'failure',
+                    ],
+                ];
+
+                if (
+                    isset($statusTidakBolehTurun[$currentStatus]) &&
+                    in_array(
+                        $transactionStatus,
+                        $statusTidakBolehTurun[$currentStatus],
+                        true
+                    )
+                ) {
+                    $notifikasiDiabaikan = true;
+
+                    Log::warning('Notifikasi Midtrans lama diabaikan.', [
+                        'order_id' => $orderId,
+                        'status_database' => $currentStatus,
+                        'status_masuk' => $transactionStatus,
                     ]);
 
-                // Periksa apakah transaksi merupakan percobaan terbaru
+                    return;
+                }
+
+                // 7. Perbarui riwayat transaksi.
+                if ($riwayat) {
+                    DB::table('midtrans_transaksi')
+                        ->where('order_id', $orderId)
+                        ->update([
+                            'transaction_status' => $transactionStatus,
+                            'updated_at' => now(),
+                        ]);
+                }
+
                 $isCurrentAttempt =
                     $payment->midtrans_order_id === $orderId;
 
-                // Periksa transaksi berhasil
                 $isSuccessful =
                     $transactionStatus === 'settlement' ||
                     (
@@ -172,19 +231,9 @@ class MidtransNotificationController extends Controller
                     );
 
                 /*
-                 * TRANSAKSI BERHASIL
+                 * 8. TRANSAKSI BERHASIL.
                  */
                 if ($isSuccessful) {
-
-                    $payment->status_pembayaran = 'berhasil';
-                    $payment->transaction_status = $transactionStatus;
-                    $payment->fraud_status = $fraudStatus;
-
-                    if (!$payment->tanggal_pembayaran) {
-                        $payment->tanggal_pembayaran = now();
-                    }
-
-                    // Kunci data pesanan
                     $pesanan = Pesanan::where(
                         'id_pesanan',
                         $payment->id_pesanan
@@ -192,25 +241,34 @@ class MidtransNotificationController extends Controller
                         ->lockForUpdate()
                         ->first();
 
-                    if ($pesanan) {
-
-                        /*
-                         * Jika pesanan sudah dibatalkan atau stok
-                         * sudah dikembalikan, jangan aktifkan kembali.
-                         */
-                        if (
+                    if (
+                        $pesanan &&
+                        (
                             $pesanan->status_pesanan === 'dibatalkan' ||
                             (int) $pesanan->stok_dikembalikan === 1
-                        ) {
-                            Log::critical(
-                                'Pembayaran berhasil masuk untuk pesanan yang sudah dibatalkan atau stoknya dikembalikan.',
-                                [
-                                    'order_id' => $orderId,
-                                    'id_pesanan' => $pesanan->id_pesanan,
-                                ]
-                            );
+                        )
+                    ) {
+                        Log::critical(
+                            'Pembayaran berhasil masuk untuk pesanan yang sudah dibatalkan.',
+                            [
+                                'order_id' => $orderId,
+                                'id_pesanan' => $pesanan->id_pesanan,
+                            ]
+                        );
+                    } else {
+                        $payment->status_pembayaran = 'berhasil';
 
-                        } elseif (
+                        if ($isCurrentAttempt) {
+                            $payment->transaction_status = $transactionStatus;
+                            $payment->fraud_status = $fraudStatus;
+                        }
+
+                        if (!$payment->tanggal_pembayaran) {
+                            $payment->tanggal_pembayaran = now();
+                        }
+
+                        if (
+                            $pesanan &&
                             $pesanan->status_pesanan === 'menunggu_pembayaran'
                         ) {
                             $pesanan->status_pesanan = 'dibayar';
@@ -220,19 +278,48 @@ class MidtransNotificationController extends Controller
                 }
 
                 /*
-                 * TRANSAKSI BELUM BERHASIL
-                 * Hanya transaksi terbaru yang boleh mengubah
-                 * status pembayaran utama.
+                 * 9. REFUND PENUH.
                  */
-                elseif ($isCurrentAttempt) {
+                elseif ($transactionStatus === 'refund') {
+                    $payment->transaction_status = 'refund';
 
-                    $payment->transaction_status = $transactionStatus;
-                    $payment->fraud_status = $fraudStatus;
+                    if (
+                        $refundAmount !== null &&
+                        is_numeric($refundAmount) &&
+                        (float) $refundAmount >=
+                        (float) $payment->nominal
+                    ) {
+                        $payment->refund_status = 'success';
+                        $payment->refund_amount = $refundAmount;
+                        $payment->status_pembayaran = 'dikembalikan';
 
-                    // Simpan informasi refund jika tersedia
-                    if ($refundStatus !== null) {
-                        $payment->refund_status = $refundStatus;
+                        if ($refundId !== null) {
+                            $payment->refund_id = $refundId;
+                        }
+
+                        Log::info('Refund penuh dikonfirmasi.', [
+                            'order_id' => $orderId,
+                            'refund_id' => $refundId,
+                            'refund_amount' => $refundAmount,
+                        ]);
+                    } else {
+                        Log::warning(
+                            'Refund diterima tetapi nominal belum terverifikasi.',
+                            [
+                                'order_id' => $orderId,
+                                'refund_amount' => $refundAmount,
+                                'nominal_pembayaran' => $payment->nominal,
+                            ]
+                        );
                     }
+                }
+
+                /*
+                 * 10. REFUND SEBAGIAN.
+                 */
+                elseif ($transactionStatus === 'partial_refund') {
+                    $payment->transaction_status = 'partial_refund';
+                    $payment->refund_status = 'partial';
 
                     if (
                         $refundAmount !== null &&
@@ -244,73 +331,68 @@ class MidtransNotificationController extends Controller
                     if ($refundId !== null) {
                         $payment->refund_id = $refundId;
                     }
+                }
 
-                    // Pembayaran dikembalikan
-                    if (in_array($transactionStatus, [
-                        'refund',
-                        'partial_refund',
-                    ], true)) {
+                /*
+                 * 11. TRANSAKSI PENDING / GAGAL.
+                 */
+                elseif ($isCurrentAttempt) {
+                    $payment->transaction_status = $transactionStatus;
+                    $payment->fraud_status = $fraudStatus;
 
-                        $payment->status_pembayaran = 'dikembalikan';
-                    }
-
-                    // Pembayaran masih menunggu
-                    elseif ($transactionStatus === 'pending') {
-
+                    if ($transactionStatus === 'pending') {
                         if ($payment->status_pembayaran !== 'berhasil') {
                             $payment->status_pembayaran = 'menunggu';
                         }
-                    }
-
-                    // Pembayaran ditolak, dibatalkan, atau kedaluwarsa
-                    elseif (in_array($transactionStatus, [
+                    } elseif (in_array($transactionStatus, [
                         'deny',
                         'cancel',
                         'expire',
                         'failure',
                     ], true)) {
-
                         if ($payment->status_pembayaran !== 'berhasil') {
                             $payment->status_pembayaran = 'gagal';
                         }
-
-                        /*
-                         * Pilihan A:
-                         * Pesanan tetap menunggu pembayaran.
-                         * Stok tidak dikembalikan.
-                         * Pelanggan masih bisa mencoba bayar ulang.
-                         */
                     }
                 }
 
-                // Simpan perubahan pembayaran
+                // Simpan refund_status tambahan jika tersedia.
+                if (
+                    $refundStatus !== null &&
+                    $transactionStatus !== 'refund' &&
+                    $transactionStatus !== 'partial_refund'
+                ) {
+                    $payment->refund_status = $refundStatus;
+                }
+
                 $payment->save();
             });
 
-            Log::info(
-                'Notifikasi Midtrans berhasil diproses.',
-                [
-                    'order_id' => $orderId,
-                    'transaction_status' => $transactionStatus,
-                ]
-            );
+            if ($notifikasiDiabaikan) {
+                return response()->json([
+                    'message' => 'Notifikasi lama diabaikan.',
+                ], 200);
+            }
+
+            Log::info('Notifikasi Midtrans berhasil diproses.', [
+                'order_id' => $orderId,
+                'transaction_status' => $transactionStatus,
+                'refund_status' => $refundStatus,
+                'refund_amount' => $refundAmount,
+            ]);
 
             return response()->json([
                 'message' => 'Notifikasi berhasil diproses.',
             ], 200);
 
         } catch (\Throwable $e) {
-
-            Log::error(
-                'Gagal memproses notifikasi Midtrans.',
-                [
-                    'order_id' => $request->input('order_id'),
-                    'error' => $e->getMessage(),
-                ]
-            );
+            Log::error('Gagal memproses notifikasi Midtrans.', [
+                'order_id' => $request->input('order_id'),
+                'error' => $e->getMessage(),
+            ]);
 
             return response()->json([
-                'message' => 'Terjadi kesalahan saat memproses pembayaran.',
+                'message' => 'Terjadi kesalahan saat memproses notifikasi.',
             ], 500);
         }
     }

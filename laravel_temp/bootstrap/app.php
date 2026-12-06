@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Foundation\Application;
@@ -11,6 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+
+        // Percayai proxy Ngrok agar Laravel mengenali HTTPS
+        $middleware->trustProxies(at: '*');
 
         // Middleware untuk Admin dan User
         $middleware->alias([

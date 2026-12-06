@@ -28,6 +28,9 @@ class KeranjangController extends Controller
     // Menampilkan isi keranjang
     public function index()
     {
+        // Membersihkan data Beli Sekarang saat kembali ke keranjang
+        session()->forget('beli_langsung');
+
         $keranjang = $this->keranjangAktif();
 
         $keranjang->load([
@@ -57,7 +60,7 @@ class KeranjangController extends Controller
         ));
     }
 
-    // Menambahkan produk ke keranjang
+    // Menambahkan produk ke keranjang atau Beli Sekarang
     public function tambah(Request $request, $id_produk)
     {
         $request->validate([
@@ -68,10 +71,14 @@ class KeranjangController extends Controller
         $jumlah = (int) $request->input('jumlah', 1);
         $idVarian = $request->input('id_varian');
 
+        // Menentukan apakah tombol yang digunakan adalah Beli Sekarang
+        $beliLangsung = $request->boolean('beli_langsung');
+
         $hasil = DB::transaction(function () use (
             $id_produk,
             $jumlah,
-            $idVarian
+            $idVarian,
+            $beliLangsung
         ) {
             $produk = Produk::where('id_produk', $id_produk)
                 ->where('status_produk', 'aktif')
@@ -137,6 +144,11 @@ class KeranjangController extends Controller
                 }
             }
 
+            // Jika Beli Sekarang, jangan masukkan produk ke keranjang
+            if ($beliLangsung) {
+                return null;
+            }
+
             $keranjang = $this->keranjangAktif();
 
             $detail = DetailKeranjang::where(
@@ -196,6 +208,19 @@ class KeranjangController extends Controller
             return back()->with('error', $hasil);
         }
 
+        // Jika tombol Beli Sekarang diklik
+        if ($beliLangsung) {
+            session()->put('beli_langsung', [
+                'id_produk' => (int) $id_produk,
+                'id_varian' => $idVarian !== null ? (int) $idVarian : null,
+                'jumlah' => $jumlah,
+            ]);
+
+            return redirect()->route('checkout.index')
+                ->with('success', 'Silakan lanjutkan checkout.');
+        }
+
+        // Jika tombol Tambah ke Keranjang diklik
         return redirect()->route('keranjang.index')
             ->with('success', 'Produk berhasil ditambahkan ke keranjang.');
     }
