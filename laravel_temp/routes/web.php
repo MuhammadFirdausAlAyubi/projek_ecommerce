@@ -745,6 +745,11 @@ Route::middleware(['auth', 'user'])->group(function () {
         PesananPelangganController::class,
         'show',
     ])->name('pesanan-saya.show');
+    // CEK STATUS PEMBAYARAN TERBARU
+    Route::get('/pesanan-saya/{id}/cek-status', [
+        PesananPelangganController::class,
+        'cekStatusPembayaran',
+    ])->name('pesanan-saya.cek-status');
     // ROUTE BAYAR ULANG MIDTRANS
     Route::post('/pesanan-saya/{id}/bayar-ulang', [
         PesananPelangganController::class,

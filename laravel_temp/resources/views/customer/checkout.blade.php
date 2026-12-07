@@ -39,27 +39,33 @@
         color: var(--co-text);
         min-height: 70vh;
     }
+
     .checkout-page,
     .checkout-page * {
         box-sizing: border-box;
     }
+
     .co-container {
         max-width: 1180px;
         margin: auto;
     }
+
     .co-heading {
         margin-bottom: 23px;
     }
+
     .co-heading h1 {
         font-size: 28px;
         font-weight: 800;
         margin: 0 0 6px;
     }
+
     .co-heading p {
         font-size: 14px;
         color: #777;
         margin: 0;
     }
+
     .co-card {
         background: #fff;
         border-radius: 9px;
@@ -67,6 +73,7 @@
         overflow: hidden;
         box-shadow: 0 2px 8px rgba(0, 0, 0, .035);
     }
+
     .co-card-head {
         padding: 18px 22px;
         border-bottom: 1px solid var(--co-border);
@@ -75,27 +82,33 @@
         justify-content: space-between;
         gap: 12px;
     }
+
     .co-card-head h2 {
         font-size: 17px;
         font-weight: 750;
         margin: 0;
     }
+
     .co-section-title {
         color: var(--co-orange);
         display: flex;
         align-items: center;
         gap: 9px;
     }
+
     .co-section-title h2 {
         color: var(--co-orange);
     }
+
     .co-body {
         padding: 21px 22px;
     }
+
     .co-address-list {
         display: grid;
         gap: 12px;
     }
+
     .co-address-option,
     .co-shipping-option,
     .co-payment-option {
@@ -109,12 +122,27 @@
         cursor: pointer;
         transition: border-color .18s, background .18s;
     }
+
     .co-address-option:has(input:checked),
     .co-shipping-option:has(input:checked),
     .co-payment-option:has(input:checked) {
         border-color: var(--co-orange);
         background: #eff6ff;
     }
+
+    .em-swal-popup {
+        border-radius: 16px;
+        padding: 25px;
+        box-shadow: 0 15px 45px rgba(23, 32, 51, .15);
+    }
+
+    .em-swal-confirm {
+        min-width: 100px;
+        border-radius: 8px !important;
+        padding: 11px 25px !important;
+        font-weight: 700 !important;
+    }
+
     .co-address-option input,
     .co-shipping-option input,
     .co-payment-option input {
@@ -124,10 +152,12 @@
         margin-top: 3px;
         flex-shrink: 0;
     }
+
     .co-address-content {
         flex: 1;
         min-width: 0;
     }
+
     .co-address-name {
         display: flex;
         flex-wrap: wrap;
@@ -136,12 +166,14 @@
         margin-bottom: 7px;
         font-size: 14px;
     }
+
     .co-address-text {
         font-size: 13px;
         color: #555;
         line-height: 1.8;
         overflow-wrap: anywhere;
     }
+
     .co-badge {
         display: inline-block;
         font-size: 10px;
@@ -152,6 +184,7 @@
         border-radius: 3px;
         font-weight: 700;
     }
+
     .co-link {
         font-size: 13px;
         color: var(--co-orange);
@@ -159,9 +192,11 @@
         font-weight: 650;
         white-space: nowrap;
     }
+
     .co-link:hover {
         text-decoration: underline;
     }
+
     .co-outline-btn {
         display: inline-flex;
         align-items: center;
@@ -175,10 +210,12 @@
         text-decoration: none;
         white-space: nowrap;
     }
+
     .co-outline-btn:hover {
         color: var(--co-orange);
         border-color: var(--co-orange);
     }
+
     .co-product-head,
     .co-product-row {
         display: grid;
@@ -186,23 +223,27 @@
         gap: 14px;
         align-items: center;
     }
+
     .co-product-head {
         padding: 15px 22px;
         color: #888;
         font-size: 12px;
         border-bottom: 1px solid var(--co-border);
     }
+
     .co-product-row {
         padding: 19px 22px;
         border-bottom: 1px solid #f2f2f2;
         font-size: 13px;
     }
+
     .co-product-info {
         display: flex;
         align-items: center;
         gap: 13px;
         min-width: 0;
     }
+
     .co-product-image {
         width: 72px;
         height: 72px;
@@ -215,28 +256,33 @@
         background: #fafafa;
         overflow: hidden;
     }
+
     .co-product-image img {
         width: 100%;
         height: 100%;
         object-fit: contain;
         padding: 5px;
     }
+
     .co-product-name {
         font-size: 14px;
         line-height: 1.6;
         font-weight: 650;
         overflow-wrap: anywhere;
     }
+
     .co-muted {
         color: #888;
         font-size: 12px;
         margin-top: 5px;
     }
+
     .co-subtotal {
         color: var(--co-orange);
         font-weight: 750;
         text-align: right;
     }
+
     .co-product-footer {
         display: flex;
         justify-content: space-between;
@@ -246,29 +292,35 @@
         background: #f8fbff;
         font-size: 13px;
     }
+
     .co-product-footer strong {
         color: var(--co-orange);
         font-size: 16px;
     }
+
     .co-shipping-list,
     .co-payment-list {
         display: grid;
         gap: 11px;
     }
+
     .co-option-main {
         flex: 1;
         min-width: 0;
     }
+
     .co-option-name {
         font-size: 14px;
         font-weight: 700;
         margin-bottom: 5px;
     }
+
     .co-option-description {
         font-size: 12px;
         line-height: 1.6;
         color: #888;
     }
+
     .co-option-price {
         color: var(--co-orange);
         font-weight: 750;
@@ -276,6 +328,7 @@
         white-space: nowrap;
         text-align: right;
     }
+
     .co-payment-logo {
         width: 39px;
         height: 35px;
@@ -288,6 +341,7 @@
         font-size: 19px;
         flex-shrink: 0;
     }
+
     .co-bank-select {
         width: 100%;
         max-width: 420px;
@@ -298,22 +352,27 @@
         background: #fff;
         font-size: 13px;
     }
+
     .co-bank-details {
         margin-top: 12px;
     }
+
     .co-summary-layout {
         display: grid;
         grid-template-columns: minmax(0, 1fr) 345px;
         gap: 20px;
         align-items: start;
     }
+
     .co-summary {
         position: sticky;
         top: 18px;
     }
+
     .co-summary-body {
         padding: 22px;
     }
+
     .co-summary-line {
         display: flex;
         justify-content: space-between;
@@ -322,27 +381,32 @@
         font-size: 13px;
         color: #666;
     }
+
     .co-summary-line strong {
         color: #333;
         font-weight: 650;
         text-align: right;
     }
+
     .co-summary-total {
         border-top: 1px dashed #ddd;
         padding-top: 19px;
         margin-top: 4px;
         align-items: center;
     }
+
     .co-summary-total span {
         color: #333;
         font-size: 14px;
         font-weight: 750;
     }
+
     .co-summary-total strong {
         color: var(--co-orange);
         font-size: 23px;
         font-weight: 800;
     }
+
     .co-submit {
         width: 100%;
         padding: 14px;
@@ -355,13 +419,16 @@
         font-weight: 750;
         cursor: pointer;
     }
+
     .co-submit:hover {
         background: #1d4ed8;
     }
+
     .co-submit:disabled {
         opacity: .55;
         cursor: not-allowed;
     }
+
     .co-alert {
         padding: 13px 16px;
         border: 1px solid #ffd2ca;
@@ -371,119 +438,138 @@
         margin-bottom: 16px;
         font-size: 13px;
     }
+
     .co-error {
         display: block;
         color: #d93025;
         font-size: 12px;
         margin-top: 6px;
     }
+
     .co-secure {
         margin-top: 14px;
         color: #999;
         font-size: 11px;
         line-height: 1.7;
     }
+
     @media (max-width: 850px) {
         .co-summary-layout {
             grid-template-columns: 1fr;
         }
+
         .co-summary {
             position: static;
         }
     }
+
     @media (max-width: 600px) {
         .checkout-page {
             padding: 20px 11px 35px;
         }
+
         .co-heading h1 {
             font-size: 23px;
         }
+
         .co-card-head,
         .co-body {
             padding: 16px;
         }
+
         .co-product-head {
             display: none;
         }
+
         .co-product-row {
             grid-template-columns: minmax(0, 1fr) auto;
             gap: 12px;
             padding: 16px;
         }
+
         .co-product-info {
             grid-column: 1 / -1;
         }
+
         .co-product-row > :nth-child(2)::before {
             content: 'Harga: ';
             color: #999;
         }
+
         .co-product-row > :nth-child(3) {
             text-align: right;
         }
+
         .co-product-row > :nth-child(3)::before {
             content: 'Jumlah: ';
             color: #999;
         }
+
         .co-product-row > :nth-child(4) {
             grid-column: 1 / -1;
         }
+
         .co-product-row > :nth-child(4)::before {
             content: 'Subtotal: ';
             color: #999;
             font-weight: 400;
         }
+
         .co-subtotal {
             text-align: right;
         }
+
         .co-product-footer {
             padding: 16px;
         }
+
         .co-option-price {
             font-size: 12px;
         }
+
         .co-address-option,
         .co-shipping-option,
         .co-payment-option {
             padding: 12px;
             gap: 9px;
         }
+
         .co-address-content .co-link {
             display: block;
             margin-top: 8px;
         }
     }
 
-/* STATUS PROSES CHECKOUT */
-#checkoutMessage {
-    margin-bottom: 16px;
-}
+    /* STATUS PROSES CHECKOUT */
+    #checkoutMessage {
+        margin-bottom: 16px;
+    }
 
-#checkoutMessage.co-message-success {
-    background: #effaf2;
-    color: #237a3b;
-    border-color: #ccebd4;
-}
+    #checkoutMessage.co-message-success {
+        background: #effaf2;
+        color: #237a3b;
+        border-color: #ccebd4;
+    }
 
-#checkoutMessage.co-message-error {
-    background: #fff1ee;
-    color: #bd3c25;
-    border-color: #ffd2ca;
-}
+    #checkoutMessage.co-message-error {
+        background: #fff1ee;
+        color: #bd3c25;
+        border-color: #ffd2ca;
+    }
 
-.co-submit.is-loading {
-    opacity: .65;
-    cursor: wait;
-}
+    .co-submit.is-loading {
+        opacity: .65;
+        cursor: wait;
+    }
 
-.co-payment-option {
-    width: 100%;
-}
+    .co-payment-option {
+        width: 100%;
+    }
 
-.co-payment-option:has(input:checked) {
-    border-color: #2563eb;
-    background: #eff6ff;
-}
-
+    .co-payment-option:has(input:checked) {
+        border-color: #2563eb;
+        background: #eff6ff;
+    }
 </style>
 <div class="checkout-page">
     <div class="co-container">
@@ -873,11 +959,39 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function showMessage(message, type = 'error') {
-        messageBox.textContent = message;
-        messageBox.style.display = 'block';
-        messageBox.className = type === 'success'
-            ? 'co-alert co-message-success'
-            : 'co-alert co-message-error';
+        if (typeof Swal === 'undefined') {
+            alert(message);
+            return Promise.resolve();
+        }
+
+        return Swal.fire({
+            title: type === 'success'
+                ? 'Berhasil!'
+                : type === 'warning'
+                    ? 'Perhatian'
+                    : 'Informasi',
+
+            text: message,
+            icon: type === 'success'
+                ? 'success'
+                : type === 'warning'
+                    ? 'warning'
+                    : 'error',
+
+            confirmButtonText: 'Oke',
+            confirmButtonColor: '#2563eb',
+
+            allowOutsideClick: false,
+            allowEscapeKey: true,
+            heightAuto: false,
+            scrollbarPadding: false,
+            returnFocus: false,
+
+            customClass: {
+                popup: 'em-swal-popup',
+                confirmButton: 'em-swal-confirm'
+            }
+        });
     }
 
     function setLoading(loading) {
@@ -888,6 +1002,17 @@ document.addEventListener('DOMContentLoaded', function () {
         submitButton.textContent = loading
             ? 'Memproses Pesanan...'
             : 'Buat Pesanan';
+    }
+
+    // Menandai bahwa pesanan sudah berhasil dibuat.
+    function setOrderCreated() {
+        checkoutDiproses = true;
+
+        if (!submitButton) return;
+
+        submitButton.disabled = true;
+        submitButton.classList.remove('is-loading');
+        submitButton.textContent = 'Pesanan Sudah Dibuat';
     }
 
     function loadMidtransSnap(clientKey, isProduction) {
@@ -955,59 +1080,54 @@ document.addEventListener('DOMContentLoaded', function () {
 
         setLoading(false);
 
-        // Simpan posisi scroll sebelum popup dibuka, lalu kunci.
-        lockScroll(window.scrollY);
+        const posisiCheckout = window.scrollY;
+
+        lockScroll(posisiCheckout);
 
         window.snap.pay(data.snap_token, {
-            onSuccess: function (result) {
-                unlockScroll();
+           onSuccess: async function (result) {
+            unlockScroll();
 
-                showMessage(
-                    'Pembayaran berhasil dikirim. Memperbarui status pesanan...',
-                    'success'
+            await showMessage(
+                'Pembayaran berhasil! Terima kasih telah berbelanja di ELECTROMART.',
+                'success'
+            );
+
+            checkoutDiproses = true;
+            setOrderCreated();
+
+            // Arahkan ke halaman detail pesanan
+            window.location.href = data.redirect_url;
+        },
+
+            onPending: async function (result) {
+                await showMessage(
+                    'Pembayaran masih menunggu konfirmasi. Silakan periksa status pesanan melalui menu Pesanan Saya.',
+                    'warning'
                 );
 
-                setTimeout(() => {
-                    window.location.href = data.redirect_url;
-                }, 1500);
+                unlockScroll();
+                setOrderCreated();
             },
 
-            onPending: function (result) {
-                unlockScroll();
-
-                showMessage(
-                    'Pembayaran belum selesai. Anda bisa melanjutkan pembayaran dari halaman detail pesanan.',
+            onError: async function (result) {
+                await showMessage(
+                    'Pembayaran belum berhasil. Silakan periksa kembali pembayaran Anda.',
                     'error'
                 );
 
-                setTimeout(() => {
-                    window.location.href = data.redirect_url;
-                }, 2500);
-            },
-
-            onError: function (result) {
                 unlockScroll();
-
-                showMessage(
-                    'Pembayaran mengalami kendala. Silakan coba lagi dari halaman detail pesanan.',
-                    'error'
-                );
-
-                setTimeout(() => {
-                    window.location.href = data.redirect_url;
-                }, 2500);
+                setOrderCreated();
             },
 
-            onClose: function () {
-                // Lepaskan kunci setelah efek fokus popup selesai.
-                setTimeout(unlockScroll, 300);
-
-                showMessage(
-                    'Popup pembayaran ditutup. Pesanan tetap tersimpan dan pembayaran bisa dilanjutkan dari detail pesanan.',
-                    'error'
+            onClose: async function () {
+                await showMessage(
+                    'Popup pembayaran ditutup. Pesanan tetap tersimpan dan pembayaran dapat dilanjutkan melalui menu Pesanan Saya.',
+                    'warning'
                 );
 
-                setLoading(false);
+                unlockScroll();
+                setOrderCreated();
             }
         });
     }

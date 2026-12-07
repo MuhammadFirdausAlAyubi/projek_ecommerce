@@ -357,12 +357,12 @@
     }
 
     /* BARIS INFO */
-   .em-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 22px;
-    align-items: stretch;
-    margin-bottom: 32px;
+    .em-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+        align-items: stretch;
+        margin-bottom: 32px;
     }
 
     .em-grid .em-card {
@@ -599,6 +599,7 @@
         font-size: 13px;
         line-height: 1.7;
     }
+
     /* PEMBATALAN PESANAN */
     .em-cancel {
         border: 1px solid #fecaca;
@@ -668,6 +669,7 @@
         background: #fef2f2;
         color: #991b1b;
     }
+
     /* ULASAN */
     .em-review {
         border: 1px solid #dbeafe;
@@ -794,44 +796,46 @@
             justify-content: center;
         }
     }
+
     /* TOMBOL BELANJA DI CARD PEMBAYARAN */
-.em-payment-action {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-top: 20px;
-}
-
-.em-payment-action .em-btn-shop {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 12px 24px;
-    border-radius: 12px;
-    background: linear-gradient(120deg, #1d4ed8, #2563eb);
-    color: #fff;
-    font-size: 14px;
-    font-weight: 700;
-    text-decoration: none;
-}
-
-@media (max-width: 760px) {
-    .em-grid {
-        margin-bottom: 22px;
+    .em-payment-action {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 20px;
     }
 
     .em-payment-action .em-btn-shop {
-        width: 100%;
+        display: inline-flex;
+        align-items: center;
         justify-content: center;
+        gap: 8px;
+        padding: 12px 24px;
+        border-radius: 12px;
+        background: linear-gradient(120deg, #1d4ed8, #2563eb);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
     }
-}
+
+    @media (max-width: 760px) {
+        .em-grid {
+            margin-bottom: 22px;
+        }
+
+        .em-payment-action .em-btn-shop {
+            width: 100%;
+            justify-content: center;
+        }
+    }
 </style>
 
 @php
     $statusMap = [
         'menunggu' => ['warn', 'fa-clock'],
         'menunggu_pembayaran' => ['warn', 'fa-clock'],
+        'dibayar' => ['ok', 'fa-circle-check'],
         'diproses' => ['info', 'fa-gear'],
         'dikirim' => ['ship', 'fa-truck-fast'],
         'selesai' => ['ok', 'fa-circle-check'],
@@ -867,9 +871,11 @@
                 <p>Informasi lengkap transaksi ELECTROMART kamu.</p>
             </div>
 
-            <span class="em-status {{ $statusClass }}">
-                <i class="fa-solid {{ $statusIcon }}"></i>
-                {{ ucwords(str_replace('_', ' ', $statusKey)) }}
+            <span id="statusPesananBadge" class="em-status {{ $statusClass }}">
+                <i id="statusPesananIcon" class="fa-solid {{ $statusIcon }}"></i>
+                <span id="statusPesananText">
+                    {{ ucwords(str_replace('_', ' ', $statusKey)) }}
+                </span>
             </span>
         </header>
 
@@ -892,7 +898,7 @@
             <div class="em-alert error">
                 <i class="fa-solid fa-circle-exclamation"></i>
                 <div>
-<strong>Periksa kembali data yang kamu masukkan:</strong>
+                    <strong>Periksa kembali data yang kamu masukkan:</strong>
                     <ul>
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -963,7 +969,7 @@
                             </div>
 
                             <div>
-                               <h4>{{ $detail->produk->nama_produk ?? 'Produk tidak tersedia' }}</h4>
+                                <h4>{{ $detail->produk->nama_produk ?? 'Produk tidak tersedia' }}</h4>
 
                                 @if ($detail->id_varian && $detail->varian)
                                     <p>
@@ -991,208 +997,207 @@
                             Rp{{ number_format((float) $detail->subtotal, 0, ',', '.') }}
                         </strong>
                     </div>
-                        {{-- RIWAYAT RETUR PRODUK --}}
-                        @if ($pesanan->status_pesanan === 'selesai' && auth()->check())
-                            @php
-                                $daftarRetur = $detail->returProduk ?? collect();
 
-                                $statusReturMap = [
-                                    'diajukan' => [
-                                        'label' => 'Menunggu Pemeriksaan',
-                                        'warna' => '#b45309',
-                                        'ikon' => 'fa-clock',
-                                    ],
-                                    'disetujui' => [
-                                        'label' => 'Retur Disetujui',
-                                        'warna' => '#15803d',
-                                        'ikon' => 'fa-circle-check',
-                                    ],
-                                    'ditolak' => [
-                                        'label' => 'Retur Ditolak',
-                                        'warna' => '#b91c1c',
-                                        'ikon' => 'fa-circle-xmark',
-                                    ],
-                                    'selesai' => [
-                                        'label' => 'Retur Selesai',
-                                        'warna' => '#15803d',
-                                        'ikon' => 'fa-check-double',
-                                    ],
-                                ];
-                            @endphp
+                    {{-- RIWAYAT RETUR PRODUK --}}
+                    @if ($pesanan->status_pesanan === 'selesai' && auth()->check())
+                        @php
+                            $daftarRetur = $detail->returProduk ?? collect();
 
-                            @if ($daftarRetur->isNotEmpty())
-                                <div class="em-box em-return">
-                                    <h4>
-                                        <i class="fa-solid fa-rotate-left"></i>
-                                        Riwayat Retur Produk
-                                    </h4>
+                            $statusReturMap = [
+                                'diajukan' => [
+                                    'label' => 'Menunggu Pemeriksaan',
+                                    'warna' => '#b45309',
+                                    'ikon' => 'fa-clock',
+                                ],
+                                'disetujui' => [
+                                    'label' => 'Retur Disetujui',
+                                    'warna' => '#15803d',
+                                    'ikon' => 'fa-circle-check',
+                                ],
+                                'ditolak' => [
+                                    'label' => 'Retur Ditolak',
+                                    'warna' => '#b91c1c',
+                                    'ikon' => 'fa-circle-xmark',
+                                ],
+                                'selesai' => [
+                                    'label' => 'Retur Selesai',
+                                    'warna' => '#15803d',
+                                    'ikon' => 'fa-check-double',
+                                ],
+                            ];
+                        @endphp
 
-                                    @foreach ($daftarRetur->sortByDesc('tanggal_retur') as $retur)
-                                        @php
-                                            $statusInfo = $statusReturMap[$retur->status_retur]
-                                                ?? [
-                                                    'label' => ucwords(str_replace('_', ' ', $retur->status_retur)),
-                                                    'warna' => '#1d4ed8',
-                                                    'ikon' => 'fa-circle-info',
-                                                ];
-                                        @endphp
+                        @if ($daftarRetur->isNotEmpty())
+                            <div class="em-box em-return">
+                                <h4>
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                    Riwayat Retur Produk
+                                </h4>
 
-                                        <div class="em-history">
-                                            <strong>
-                                                Pengajuan Retur
-                                                @if ($retur->tanggal_retur)
-                                                    — {{ \Illuminate\Support\Carbon::parse($retur->tanggal_retur)->format('d M Y, H:i') }}
-                                                @endif
-                                            </strong>
+                                @foreach ($daftarRetur->sortByDesc('tanggal_retur') as $retur)
+                                    @php
+                                        $statusInfo = $statusReturMap[$retur->status_retur]
+                                            ?? [
+                                                'label' => ucwords(str_replace('_', ' ', $retur->status_retur)),
+                                                'warna' => '#1d4ed8',
+                                                'ikon' => 'fa-circle-info',
+                                            ];
+                                    @endphp
 
-                                            <div class="em-history-item">
+                                    <div class="em-history">
+                                        <strong>
+                                            Pengajuan Retur
+                                            @if ($retur->tanggal_retur)
+                                                — {{ \Illuminate\Support\Carbon::parse($retur->tanggal_retur)->format('d M Y, H:i') }}
+                                            @endif
+                                        </strong>
+
+                                        <div class="em-history-item">
+                                            <p>
+                                                Jumlah:
+                                                <strong>{{ $retur->jumlah_retur }} produk</strong>
+                                            </p>
+
+                                            <p>Alasan: {{ $retur->alasan }}</p>
+
+                                            <p>
+                                                Status:
+                                                <strong style="color: {{ $statusInfo['warna'] }}">
+                                                    <i class="fa-solid {{ $statusInfo['ikon'] }}"></i>
+                                                    {{ $statusInfo['label'] }}
+                                                </strong>
+                                            </p>
+
+                                            @if ($retur->keputusan_admin)
                                                 <p>
-                                                    Jumlah:
-                                                    <strong>{{ $retur->jumlah_retur }} produk</strong>
+                                                    Keputusan Admin:
+                                                    {{ $retur->keputusan_admin }}
                                                 </p>
+                                            @endif
 
-                                                <p>Alasan: {{ $retur->alasan }}</p>
-
-                                                <p>
-                                                    Status:
-                                                    <strong style="color: {{ $statusInfo['warna'] }}">
-                                                        <i class="fa-solid {{ $statusInfo['ikon'] }}"></i>
-                                                        {{ $statusInfo['label'] }}
-                                                    </strong>
+                                            @if ($retur->status_retur === 'diajukan')
+                                                <p class="em-note">
+                                                    Pengajuan kamu sedang menunggu pemeriksaan admin.
                                                 </p>
-
-                                                @if ($retur->keputusan_admin)
-                                                    <p>
-                                                        Keputusan Admin:
-                                                        {{ $retur->keputusan_admin }}
-                                                    </p>
-                                                @endif
-
-                                                @if ($retur->status_retur === 'diajukan')
-                                                    <p class="em-note">
-                                                        Pengajuan kamu sedang menunggu pemeriksaan admin.
-                                                    </p>
-                                                @elseif ($retur->status_retur === 'disetujui')
-                                                    <p class="em-note">
-                                                        Pengajuan retur kamu telah disetujui oleh admin.
-                                                        Silakan periksa catatan keputusan untuk instruksi selanjutnya.
-                                                    </p>
-                                                @elseif ($retur->status_retur === 'ditolak')
-                                                    <p class="em-note">
-                                                        Pengajuan retur kamu ditolak. Silakan periksa catatan keputusan admin.
-                                                    </p>
-                                                @elseif ($retur->status_retur === 'selesai')
-                                                    <p class="em-note">
-                                                        Proses retur kamu telah selesai.
-                                                    </p>
-                                                @endif
-                                            </div>
+                                            @elseif ($retur->status_retur === 'disetujui')
+                                                <p class="em-note">
+                                                    Pengajuan retur kamu telah disetujui oleh admin.
+                                                    Silakan periksa catatan keputusan untuk instruksi selanjutnya.
+                                                </p>
+                                            @elseif ($retur->status_retur === 'ditolak')
+                                                <p class="em-note">
+                                                    Pengajuan retur kamu ditolak. Silakan periksa catatan keputusan admin.
+                                                </p>
+                                            @elseif ($retur->status_retur === 'selesai')
+                                                <p class="em-note">
+                                                    Proses retur kamu telah selesai.
+                                                </p>
+                                            @endif
                                         </div>
-                                    @endforeach
-                                </div>
-                            @endif
+                                    </div>
+                                @endforeach
+                            </div>
                         @endif
+                    @endif
+
                     {{-- ULASAN PRODUK --}}
-            
-{{-- ULASAN PRODUK --}}
-@if ($pesanan->status_pesanan === 'selesai' && $detail->produk && auth()->check())
+                    @if ($pesanan->status_pesanan === 'selesai' && $detail->produk && auth()->check())
 
-    @php
-        $ulasanSaya = $detail->ulasanProduk->first();
-    @endphp
+                        @php
+                            $ulasanSaya = $detail->ulasanProduk->first();
+                        @endphp
 
-    <div class="em-box em-review">
-        @if ($ulasanSaya)
+                        <div class="em-box em-review">
+                            @if ($ulasanSaya)
 
-            <h4>
-                <i class="fa-solid fa-star"></i>
-                Ulasan Kamu
-            </h4>
+                                <h4>
+                                    <i class="fa-solid fa-star"></i>
+                                    Ulasan Kamu
+                                </h4>
 
-            <div class="em-stars">
-                {{ str_repeat('★', (int) $ulasanSaya->rating) }}{{ str_repeat('☆', 5 - (int) $ulasanSaya->rating) }}
-            </div>
+                                <div class="em-stars">
+                                    {{ str_repeat('★', (int) $ulasanSaya->rating) }}{{ str_repeat('☆', 5 - (int) $ulasanSaya->rating) }}
+                                </div>
 
-            <p class="em-rating-text">
-                Rating: {{ $ulasanSaya->rating }}/5
-            </p>
+                                <p class="em-rating-text">
+                                    Rating: {{ $ulasanSaya->rating }}/5
+                                </p>
 
-            <p class="em-comment">
-                {{ $ulasanSaya->komentar ?: 'Kamu memberikan rating tanpa komentar.' }}
-            </p>
+                                <p class="em-comment">
+                                    {{ $ulasanSaya->komentar ?: 'Kamu memberikan rating tanpa komentar.' }}
+                                </p>
 
-            <p class="em-review-note">
-                <i class="fa-solid fa-circle-check"></i>
-                Ulasan sudah dikirim dan tidak dapat diubah.
-            </p>
+                                <p class="em-review-note">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    Ulasan sudah dikirim dan tidak dapat diubah.
+                                </p>
 
-        @else
+                            @else
 
-            <h4>
-                <i class="fa-solid fa-star"></i>
-                Beri Ulasan Produk
-            </h4>
+                                <h4>
+                                    <i class="fa-solid fa-star"></i>
+                                    Beri Ulasan Produk
+                                </h4>
 
-            <p class="em-box-desc">
-                Bagikan pengalaman kamu setelah menerima produk.
-            </p>
+                                <p class="em-box-desc">
+                                    Bagikan pengalaman kamu setelah menerima produk.
+                                </p>
 
-            <form
-                action="{{ route('ulasan.store', ['idDetailPesanan' => $detail->id_detail_pesanan]) }}"
-                method="POST"
-            >
-                @csrf
+                                <form
+                                    action="{{ route('ulasan.store', ['idDetailPesanan' => $detail->id_detail_pesanan]) }}"
+                                    method="POST"
+                                >
+                                    @csrf
 
-                <label for="rating-{{ $detail->id_detail_pesanan }}">
-                    Rating bintang
-                </label>
+                                    <label for="rating-{{ $detail->id_detail_pesanan }}">
+                                        Rating bintang
+                                    </label>
 
-                <select
-                    id="rating-{{ $detail->id_detail_pesanan }}"
-                    name="rating"
-                    required
-                >
-                    <option value="">Pilih rating</option>
+                                    <select
+                                        id="rating-{{ $detail->id_detail_pesanan }}"
+                                        name="rating"
+                                        required
+                                    >
+                                        <option value="">Pilih rating</option>
 
-                    @for ($bintang = 5; $bintang >= 1; $bintang--)
-                        <option
-                            value="{{ $bintang }}"
-                            @selected((int) old('rating') === $bintang)
-                        >
-                            {{ $bintang }} bintang
-                        </option>
-                    @endfor
-                </select>
+                                        @for ($bintang = 5; $bintang >= 1; $bintang--)
+                                            <option
+                                                value="{{ $bintang }}"
+                                                @selected((int) old('rating') === $bintang)
+                                            >
+                                                {{ $bintang }} bintang
+                                            </option>
+                                        @endfor
+                                    </select>
 
-                <label for="komentar-{{ $detail->id_detail_pesanan }}">
-                    Komentar (opsional)
-                </label>
+                                    <label for="komentar-{{ $detail->id_detail_pesanan }}">
+                                        Komentar (opsional)
+                                    </label>
 
-                <textarea
-                    id="komentar-{{ $detail->id_detail_pesanan }}"
-                    name="komentar"
-                    rows="3"
-                    maxlength="2000"
-                    placeholder="Bagaimana pengalamanmu menggunakan produk ini?"
-                >{{ old('komentar') }}</textarea>
+                                    <textarea
+                                        id="komentar-{{ $detail->id_detail_pesanan }}"
+                                        name="komentar"
+                                        rows="3"
+                                        maxlength="2000"
+                                        placeholder="Bagaimana pengalamanmu menggunakan produk ini?"
+                                    >{{ old('komentar') }}</textarea>
 
-                @error('rating')
-                    <p class="em-error">{{ $message }}</p>
-                @enderror
+                                    @error('rating')
+                                        <p class="em-error">{{ $message }}</p>
+                                    @enderror
 
-                @error('komentar')
-                    <p class="em-error">{{ $message }}</p>
-                @enderror
+                                    @error('komentar')
+                                        <p class="em-error">{{ $message }}</p>
+                                    @enderror
 
-                <button type="submit" class="em-submit">
-                    Kirim Ulasan
-                </button>
-            </form>
+                                    <button type="submit" class="em-submit">
+                                        Kirim Ulasan
+                                    </button>
+                                </form>
 
-        @endif
-    </div>
-
-@endif
+                            @endif
+                        </div>
+                    @endif
 
                 @empty
                     <p class="em-muted">Rincian produk untuk pesanan ini belum tersedia.</p>
@@ -1287,7 +1292,7 @@
 
                         <div class="em-info-row">
                             <span>Status Pembayaran</span>
-                            <strong>
+                            <strong id="statusPembayaranText">
                                 {{ ucwords(str_replace('_', ' ', $pesanan->pembayaran->status_pembayaran ?? 'menunggu')) }}
                             </strong>
                         </div>
@@ -1321,303 +1326,612 @@
                         <strong>Rp{{ number_format((float) $pesanan->ongkir, 0, ',', '.') }}</strong>
                     </div>
 
-                   <div class="em-total-row">
-    <span>Total Pembayaran</span>
-    <strong>
-        Rp{{ number_format((float) $pesanan->total_harga, 0, ',', '.') }}
-    </strong>
-</div>
+                    <div class="em-total-row">
+                        <span>Total Pembayaran</span>
+                        <strong>
+                            Rp{{ number_format((float) $pesanan->total_harga, 0, ',', '.') }}
+                        </strong>
+                    </div>
 
+                    <div class="em-payment-action">
 
-<div class="em-payment-action">
+                        {{-- TOMBOL BAYAR ULANG MIDTRANS --}}
+                        @if (
+                            $pesanan->status_pesanan === 'menunggu_pembayaran' &&
+                            $pesanan->pembayaran &&
+                            $pesanan->pembayaran->metode_pembayaran === 'midtrans' &&
+                            in_array($pesanan->pembayaran->status_pembayaran, ['menunggu', 'gagal'], true)
+                        )
+                            <div id="midtransMessage" class="em-alert error" style="display:none;"></div>
 
-   
-{{-- TOMBOL BAYAR ULANG MIDTRANS --}}
-@if (
-    $pesanan->status_pesanan === 'menunggu_pembayaran' &&
-    $pesanan->pembayaran &&
-    $pesanan->pembayaran->metode_pembayaran === 'midtrans' &&
-    in_array($pesanan->pembayaran->status_pembayaran, ['menunggu', 'gagal'], true)
-)
-    <div id="midtransMessage" class="em-alert error" style="display:none;"></div>
+                            <form
+                                id="formBayarUlang"
+                                action="{{ route('pesanan-saya.bayar-ulang', $pesanan->id_pesanan) }}"
+                                method="POST"
+                                style="width:100%;"
+                            >
+                                @csrf
 
-    <form
-        id="formBayarUlang"
-        action="{{ route('pesanan-saya.bayar-ulang', $pesanan->id_pesanan) }}"
-        method="POST"
-        style="width:100%;"
-    >
-        @csrf
+                                <button
+                                    type="submit"
+                                    id="btnBayarUlang"
+                                    class="em-btn-shop"
+                                    style="width:100%;justify-content:center;border:none;cursor:pointer;"
+                                >
+                                    <i class="fa-solid fa-credit-card"></i>
+                                    {{ $pesanan->pembayaran->status_pembayaran === 'gagal'
+                                        ? 'Coba Bayar Lagi'
+                                        : 'Lanjutkan Pembayaran' }}
+                                </button>
+                            </form>
+                        @endif
 
-        <button
-            type="submit"
-            id="btnBayarUlang"
-            class="em-btn-shop"
-            style="width:100%;justify-content:center;border:none;cursor:pointer;"
-        >
-            <i class="fa-solid fa-credit-card"></i>
-            {{ $pesanan->pembayaran->status_pembayaran === 'gagal'
-                ? 'Coba Bayar Lagi'
-                : 'Lanjutkan Pembayaran' }}
-        </button>
-    </form>
-@endif
+                        {{-- TOMBOL BELANJA LAGI --}}
+                        <a href="{{ route('shop.index') }}" class="em-btn-shop">
+                            <i class="fa-solid fa-bag-shopping"></i>
+                            Belanja Lagi
+                        </a>
 
-
-    {{-- TOMBOL BELANJA LAGI --}}
-    <a href="{{ route('shop.index') }}" class="em-btn-shop">
-        <i class="fa-solid fa-bag-shopping"></i>
-        Belanja Lagi
-    </a>
-
-</div>
-
+                    </div>
                 </div>
             </section>
 
         </div>
-{{-- PEMBATALAN PESANAN --}}
-@php
-    $pengajuanPembatalan = \Illuminate\Support\Facades\DB::table('permohonan_pembatalan')
-        ->where('id_pesanan', $pesanan->id_pesanan)
-        ->where('id_user', auth()->user()->id_user)
-        ->orderByDesc('tanggal_pengajuan')
-        ->first();
 
-    $statusBisaDibatalkan = in_array($pesanan->status_pesanan, [
-        'menunggu_pembayaran',
-        'dibayar',
-        'diproses',
-    ]);
-@endphp
+        {{-- PEMBATALAN PESANAN --}}
+        @php
+            $pengajuanPembatalan = \Illuminate\Support\Facades\DB::table('permohonan_pembatalan')
+                ->where('id_pesanan', $pesanan->id_pesanan)
+                ->where('id_user', auth()->user()->id_user)
+                ->orderByDesc('tanggal_pengajuan')
+                ->first();
 
-@if ($pengajuanPembatalan)
+            $statusBisaDibatalkan = in_array($pesanan->status_pesanan, [
+                'menunggu_pembayaran',
+                'dibayar',
+                'diproses',
+            ]);
+        @endphp
 
-    <section class="em-card">
-        <div class="em-card-body">
+        @if ($pengajuanPembatalan)
 
-            <h3 class="em-title">
-                <span class="ico">
-                    <i class="fa-solid fa-ban"></i>
-                </span>
-                Riwayat Pembatalan Pesanan
-            </h3>
+            <section class="em-card">
+                <div class="em-card-body">
 
-            @if ($pengajuanPembatalan->status_pembatalan === 'menunggu')
-                <div class="em-cancel-status">
-                    <strong>
-                        <i class="fa-solid fa-clock"></i>
-                        Menunggu Persetujuan Admin
-                    </strong>
+                    <h3 class="em-title">
+                        <span class="ico">
+                            <i class="fa-solid fa-ban"></i>
+                        </span>
+                        Riwayat Pembatalan Pesanan
+                    </h3>
 
-                    <p>
-                        Pengajuan pembatalan kamu sedang diperiksa oleh admin.
-                        Pesanan belum dibatalkan sampai admin memberikan keputusan.
-                    </p>
-                </div>
+                    @if ($pengajuanPembatalan->status_pembatalan === 'menunggu')
+                        <div class="em-cancel-status">
+                            <strong>
+                                <i class="fa-solid fa-clock"></i>
+                                Menunggu Persetujuan Admin
+                            </strong>
 
-            @elseif ($pengajuanPembatalan->status_pembatalan === 'disetujui')
-                <div class="em-cancel-status approved">
-                    <strong>
-                        <i class="fa-solid fa-circle-check"></i>
-                        Pembatalan Disetujui
-                    </strong>
+                            <p>
+                                Pengajuan pembatalan kamu sedang diperiksa oleh admin.
+                                Pesanan belum dibatalkan sampai admin memberikan keputusan.
+                            </p>
+                        </div>
 
-                    <p>
-                        Pengajuan pembatalan pesanan kamu telah disetujui oleh admin.
-                    </p>
-                </div>
+                    @elseif ($pengajuanPembatalan->status_pembatalan === 'disetujui')
+                        <div class="em-cancel-status approved">
+                            <strong>
+                                <i class="fa-solid fa-circle-check"></i>
+                                Pembatalan Disetujui
+                            </strong>
 
-            @elseif ($pengajuanPembatalan->status_pembatalan === 'ditolak')
-                <div class="em-cancel-status rejected">
-                    <strong>
-                        <i class="fa-solid fa-circle-xmark"></i>
-                        Pembatalan Ditolak
-                    </strong>
+                            <p>
+                                Pengajuan pembatalan pesanan kamu telah disetujui oleh admin.
+                            </p>
+                        </div>
 
-                    <p>
-                        Pengajuan pembatalan pesanan kamu ditolak oleh admin.
-                    </p>
+                    @elseif ($pengajuanPembatalan->status_pembatalan === 'ditolak')
+                        <div class="em-cancel-status rejected">
+                            <strong>
+                                <i class="fa-solid fa-circle-xmark"></i>
+                                Pembatalan Ditolak
+                            </strong>
 
-                    @if ($pengajuanPembatalan->alasan_penolakan)
-                        <p>
-                            <strong>Alasan penolakan:</strong>
-                            {{ $pengajuanPembatalan->alasan_penolakan }}
-                        </p>
+                            <p>
+                                Pengajuan pembatalan pesanan kamu ditolak oleh admin.
+                            </p>
+
+                            @if ($pengajuanPembatalan->alasan_penolakan)
+                                <p>
+                                    <strong>Alasan penolakan:</strong>
+                                    {{ $pengajuanPembatalan->alasan_penolakan }}
+                                </p>
+                            @endif
+                        </div>
                     @endif
+
+                    <div class="em-info-row">
+                        <span>Alasan Pengajuan</span>
+                        <strong>{{ $pengajuanPembatalan->alasan }}</strong>
+                    </div>
+
+                    <div class="em-info-row">
+                        <span>Keterangan</span>
+                        <strong>{{ $pengajuanPembatalan->keterangan ?: '-' }}</strong>
+                    </div>
+
+                    <div class="em-info-row">
+                        <span>Tanggal Pengajuan</span>
+                        <strong>
+                            {{ \Illuminate\Support\Carbon::parse($pengajuanPembatalan->tanggal_pengajuan)->format('d M Y, H:i') }}
+                        </strong>
+                    </div>
+
                 </div>
-            @endif
+            </section>
 
-            <div class="em-info-row">
-                <span>Alasan Pengajuan</span>
-                <strong>{{ $pengajuanPembatalan->alasan }}</strong>
-            </div>
+        @elseif ($statusBisaDibatalkan)
 
-            <div class="em-info-row">
-                <span>Keterangan</span>
-                <strong>{{ $pengajuanPembatalan->keterangan ?: '-' }}</strong>
-            </div>
+            <section class="em-card">
+                <div class="em-card-body">
 
-            <div class="em-info-row">
-                <span>Tanggal Pengajuan</span>
-                <strong>
-                    {{ \Illuminate\Support\Carbon::parse($pengajuanPembatalan->tanggal_pengajuan)->format('d M Y, H:i') }}
-                </strong>
-            </div>
+                    <h3 class="em-title">
+                        <span class="ico">
+                            <i class="fa-solid fa-ban"></i>
+                        </span>
+                        Pembatalan Pesanan
+                    </h3>
 
-        </div>
-    </section>
+                    <p class="em-muted">
+                        Jika kamu ingin membatalkan pesanan, silakan ajukan permohonan
+                        pembatalan. Admin akan memeriksa dan memberikan keputusan.
+                    </p>
 
-@elseif ($statusBisaDibatalkan)
+                    <div class="em-box em-cancel">
 
-    <section class="em-card">
-        <div class="em-card-body">
+                        <h4>
+                            <i class="fa-solid fa-file-circle-exclamation"></i>
+                            Form Pengajuan Pembatalan
+                        </h4>
 
-            <h3 class="em-title">
-                <span class="ico">
-                    <i class="fa-solid fa-ban"></i>
-                </span>
-                Pembatalan Pesanan
-            </h3>
+                        <form
+                            action="{{ route('pesanan-saya.pembatalan.ajukan', $pesanan->id_pesanan) }}"
+                            method="POST"
+                            onsubmit="return confirm('Yakin ingin mengajukan pembatalan pesanan ini?');"
+                        >
+                            @csrf
 
-            <p class="em-muted">
-                Jika kamu ingin membatalkan pesanan, silakan ajukan permohonan
-                pembatalan. Admin akan memeriksa dan memberikan keputusan.
-            </p>
+                            <label for="alasan_pembatalan">
+                                Alasan Pembatalan
+                            </label>
 
-            <div class="em-box em-cancel">
+                            <select
+                                name="alasan"
+                                id="alasan_pembatalan"
+                                required
+                            >
+                                <option value="">Pilih alasan pembatalan</option>
 
-                <h4>
-                    <i class="fa-solid fa-file-circle-exclamation"></i>
-                    Form Pengajuan Pembatalan
-                </h4>
+                                <option value="Salah memilih produk"
+                                    @selected(old('alasan') === 'Salah memilih produk')>
+                                    Salah memilih produk
+                                </option>
 
-                <form
-                    action="{{ route('pesanan-saya.pembatalan.ajukan', $pesanan->id_pesanan) }}"
-                    method="POST"
-                    onsubmit="return confirm('Yakin ingin mengajukan pembatalan pesanan ini?');"
-                >
-                    @csrf
+                                <option value="Ingin mengganti pesanan"
+                                    @selected(old('alasan') === 'Ingin mengganti pesanan')>
+                                    Ingin mengganti pesanan
+                                </option>
 
-                    <label for="alasan_pembatalan">
-                        Alasan Pembatalan
-                    </label>
+                                <option value="Ingin mengubah alamat pengiriman"
+                                    @selected(old('alasan') === 'Ingin mengubah alamat pengiriman')>
+                                    Ingin mengubah alamat pengiriman
+                                </option>
 
-                    <select
-                        name="alasan"
-                        id="alasan_pembatalan"
-                        required
-                    >
-                        <option value="">Pilih alasan pembatalan</option>
+                                <option value="Tidak jadi membeli"
+                                    @selected(old('alasan') === 'Tidak jadi membeli')>
+                                    Tidak jadi membeli
+                                </option>
 
-                        <option value="Salah memilih produk"
-                            @selected(old('alasan') === 'Salah memilih produk')>
-                            Salah memilih produk
-                        </option>
+                                <option value="Metode pembayaran bermasalah"
+                                    @selected(old('alasan') === 'Metode pembayaran bermasalah')>
+                                    Metode pembayaran bermasalah
+                                </option>
 
-                        <option value="Ingin mengganti pesanan"
-                            @selected(old('alasan') === 'Ingin mengganti pesanan')>
-                            Ingin mengganti pesanan
-                        </option>
+                                <option value="Alasan lainnya"
+                                    @selected(old('alasan') === 'Alasan lainnya')>
+                                    Alasan lainnya
+                                </option>
+                            </select>
 
-                        <option value="Ingin mengubah alamat pengiriman"
-                            @selected(old('alasan') === 'Ingin mengubah alamat pengiriman')>
-                            Ingin mengubah alamat pengiriman
-                        </option>
+                            @error('alasan')
+                                <p class="em-error">{{ $message }}</p>
+                            @enderror
 
-                        <option value="Tidak jadi membeli"
-                            @selected(old('alasan') === 'Tidak jadi membeli')>
-                            Tidak jadi membeli
-                        </option>
+                            <label for="keterangan_pembatalan">
+                                Keterangan Tambahan (Opsional)
+                            </label>
 
-                        <option value="Metode pembayaran bermasalah"
-                            @selected(old('alasan') === 'Metode pembayaran bermasalah')>
-                            Metode pembayaran bermasalah
-                        </option>
+                            <textarea
+                                name="keterangan"
+                                id="keterangan_pembatalan"
+                                maxlength="1000"
+                                placeholder="Jelaskan alasan pembatalan secara lebih lengkap..."
+                            >{{ old('keterangan') }}</textarea>
 
-                        <option value="Alasan lainnya"
-                            @selected(old('alasan') === 'Alasan lainnya')>
-                            Alasan lainnya
-                        </option>
-                    </select>
+                            @error('keterangan')
+                                <p class="em-error">{{ $message }}</p>
+                            @enderror
 
-                    @error('alasan')
-                        <p class="em-error">{{ $message }}</p>
-                    @enderror
+                            <button type="submit" class="em-submit">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                Ajukan Pembatalan
+                            </button>
 
-                    <label for="keterangan_pembatalan">
-                        Keterangan Tambahan (Opsional)
-                    </label>
+                        </form>
+                    </div>
 
-                    <textarea
-                        name="keterangan"
-                        id="keterangan_pembatalan"
-                        maxlength="1000"
-                        placeholder="Jelaskan alasan pembatalan secara lebih lengkap..."
-                    >{{ old('keterangan') }}</textarea>
+                    <p class="em-note">
+                        <i class="fa-solid fa-circle-info"></i>
+                        Pengajuan ini belum membatalkan pesanan secara langsung.
+                        Pesanan hanya akan dibatalkan setelah disetujui oleh admin.
+                    </p>
 
-                    @error('keterangan')
-                        <p class="em-error">{{ $message }}</p>
-                    @enderror
+                </div>
+            </section>
 
-                    <button type="submit" class="em-submit">
-                        <i class="fa-solid fa-paper-plane"></i>
-                        Ajukan Pembatalan
-                    </button>
+        @endif
 
-                </form>
-            </div>
-
-            <p class="em-note">
-                <i class="fa-solid fa-circle-info"></i>
-                Pengajuan ini belum membatalkan pesanan secara langsung.
-                Pesanan hanya akan dibatalkan setelah disetujui oleh admin.
-            </p>
-
-        </div>
-    </section>
-
-@endif
-      
+    </div>
 </div>
 
 <script>
-
 document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('formBayarUlang');
-    if (!form) return;
 
+    const form = document.getElementById('formBayarUlang');
     const button = document.getElementById('btnBayarUlang');
     const message = document.getElementById('midtransMessage');
 
-    let posisiScroll = window.scrollY;
-    let pembayaranBerhasil = false;
+    const statusPesananBadge = document.getElementById('statusPesananBadge');
+    const statusPesananIcon = document.getElementById('statusPesananIcon');
+    const statusPesananText = document.getElementById('statusPesananText');
+    const statusPembayaranText = document.getElementById('statusPembayaranText');
 
-    function pulihkanScroll() {
-        window.scrollTo({
-            top: posisiScroll,
-            left: 0,
-            behavior: 'instant'
+    const urlCekStatus = @json(route('pesanan-saya.cek-status', $pesanan->id_pesanan));
+
+    let posisiScroll = window.scrollY;
+    let scrollLockId = null;
+    let scrollBehaviorSebelumnya = '';
+    let pembayaranSelesai = false;
+    let callbackSudahDiproses = false;
+    let pollingStatus = null;
+    let konfirmasiVerifikasiDitampilkan = false;
+
+    const tombolAwal = button ? button.innerHTML : '';
+
+    // =====================================
+    // MENJAGA POSISI SCROLL
+    // =====================================
+
+    function lockScroll(y) {
+        unlockScroll();
+
+        scrollBehaviorSebelumnya =
+            document.documentElement.style.scrollBehavior;
+
+        document.documentElement.style.scrollBehavior = 'auto';
+
+        function jagaScroll() {
+            if (window.scrollY !== y) {
+                window.scrollTo(0, y);
+            }
+
+            scrollLockId = requestAnimationFrame(jagaScroll);
+        }
+
+        scrollLockId = requestAnimationFrame(jagaScroll);
+    }
+
+    function unlockScroll() {
+        if (scrollLockId !== null) {
+            cancelAnimationFrame(scrollLockId);
+            scrollLockId = null;
+        }
+
+        document.documentElement.style.scrollBehavior =
+            scrollBehaviorSebelumnya;
+    }
+
+    // =====================================
+    // SWEETALERT
+    // =====================================
+
+    function showMessage(text, type = 'error') {
+        if (typeof Swal === 'undefined') {
+            alert(text);
+            return Promise.resolve();
+        }
+
+        return Swal.fire({
+            title: type === 'success'
+                ? 'Berhasil!'
+                : type === 'warning'
+                    ? 'Perhatian'
+                    : 'Informasi',
+
+            text: text,
+
+            icon: type === 'success'
+                ? 'success'
+                : type === 'warning'
+                    ? 'warning'
+                    : 'error',
+
+            confirmButtonText: 'Oke',
+            confirmButtonColor: '#2563eb',
+
+            allowOutsideClick: false,
+            allowEscapeKey: true,
+            heightAuto: false,
+            scrollbarPadding: false,
+            returnFocus: false,
+
+            customClass: {
+                popup: 'em-swal-popup',
+                confirmButton: 'em-swal-confirm'
+            }
         });
     }
 
-    function showMessage(text, type = 'error') {
-        message.textContent = text;
-        message.style.display = 'block';
-        message.className = type === 'success'
-            ? 'em-alert success'
-            : 'em-alert error';
+    // =====================================
+    // MENGUBAH STATUS DI HALAMAN
+    // =====================================
+
+    function updateStatus(data) {
+
+        if (!data || !data.success) return false;
+
+        const statusPesanan = data.status_pesanan;
+        const statusPembayaran = data.status_pembayaran;
+
+        if (statusPesanan && statusPesananText) {
+
+            const labelPesanan = statusPesanan
+                .replace(/_/g, ' ')
+                .replace(/\b\w/g, huruf => huruf.toUpperCase());
+
+            statusPesananText.textContent = labelPesanan;
+
+            if (statusPesananBadge) {
+                statusPesananBadge.classList.remove(
+                    'warn',
+                    'info',
+                    'ship',
+                    'ok',
+                    'bad'
+                );
+
+                if (statusPesanan === 'dibayar') {
+                    statusPesananBadge.classList.add('ok');
+
+                    if (statusPesananIcon) {
+                        statusPesananIcon.className =
+                            'fa-solid fa-circle-check';
+                    }
+
+                } else if (statusPesanan === 'menunggu_pembayaran') {
+                    statusPesananBadge.classList.add('warn');
+
+                    if (statusPesananIcon) {
+                        statusPesananIcon.className =
+                            'fa-solid fa-clock';
+                    }
+
+                } else if (statusPesanan === 'diproses') {
+                    statusPesananBadge.classList.add('info');
+
+                    if (statusPesananIcon) {
+                        statusPesananIcon.className =
+                            'fa-solid fa-gear';
+                    }
+
+                } else if (statusPesanan === 'dikirim') {
+                    statusPesananBadge.classList.add('ship');
+
+                    if (statusPesananIcon) {
+                        statusPesananIcon.className =
+                            'fa-solid fa-truck-fast';
+                    }
+
+                } else if (statusPesanan === 'selesai') {
+                    statusPesananBadge.classList.add('ok');
+
+                    if (statusPesananIcon) {
+                        statusPesananIcon.className =
+                            'fa-solid fa-circle-check';
+                    }
+
+                } else if (statusPesanan === 'dibatalkan') {
+                    statusPesananBadge.classList.add('bad');
+
+                    if (statusPesananIcon) {
+                        statusPesananIcon.className =
+                            'fa-solid fa-circle-xmark';
+                    }
+                }
+            }
+        }
+
+        if (statusPembayaran && statusPembayaranText) {
+
+            const labelPembayaran = statusPembayaran
+                .replace(/_/g, ' ')
+                .replace(/\b\w/g, huruf => huruf.toUpperCase());
+
+            statusPembayaranText.textContent = labelPembayaran;
+        }
+
+        // Jika pembayaran sudah berhasil,
+        // hentikan pengecekan dan hilangkan tombol bayar ulang.
+
+        if (
+            statusPesanan === 'dibayar' ||
+            statusPesanan === 'diproses' ||
+            statusPesanan === 'dikirim' ||
+            statusPesanan === 'selesai' ||
+            statusPembayaran === 'berhasil'
+        ) {
+            pembayaranSelesai = true;
+
+            if (form) {
+                form.style.display = 'none';
+            }
+
+            if (message) {
+                message.style.display = 'none';
+            }
+
+            if (button) {
+                button.disabled = true;
+                button.innerHTML =
+                    '<i class="fa-solid fa-circle-check"></i> Pembayaran Berhasil';
+            }
+
+            if (pollingStatus) {
+                clearInterval(pollingStatus);
+                pollingStatus = null;
+            }
+
+            return true;
+        }
+
+        return false;
     }
 
-    function resetButton(text = 'Lanjutkan Pembayaran') {
-        button.disabled = false;
-        button.innerHTML =
-            '<i class="fa-solid fa-credit-card"></i> ' + text;
+    // =====================================
+    // CEK STATUS TERBARU DARI DATABASE
+    // =====================================
+
+    async function cekStatusPembayaran() {
+
+        try {
+
+            const response = await fetch(urlCekStatus, {
+                method: 'GET',
+
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+
+                cache: 'no-store'
+            });
+
+            if (!response.ok) return false;
+
+            const data = await response.json();
+
+            return updateStatus(data);
+
+        } catch (error) {
+
+            console.error(
+                'Gagal mengecek status pembayaran:',
+                error
+            );
+
+            return false;
+        }
     }
+
+    // =====================================
+    // POLLING STATUS SETIAP 2 DETIK
+    // =====================================
+
+    async function mulaiPollingStatus() {
+
+        if (pollingStatus || pembayaranSelesai) return;
+
+        const sudahBerhasil = await cekStatusPembayaran();
+
+        if (sudahBerhasil || pembayaranSelesai) {
+
+            if (
+                sudahBerhasil &&
+                callbackSudahDiproses &&
+                !konfirmasiVerifikasiDitampilkan
+            ) {
+                konfirmasiVerifikasiDitampilkan = true;
+
+                await showMessage(
+                    'Pembayaran berhasil diverifikasi! Status pesanan kamu sekarang sudah berubah menjadi Dibayar.',
+                    'success'
+                );
+            }
+
+            return;
+        }
+
+        pollingStatus = setInterval(async function () {
+
+            const berhasil = await cekStatusPembayaran();
+
+            if (berhasil) {
+
+                clearInterval(pollingStatus);
+                pollingStatus = null;
+
+                if (
+                    callbackSudahDiproses &&
+                    !konfirmasiVerifikasiDitampilkan
+                ) {
+                    konfirmasiVerifikasiDitampilkan = true;
+
+                    await showMessage(
+                        'Pembayaran berhasil diverifikasi! Status pesanan kamu sekarang sudah berubah menjadi Dibayar.',
+                        'success'
+                    );
+                }
+            }
+
+        }, 2000);
+    }
+
+    // Tetap jalankan pengecekan status meskipun
+    // tombol pembayaran tidak tersedia di halaman.
+
+    mulaiPollingStatus();
+
+    // =====================================
+    // JIKA TIDAK ADA FORM BAYAR ULANG
+    // =====================================
+
+    if (!form || !button) return;
+
+    // =====================================
+    // STATUS TOMBOL
+    // =====================================
+
+    function resetButton(text = null) {
+
+        button.disabled = false;
+
+        button.innerHTML = text
+            ? '<i class="fa-solid fa-credit-card"></i> ' + text
+            : tombolAwal;
+    }
+
+    // =====================================
+    // MEMUAT MIDTRANS SNAP
+    // =====================================
 
     function loadSnap(clientKey, isProduction) {
+
         return new Promise((resolve, reject) => {
-            if (window.snap && typeof window.snap.pay === 'function') {
+
+            if (
+                window.snap &&
+                typeof window.snap.pay === 'function'
+            ) {
                 resolve();
                 return;
             }
@@ -1630,117 +1944,220 @@ document.addEventListener('DOMContentLoaded', function () {
 
             script.setAttribute('data-client-key', clientKey);
 
-            script.onload = () => {
-                if (window.snap && typeof window.snap.pay === 'function') {
+            script.onload = function () {
+
+                if (
+                    window.snap &&
+                    typeof window.snap.pay === 'function'
+                ) {
                     resolve();
                 } else {
-                    reject(new Error('Midtrans Snap gagal dimuat.'));
+                    reject(
+                        new Error('Midtrans Snap gagal dimuat.')
+                    );
                 }
             };
 
-            script.onerror = () => {
-                reject(new Error('Tidak dapat memuat Midtrans.'));
+            script.onerror = function () {
+
+                reject(
+                    new Error('Tidak dapat memuat Midtrans.')
+                );
             };
 
             document.head.appendChild(script);
         });
     }
 
+    // =====================================
+    // PROSES LANJUTKAN PEMBAYARAN
+    // =====================================
+
     form.addEventListener('submit', async function (event) {
+
         event.preventDefault();
 
-        if (button.disabled) return;
+        if (button.disabled || pembayaranSelesai) return;
 
         posisiScroll = window.scrollY;
+
         button.blur();
         button.disabled = true;
         button.textContent = 'Menyiapkan Pembayaran...';
-        message.style.display = 'none';
+
+        if (message) {
+            message.style.display = 'none';
+        }
 
         try {
+
             const response = await fetch(form.action, {
+
                 method: 'POST',
+
                 headers: {
                     'Accept': 'application/json',
                     'X-Requested-With': 'XMLHttpRequest'
                 },
+
                 body: new FormData(form)
             });
 
             const data = await response.json();
 
             if (!response.ok || !data.success) {
+
                 throw new Error(
-                    data.message || 'Gagal menyiapkan pembayaran.'
+                    data.message ||
+                    'Gagal menyiapkan pembayaran.'
                 );
             }
 
             if (!data.snap_token || !data.client_key) {
-                throw new Error('Token pembayaran tidak tersedia.');
+
+                throw new Error(
+                    'Token pembayaran tidak tersedia.'
+                );
             }
 
-            await loadSnap(data.client_key, data.is_production);
+            await loadSnap(
+                data.client_key,
+                data.is_production
+            );
 
-            pulihkanScroll();
+            posisiScroll = window.scrollY;
+
             resetButton();
 
-            window.snap.pay(data.snap_token, {
-                onSuccess: function () {
-                    pembayaranBerhasil = true;
+            callbackSudahDiproses = false;
+            konfirmasiVerifikasiDitampilkan = false;
 
-                    showMessage(
-                        'Pembayaran berhasil. Memperbarui status pesanan...',
+            lockScroll(posisiScroll);
+
+            window.snap.pay(data.snap_token, {
+
+                // PEMBAYARAN BERHASIL
+
+                onSuccess: async function () {
+
+                    if (callbackSudahDiproses) return;
+
+                    callbackSudahDiproses = true;
+
+                    await showMessage(
+                        'Pembayaran berhasil diterima. Sedang memverifikasi status pesanan...',
                         'success'
                     );
 
-                    sessionStorage.setItem(
-                        'emPaymentScroll',
-                        String(posisiScroll)
-                    );
+                    // Jangan langsung mengubah database dari browser.
+                    // Tunggu webhook Midtrans memperbarui database.
 
-                    setTimeout(() => window.location.reload(), 1500);
+                    unlockScroll();
+
+                    window.scrollTo({
+                        top: posisiScroll,
+                        left: 0,
+                        behavior: 'instant'
+                    });
+
+                    mulaiPollingStatus();
                 },
 
-                onPending: function () {
-                    showMessage(
-                        'Pembayaran masih menunggu. Kamu bisa menyelesaikannya nanti.'
+                // PEMBAYARAN MENUNGGU
+
+                onPending: async function () {
+
+                    if (callbackSudahDiproses) return;
+
+                    callbackSudahDiproses = true;
+
+                    await showMessage(
+                        'Pembayaran masih menunggu konfirmasi. Silakan periksa status pesanan melalui menu Pesanan Saya.',
+                        'warning'
                     );
-                    resetButton();
-                    pulihkanScroll();
+
+                    unlockScroll();
+
+                    resetButton('Lanjutkan Pembayaran');
+
+                    window.scrollTo({
+                        top: posisiScroll,
+                        left: 0,
+                        behavior: 'instant'
+                    });
                 },
 
-                onError: function () {
-                    showMessage(
-                        'Pembayaran mengalami kendala. Silakan coba kembali.'
+                // PEMBAYARAN GAGAL
+
+                onError: async function () {
+
+                    if (callbackSudahDiproses) return;
+
+                    callbackSudahDiproses = true;
+
+                    await showMessage(
+                        'Pembayaran belum berhasil. Silakan periksa kembali pembayaran Anda.',
+                        'error'
                     );
+
+                    unlockScroll();
+
                     resetButton('Coba Bayar Lagi');
-                    pulihkanScroll();
+
+                    window.scrollTo({
+                        top: posisiScroll,
+                        left: 0,
+                        behavior: 'instant'
+                    });
                 },
 
-                onClose: function () {
-                    if (pembayaranBerhasil) return;
+                // POPUP DITUTUP
 
-                    showMessage(
-                        'Popup pembayaran ditutup. Kamu masih bisa melanjutkan pembayaran.'
+                onClose: async function () {
+
+                    if (callbackSudahDiproses) return;
+
+                    callbackSudahDiproses = true;
+
+                    await showMessage(
+                        'Popup pembayaran ditutup. Kamu masih bisa melanjutkan pembayaran melalui halaman Detail Pesanan.',
+                        'warning'
                     );
 
-                    resetButton();
-                    pulihkanScroll();
+                    unlockScroll();
+
+                    resetButton('Lanjutkan Pembayaran');
+
+                    window.scrollTo({
+                        top: posisiScroll,
+                        left: 0,
+                        behavior: 'instant'
+                    });
                 }
             });
 
-            // Pulihkan posisi setelah Snap mulai membuka popup.
-            requestAnimationFrame(pulihkanScroll);
-
         } catch (error) {
-            showMessage(
-                error.message || 'Terjadi kesalahan saat menyiapkan pembayaran.'
+
+            console.error('Midtrans Error:', error);
+
+            await showMessage(
+                error.message ||
+                'Terjadi kesalahan saat menyiapkan pembayaran.',
+                'error'
             );
 
+            unlockScroll();
+
             resetButton('Coba Bayar Lagi');
-            pulihkanScroll();
+
+            window.scrollTo({
+                top: posisiScroll,
+                left: 0,
+                behavior: 'instant'
+            });
         }
     });
 });
 </script>
+
 @endsection

@@ -207,8 +207,6 @@ class KeranjangController extends Controller
         if ($hasil !== null) {
             return back()->with('error', $hasil);
         }
-
-        // Jika tombol Beli Sekarang diklik
         if ($beliLangsung) {
             session()->put('beli_langsung', [
                 'id_produk' => (int) $id_produk,
@@ -216,8 +214,7 @@ class KeranjangController extends Controller
                 'jumlah' => $jumlah,
             ]);
 
-            return redirect()->route('checkout.index')
-                ->with('success', 'Silakan lanjutkan checkout.');
+            return redirect()->route('checkout.index');
         }
 
         // Jika tombol Tambah ke Keranjang diklik
