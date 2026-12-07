@@ -128,157 +128,175 @@ class PesananPelangganController extends Controller
      * Melanjutkan pembayaran atau membuat transaksi Midtrans baru
      * untuk pesanan yang sama.
      */
-    
-public function bayarUlang($id)
-{
-    $user = Auth::user();
+    public function bayarUlang($id)
+    {
+        $user = Auth::user();
 
-    // Pastikan pesanan milik pelanggan yang sedang login.
-    $pesanan = Pesanan::with('pembayaran')
-        ->where('id_pesanan', $id)
-        ->where('id_user', $user->id_user)
-        ->firstOrFail();
+        // Pastikan pesanan milik pelanggan yang sedang login.
+        $pesanan = Pesanan::with('pembayaran')
+            ->where('id_pesanan', $id)
+            ->where('id_user', $user->id_user)
+            ->firstOrFail();
 
-    // Pembayaran ulang hanya untuk pesanan yang belum dibayar.
-    if ($pesanan->status_pesanan !== 'menunggu_pembayaran') {
-        return response()->json([
-            'success' => false,
-            'message' => 'Pesanan ini tidak dapat dibayar ulang.',
-        ], 422);
-    }
-
-    $pembayaran = $pesanan->pembayaran;
-
-    if (!$pembayaran) {
-        return response()->json([
-            'success' => false,
-            'message' => 'Data pembayaran tidak ditemukan.',
-        ], 404);
-    }
-
-    if ($pembayaran->metode_pembayaran !== 'midtrans') {
-        return response()->json([
-            'success' => false,
-            'message' => 'Metode pembayaran pesanan ini bukan Midtrans.',
-        ], 422);
-    }
-
-    if (!in_array($pembayaran->status_pembayaran, ['menunggu', 'gagal'], true)) {
-        return response()->json([
-            'success' => false,
-            'message' => 'Status pembayaran tidak memungkinkan untuk dibayar ulang.',
-        ], 422);
-    }
-
-    // Jika transaksi masih menunggu dan Snap Token tersedia,
-    // gunakan token yang sama.
-    if (
-        $pembayaran->status_pembayaran === 'menunggu'
-        && !empty($pembayaran->snap_token)
-    ) {
-        return response()->json([
-            'success' => true,
-            'metode_pembayaran' => 'midtrans',
-            'snap_token' => $pembayaran->snap_token,
-            'client_key' => config('midtrans.client_key'),
-            'is_production' => (bool) config('midtrans.is_production'),
-            'redirect_url' => route('pesanan-saya.show', $pesanan->id_pesanan),
-            'message' => 'Transaksi pembayaran berhasil dimuat.',
-        ]);
-    }
-
-    // Buat transaksi baru jika pembayaran sebelumnya gagal
-    // atau Snap Token sebelumnya tidak tersedia.
-    try {
-        if (!config('midtrans.server_key')) {
-            throw new \RuntimeException('MIDTRANS_SERVER_KEY belum diatur.');
+        // Pembayaran ulang hanya untuk pesanan yang belum dibayar.
+        if ($pesanan->status_pesanan !== 'menunggu_pembayaran') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pesanan ini tidak dapat dibayar ulang.',
+            ], 422);
         }
 
-        if (!config('midtrans.client_key')) {
-            throw new \RuntimeException('MIDTRANS_CLIENT_KEY belum diatur.');
+        $pembayaran = $pesanan->pembayaran;
+
+        if (!$pembayaran) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data pembayaran tidak ditemukan.',
+            ], 404);
         }
 
-        Config::$serverKey = config('midtrans.server_key');
-        Config::$isProduction = (bool) config('midtrans.is_production');
-        Config::$isSanitized = true;
-        Config::$is3ds = true;
-
-        $nominal = (int) round((float) $pembayaran->nominal);
-
-        if ($nominal <= 0) {
-            throw new \RuntimeException('Nominal pembayaran tidak valid.');
+        if ($pembayaran->metode_pembayaran !== 'midtrans') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Metode pembayaran pesanan ini bukan Midtrans.',
+            ], 422);
         }
 
-        $orderId = 'EM-' . $pesanan->id_pesanan . '-'
-            . Str::upper(Str::random(8));
-
-        $params = [
-            'transaction_details' => [
-                'order_id' => $orderId,
-                'gross_amount' => $nominal,
-            ],
-        ];
-
-        $snap = Snap::createTransaction($params);
-
-        if (empty($snap->token) || empty($snap->redirect_url)) {
-            throw new \RuntimeException(
-                'Midtrans tidak mengembalikan Snap Token atau URL pembayaran.'
-            );
+        if (!in_array($pembayaran->status_pembayaran, ['menunggu', 'gagal'], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Status pembayaran tidak memungkinkan untuk dibayar ulang.',
+            ], 422);
         }
 
-        DB::transaction(function () use ($pembayaran, $orderId, $snap) {
-            $paymentTerkunci = DB::table('pembayaran')
-                ->where('id_pembayaran', $pembayaran->id_pembayaran)
-                ->lockForUpdate()
-                ->first();
+        // Jika transaksi masih menunggu dan Snap Token tersedia,
+        // gunakan token yang sama.
+        if (
+            $pembayaran->status_pembayaran === 'menunggu'
+            && !empty($pembayaran->snap_token)
+        ) {
+            return response()->json([
+                'success' => true,
+                'metode_pembayaran' => 'midtrans',
+                'snap_token' => $pembayaran->snap_token,
+                'client_key' => config('midtrans.client_key'),
+                'is_production' => (bool) config('midtrans.is_production'),
+                'redirect_url' => route('pesanan-saya.show', $pesanan->id_pesanan),
+                'message' => 'Transaksi pembayaran berhasil dimuat.',
+            ]);
+        }
 
-            if (!$paymentTerkunci) {
-                throw new \RuntimeException('Data pembayaran tidak ditemukan.');
+        // Buat transaksi baru jika pembayaran sebelumnya gagal
+        // atau Snap Token sebelumnya tidak tersedia.
+        try {
+            if (!config('midtrans.server_key')) {
+                throw new \RuntimeException('MIDTRANS_SERVER_KEY belum diatur.');
             }
 
-            DB::table('pembayaran')
-                ->where('id_pembayaran', $pembayaran->id_pembayaran)
-                ->update([
-                    'midtrans_order_id' => $orderId,
+            if (!config('midtrans.client_key')) {
+                throw new \RuntimeException('MIDTRANS_CLIENT_KEY belum diatur.');
+            }
+
+            Config::$serverKey = config('midtrans.server_key');
+            Config::$isProduction = (bool) config('midtrans.is_production');
+            Config::$isSanitized = true;
+            Config::$is3ds = true;
+
+            $nominal = (int) round((float) $pembayaran->nominal);
+
+            if ($nominal <= 0) {
+                throw new \RuntimeException('Nominal pembayaran tidak valid.');
+            }
+
+            $orderId = 'EM-' . $pesanan->id_pesanan . '-'
+                . Str::upper(Str::random(8));
+
+            $params = [
+                'transaction_details' => [
+                    'order_id' => $orderId,
+                    'gross_amount' => $nominal,
+                ],
+            ];
+
+            $snap = Snap::createTransaction($params);
+
+            if (empty($snap->token) || empty($snap->redirect_url)) {
+                throw new \RuntimeException(
+                    'Midtrans tidak mengembalikan Snap Token atau URL pembayaran.'
+                );
+            }
+
+            DB::transaction(function () use ($pembayaran, $orderId, $snap) {
+                $paymentTerkunci = DB::table('pembayaran')
+                    ->where('id_pembayaran', $pembayaran->id_pembayaran)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$paymentTerkunci) {
+                    throw new \RuntimeException('Data pembayaran tidak ditemukan.');
+                }
+
+                DB::table('pembayaran')
+                    ->where('id_pembayaran', $pembayaran->id_pembayaran)
+                    ->update([
+                        'midtrans_order_id' => $orderId,
+                        'snap_token' => $snap->token,
+                        'snap_redirect_url' => $snap->redirect_url,
+                        'transaction_status' => 'pending',
+                        'fraud_status' => null,
+                        'status_pembayaran' => 'menunggu',
+                    ]);
+
+                DB::table('midtrans_transaksi')->insert([
+                    'id_pembayaran' => $pembayaran->id_pembayaran,
+                    'order_id' => $orderId,
                     'snap_token' => $snap->token,
                     'snap_redirect_url' => $snap->redirect_url,
                     'transaction_status' => 'pending',
-                    'fraud_status' => null,
-                    'status_pembayaran' => 'menunggu',
+                    'created_at' => now(),
+                    'updated_at' => now(),
                 ]);
+            });
 
-            DB::table('midtrans_transaksi')->insert([
-                'id_pembayaran' => $pembayaran->id_pembayaran,
-                'order_id' => $orderId,
+            return response()->json([
+                'success' => true,
+                'metode_pembayaran' => 'midtrans',
                 'snap_token' => $snap->token,
-                'snap_redirect_url' => $snap->redirect_url,
-                'transaction_status' => 'pending',
-                'created_at' => now(),
-                'updated_at' => now(),
+                'client_key' => config('midtrans.client_key'),
+                'is_production' => (bool) config('midtrans.is_production'),
+                'redirect_url' => route('pesanan-saya.show', $pesanan->id_pesanan),
+                'message' => 'Transaksi pembayaran baru berhasil dibuat.',
             ]);
-        });
+
+        } catch (\Throwable $e) {
+            Log::error('Gagal membuat transaksi pembayaran ulang Midtrans.', [
+                'id_pesanan' => $pesanan->id_pesanan,
+                'pesan' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menyiapkan pembayaran. Silakan coba beberapa saat lagi.',
+            ], 500);
+        }
+    }
+
+    /**
+     * Mengambil status pembayaran terbaru untuk halaman detail pesanan.
+     */
+    public function cekStatusPembayaran($id)
+    {
+        $pesanan = Pesanan::with('pembayaran')
+            ->where('id_pesanan', $id)
+            ->where('id_user', Auth::user()->id_user)
+            ->firstOrFail();
 
         return response()->json([
             'success' => true,
-            'metode_pembayaran' => 'midtrans',
-            'snap_token' => $snap->token,
-            'client_key' => config('midtrans.client_key'),
-            'is_production' => (bool) config('midtrans.is_production'),
-            'redirect_url' => route('pesanan-saya.show', $pesanan->id_pesanan),
-            'message' => 'Transaksi pembayaran baru berhasil dibuat.',
+            'status_pesanan' => $pesanan->status_pesanan,
+            'status_pembayaran' => $pesanan->pembayaran
+                ? $pesanan->pembayaran->status_pembayaran
+                : null,
         ]);
-
-    } catch (\Throwable $e) {
-        Log::error('Gagal membuat transaksi pembayaran ulang Midtrans.', [
-            'id_pesanan' => $pesanan->id_pesanan,
-            'pesan' => $e->getMessage(),
-        ]);
-
-        return response()->json([
-            'success' => false,
-            'message' => 'Gagal menyiapkan pembayaran. Silakan coba beberapa saat lagi.',
-        ], 500);
     }
-}
 }

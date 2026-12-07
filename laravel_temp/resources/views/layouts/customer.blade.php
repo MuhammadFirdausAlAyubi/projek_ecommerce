@@ -14,7 +14,7 @@
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
+    <link rel="stylesheet" href="{{ asset('assets/plugins/sweetalert2/sweetalert2.min.css') }}">
     <style>
         :root {
             --em-primary: #155eef;
@@ -198,24 +198,25 @@
             justify-content: center;
         }
 
-        .em-badge {
-            position: absolute;
-            top: -9px;
-            right: -12px;
-            min-width: 19px;
-            height: 19px;
-            padding: 0 5px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 2px solid #fff;
-            border-radius: 50px;
-            background: #e53945;
-            color: #fff;
-            font-size: 10px;
-            font-weight: 700;
-            line-height: 1;
-        }
+     .em-action-icon .em-badge {
+    position: absolute !important;
+    top: -5px !important;
+    right: -6px !important;
+    min-width: 13px !important;
+    width: auto !important;
+    height: 13px !important;
+    padding: 0 2px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 1px solid #fff !important;
+    border-radius: 10px !important;
+    background: #e53945 !important;
+    color: #fff !important;
+    font-size: 7px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+}
 
         /* NAVIGASI KATEGORI */
         .em-categories {
@@ -603,7 +604,9 @@
                         <span class="em-action-icon">
                             <i class="fa-solid fa-receipt"></i>
                             @if (auth()->check() && $jumlahPesanan > 0)
-                                <span class="em-badge">{{ $jumlahPesanan > 99 ? '99+' : $jumlahPesanan }}</span>
+                            <span class="em-badge" style="width:13px!important; min-width:13px!important; height:13px!important; font-size:7px!important; padding:0!important;">
+                                {{ $jumlahPesanan > 99 ? '99+' : $jumlahPesanan }}
+                            </span>
                             @endif
                         </span>
                         <span class="em-action-label">Pesanan Saya</span>
@@ -806,7 +809,7 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
+    <script src="{{ asset('assets/plugins/sweetalert2/sweetalert2.all.min.js') }}"></script>
     {{-- JAVASCRIPT KHUSUS HALAMAN --}}
     @stack('scripts')
 
