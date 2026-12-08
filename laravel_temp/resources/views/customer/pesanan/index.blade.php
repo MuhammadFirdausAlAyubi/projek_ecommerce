@@ -158,13 +158,38 @@
                     <small>{{ method_exists($pesanan, 'total') ? $pesanan->total() : $pesanan->count() }} pesanan</small>
                 @endif
             </div>
-
-            @if (session('success'))
-                <div class="em-alert" style="margin:20px 20px 0">
-                    <i class="fa-solid fa-circle-check"></i> {{ session('success') }}
-                </div>
-            @endif
-
+            {{-- NOTIFIKASI SWEETALERT --}}
+            @push('scripts')
+            <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                @if (session('success'))
+                    Swal.fire({
+                        title: 'Berhasil!',
+                        text: @json(session('success')),
+                        icon: 'success',
+                        confirmButtonText: 'Oke',
+                        confirmButtonColor: '#2563eb',
+                        customClass: {
+                            popup: 'em-swal-popup',
+                            confirmButton: 'em-swal-confirm'
+                        }
+                    });
+                @elseif (session('error'))
+                    Swal.fire({
+                        title: 'Gagal!',
+                        text: @json(session('error')),
+                        icon: 'error',
+                        confirmButtonText: 'Oke',
+                        confirmButtonColor: '#2563eb',
+                        customClass: {
+                            popup: 'em-swal-popup',
+                            confirmButton: 'em-swal-confirm'
+                        }
+                    });
+                @endif
+            });
+            </script>
+            @endpush
             @if ($pesanan->isEmpty())
 
                 <div class="em-empty">

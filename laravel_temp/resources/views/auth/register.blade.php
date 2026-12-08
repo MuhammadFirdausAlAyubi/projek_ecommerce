@@ -5,16 +5,6 @@
     <h2 class="mb-2">Buat Akun</h2>
     <p class="text-secondary">Daftar sebagai pelanggan ELECTROMART.</p>
 
-    @if ($errors->any())
-        <div class="alert alert-danger">
-            <ul class="mb-0">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
     <form method="POST" action="{{ route('register.process') }}">
         @csrf
 

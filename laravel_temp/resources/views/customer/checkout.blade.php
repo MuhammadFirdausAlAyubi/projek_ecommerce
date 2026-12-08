@@ -577,24 +577,53 @@
             <h1>Checkout</h1>
             <p>Pastikan alamat, pengiriman, dan pembayaran sudah benar.</p>
         </div>
-        @if (session('success'))
-            <div class="co-alert" style="background:#effaf2;color:#237a3b;border-color:#ccebd4;">
-                {{ session('success') }}
-            </div>
-        @endif
-        @if (session('error'))
-            <div class="co-alert">{{ session('error') }}</div>
-        @endif
-        @if ($errors->any())
-            <div class="co-alert">
-                <strong>Pesanan belum dapat diproses.</strong>
-                <ul style="margin:8px 0 0;padding-left:20px;">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+        @push('scripts')
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            @if (session('success'))
+                Swal.fire({
+                    title: 'Berhasil!',
+                    text: @json(session('success')),
+                    icon: 'success',
+                    confirmButtonText: 'Oke',
+                    confirmButtonColor: '#2563eb',
+                    customClass: {
+                        popup: 'em-swal-popup',
+                        confirmButton: 'em-swal-confirm'
+                    }
+                });
+            @endif
+
+            @if (session('error'))
+                Swal.fire({
+                    title: 'Checkout Gagal!',
+                    text: @json(session('error')),
+                    icon: 'error',
+                    confirmButtonText: 'Oke',
+                    confirmButtonColor: '#2563eb',
+                    customClass: {
+                        popup: 'em-swal-popup',
+                        confirmButton: 'em-swal-confirm'
+                    }
+                });
+            @endif
+
+            @if ($errors->any())
+                Swal.fire({
+                    title: 'Pesanan Belum Dapat Diproses',
+                    text: @json(implode("\n", $errors->all())),
+                    icon: 'warning',
+                    confirmButtonText: 'Periksa Kembali',
+                    confirmButtonColor: '#2563eb',
+                    customClass: {
+                        popup: 'em-swal-popup',
+                        confirmButton: 'em-swal-confirm'
+                    }
+                });
+            @endif
+        });
+        </script>
+        @endpush
         <form action="{{ route('checkout.store') }}" method="POST" id="checkoutForm">
             @csrf
             {{-- ALAMAT PENGIRIMAN --}}

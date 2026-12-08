@@ -39,19 +39,32 @@
         </div>
     </div>
 
-    @if (session('success'))
-        <div class="em-alert em-alert-success mb-4">
-            <i class="fa-solid fa-circle-check"></i>
-            <div>{{ session('success') }}</div>
-        </div>
-    @endif
+    {{-- NOTIFIKASI SWEETALERT --}}
+    @push('scripts')
+        @if (session('success'))
+            <script>
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: @json(session('success')),
+                    confirmButtonText: 'Oke',
+                    confirmButtonColor: '#155eef'
+                });
+            </script>
+        @endif
 
-    @if (session('error'))
-        <div class="em-alert em-alert-danger mb-4">
-            <i class="fa-solid fa-circle-exclamation"></i>
-            <div>{{ session('error') }}</div>
-        </div>
-    @endif
+        @if (session('error'))
+            <script>
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal!',
+                    text: @json(session('error')),
+                    confirmButtonText: 'Oke',
+                    confirmButtonColor: '#155eef'
+                });
+            </script>
+        @endif
+    @endpush
 
     @forelse ($alamat as $item)
         <div class="em-card em-address {{ $item->is_utama ? 'is-main' : '' }} mb-3">
@@ -93,7 +106,21 @@
                 <form
                     action="{{ route('alamat.destroy', $item->id_alamat) }}"
                     method="POST"
-                    onsubmit="return confirm('Yakin ingin menghapus alamat ini?')"
+                    onsubmit="event.preventDefault(); const form = this; Swal.fire({
+                        title: 'Yakin ingin menghapus alamat?',
+                        text: 'Alamat ini akan dihapus dari daftar alamat pengiriman kamu.',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonText: 'Ya, Hapus',
+                        cancelButtonText: 'Batal',
+                        confirmButtonColor: '#dc3545',
+                        cancelButtonColor: '#6c757d',
+                        reverseButtons: true
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            form.submit();
+                        }
+                    });"
                 >
                     @csrf
                     @method('DELETE')

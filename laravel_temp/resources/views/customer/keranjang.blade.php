@@ -323,22 +323,33 @@
             $jumlahJenis = $items->count();
         @endphp
 
-        @if ($items->isEmpty())
+@if ($items->isEmpty())
+{{-- NOTIFIKASI KERANJANG KOSONG --}}
+@push('scripts')
+<script>
+    Swal.fire({
+        icon: 'warning',
+        title: 'Keranjang Masih Kosong!',
+        text: 'Keranjang belanja kamu masih kosong. Yuk, cari produk yang kamu inginkan!',
+        confirmButtonText: 'Oke',
+        confirmButtonColor: '#155eef'
+    });
+</script>
+@endpush
 
-            {{-- KERANJANG KOSONG --}}
-            <div class="em-card">
-                <div class="em-empty">
-                    <div class="em-empty-art"><i class="fa-solid fa-cart-shopping"></i></div>
-                    <h2>Keranjangmu masih kosong</h2>
-                    <p>Belum ada produk yang kamu pilih. Temukan perangkat elektronik favoritmu di ELECTROMART.</p>
-                    <a href="{{ url('/shop') }}" class="em-shop-btn">
-                        <i class="fa-solid fa-bag-shopping"></i> Mulai Belanja
-                    </a>
-                </div>
-            </div>
+    {{-- KERANJANG KOSONG --}}
+    <div class="em-card">
+        <div class="em-empty">
+            <div class="em-empty-art"><i class="fa-solid fa-cart-shopping"></i></div>
+            <h2>Keranjangmu masih kosong</h2>
+            <p>Belum ada produk yang kamu pilih. Temukan perangkat elektronik favoritmu di ELECTROMART.</p>
+            <a href="{{ url('/shop') }}" class="em-shop-btn">
+                <i class="fa-solid fa-bag-shopping"></i> Mulai Belanja
+            </a>
+        </div>
+    </div>
 
-        @else
-
+@else
             <div class="em-layout">
 
                 {{-- DAFTAR PRODUK --}}
@@ -478,8 +489,22 @@
                                                 </div>
 
                                                 <form action="{{ route('keranjang.hapus', $item->id_detail_keranjang) }}"
-                                                      method="POST"
-                                                      onsubmit="return confirm('Yakin ingin menghapus produk ini dari keranjang?')">
+                                                    method="POST"
+                                                    onsubmit="event.preventDefault(); const form = this; Swal.fire({
+                                                        title: 'Yakin ingin menghapus?',
+                                                        text: 'Produk ini akan dihapus dari keranjang belanja kamu.',
+                                                        icon: 'warning',
+                                                        showCancelButton: true,
+                                                        confirmButtonText: 'Ya, Hapus',
+                                                        cancelButtonText: 'Batal',
+                                                        confirmButtonColor: '#dc3545',
+                                                        cancelButtonColor: '#6c757d',
+                                                        reverseButtons: true
+                                                    }).then((result) => {
+                                                        if (result.isConfirmed) {
+                                                            form.submit();
+                                                        }
+                                                    });">
                                                     @csrf
                                                     @method('DELETE')
 
@@ -487,6 +512,7 @@
                                                         <i class="fa-solid fa-trash-can"></i>
                                                     </button>
                                                 </form>
+
                                             </div>
 
                                         </div>

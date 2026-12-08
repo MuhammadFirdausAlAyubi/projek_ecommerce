@@ -122,19 +122,55 @@
                 <p>Kelola informasi akun ELECTROMART kamu di sini.</p>
             </div>
         </header>
+        
+        {{-- NOTIFIKASI SWEETALERT --}}
+        @push('scripts')
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
 
-        {{-- NOTIFIKASI --}}
-        @if (session('success'))
-            <div class="em-alert success"><i class="fa-solid fa-circle-check"></i> <div>{{ session('success') }}</div></div>
-        @endif
+            @if (session('success'))
+                Swal.fire({
+                    title: 'Berhasil!',
+                    text: @json(session('success')),
+                    icon: 'success',
+                    confirmButtonText: 'Oke',
+                    confirmButtonColor: '#2563eb',
+                    customClass: {
+                        popup: 'em-swal-popup',
+                        confirmButton: 'em-swal-confirm'
+                    }
+                });
 
-        @if (session('error'))
-            <div class="em-alert error"><i class="fa-solid fa-circle-exclamation"></i> <div>{{ session('error') }}</div></div>
-        @endif
+            @elseif (session('error'))
+                Swal.fire({
+                    title: 'Gagal!',
+                    text: @json(session('error')),
+                    icon: 'error',
+                    confirmButtonText: 'Oke',
+                    confirmButtonColor: '#2563eb',
+                    customClass: {
+                        popup: 'em-swal-popup',
+                        confirmButton: 'em-swal-confirm'
+                    }
+                });
 
-        @if ($errors->any())
-            <div class="em-alert error"><i class="fa-solid fa-circle-exclamation"></i> <div>{{ $errors->first() }}</div></div>
-        @endif
+            @elseif ($errors->any())
+                Swal.fire({
+                    title: 'Periksa Kembali!',
+                    text: @json($errors->first()),
+                    icon: 'warning',
+                    confirmButtonText: 'Oke',
+                    confirmButtonColor: '#2563eb',
+                    customClass: {
+                        popup: 'em-swal-popup',
+                        confirmButton: 'em-swal-confirm'
+                    }
+                });
+            @endif
+
+        });
+        </script>
+        @endpush
 
         {{-- PROFIL SAYA --}}
         <section class="em-card">
@@ -237,16 +273,28 @@
 
             <div class="em-card-body">
                 <p>Keluar dari akun ELECTROMART kamu.</p>
+                        
+            <form method="POST"
+                action="{{ route('logout') }}"
+                onsubmit="event.preventDefault(); const form = event.currentTarget; Swal.fire({
+                    title: 'Yakin ingin logout?',
+                    text: 'Kamu akan keluar dari akun ELECTROMART.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Logout',
+                    cancelButtonText: 'Batal',
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    reverseButtons: true
+                }).then((result) => {
+                    if (result.isConfirmed) form.submit();
+                });">
+                @csrf
+                <button type="submit" class="em-btn danger">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </button>
+            </form>
 
-                <form method="POST"
-                      action="{{ route('logout') }}"
-                      onsubmit="return confirm('Yakin ingin logout?')">
-                    @csrf
-
-                    <button type="submit" class="em-btn danger">
-                        <i class="fa-solid fa-right-from-bracket"></i> Logout
-                    </button>
-                </form>
             </div>
         </section>
 
