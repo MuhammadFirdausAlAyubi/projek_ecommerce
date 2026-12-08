@@ -204,9 +204,17 @@ class KeranjangController extends Controller
             return null;
         });
 
-        if ($hasil !== null) {
-            return back()->with('error', $hasil);
+       if ($hasil !== null) {
+            return back()
+                ->with('auth_alert', [
+                    'icon' => 'error',
+                    'title' => 'Gagal Menambahkan Produk!',
+                    'text' => $hasil,
+                    'confirmButtonText' => 'Oke',
+                    'confirmButtonColor' => '#155eef',
+                ]);
         }
+
         if ($beliLangsung) {
             session()->put('beli_langsung', [
                 'id_produk' => (int) $id_produk,
@@ -218,8 +226,15 @@ class KeranjangController extends Controller
         }
 
         // Jika tombol Tambah ke Keranjang diklik
-        return redirect()->route('keranjang.index')
-            ->with('success', 'Produk berhasil ditambahkan ke keranjang.');
+        return redirect()
+            ->route('keranjang.index')
+            ->with('auth_alert', [
+                'icon' => 'success',
+                'title' => 'Berhasil!',
+                'text' => 'Produk berhasil ditambahkan ke keranjang.',
+                'confirmButtonText' => 'Oke',
+                'confirmButtonColor' => '#155eef',
+            ]);
     }
 
     // Mengubah jumlah produk
@@ -307,11 +322,24 @@ class KeranjangController extends Controller
         });
 
         if ($hasil !== null) {
-            return back()->with('error', $hasil);
+            return back()
+                ->with('auth_alert', [
+                    'icon' => 'error',
+                    'title' => 'Stok Tidak Mencukupi!',
+                    'text' => $hasil,
+                    'confirmButtonText' => 'Oke',
+                    'confirmButtonColor' => '#155eef',
+                ]);
         }
-
-        return redirect()->route('keranjang.index')
-            ->with('success', 'Jumlah produk berhasil diperbarui.');
+        return redirect()
+            ->route('keranjang.index')
+            ->with('auth_alert', [
+                'icon' => 'success',
+                'title' => 'Berhasil!',
+                'text' => 'Jumlah produk berhasil diperbarui.',
+                'confirmButtonText' => 'Oke',
+                'confirmButtonColor' => '#155eef',
+            ]);
     }
 
     // Menghapus produk dari keranjang
@@ -329,7 +357,14 @@ class KeranjangController extends Controller
 
         $detail->delete();
 
-        return redirect()->route('keranjang.index')
-            ->with('success', 'Produk berhasil dihapus dari keranjang.');
+        return redirect()
+            ->route('keranjang.index')
+            ->with('auth_alert', [
+                'icon' => 'success',
+                'title' => 'Berhasil!',
+                'text' => 'Produk berhasil dihapus dari keranjang.',
+                'confirmButtonText' => 'Oke',
+                'confirmButtonColor' => '#155eef',
+            ]);
     }
 }

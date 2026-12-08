@@ -809,9 +809,19 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{{ asset('assets/plugins/sweetalert2/sweetalert2.all.min.js') }}"></script>
-    {{-- JAVASCRIPT KHUSUS HALAMAN --}}
-    @stack('scripts')
+    
+<script src="{{ asset('assets/plugins/sweetalert2/sweetalert2.all.min.js') }}"></script>
 
+{{-- NOTIFIKASI SWEETALERT GLOBAL --}}
+@if (session('auth_alert'))
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            Swal.fire(@json(session('auth_alert')));
+        });
+    </script>
+@endif
+
+{{-- JAVASCRIPT KHUSUS HALAMAN --}}
+@stack('scripts')
 </body>
 </html>

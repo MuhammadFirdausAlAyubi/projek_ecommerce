@@ -12,19 +12,32 @@
         </p>
     </div>
 
-    @if ($errors->any())
-        <div class="em-alert em-alert-danger mb-4">
-            <i class="fa-solid fa-circle-exclamation"></i>
-            <div>
-                <strong>Periksa kembali data kamu:</strong>
-                <ul class="mb-0 mt-2">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        </div>
-    @endif
+    {{-- NOTIFIKASI SWEETALERT --}}
+    @push('scripts')
+        @if ($errors->any())
+            <script>
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal Menyimpan Alamat!',
+                    html: @json(implode('<br>', $errors->all())),
+                    confirmButtonText: 'Oke',
+                    confirmButtonColor: '#155eef'
+                });
+            </script>
+        @endif
+
+        @if (session('error'))
+            <script>
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal!',
+                    text: @json(session('error')),
+                    confirmButtonText: 'Oke',
+                    confirmButtonColor: '#155eef'
+                });
+            </script>
+        @endif
+    @endpush
 
     <div class="em-card">
         <div class="card-body p-4">

@@ -879,35 +879,51 @@
             </span>
         </header>
 
-        {{-- NOTIFIKASI --}}
-        @if (session('success'))
-            <div class="em-alert success">
-                <i class="fa-solid fa-circle-check"></i>
-                <div>{{ session('success') }}</div>
-            </div>
-        @endif
+   {{-- NOTIFIKASI SWEETALERT --}}
+        @push('scripts')
+            @if (session('success'))
+                <script>
+                    document.addEventListener('DOMContentLoaded', function () {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Berhasil!',
+                            text: @json(session('success')),
+                            confirmButtonText: 'Oke',
+                            confirmButtonColor: '#155eef'
+                        });
+                    });
+                </script>
+            @endif
 
-        @if (session('error'))
-            <div class="em-alert error">
-                <i class="fa-solid fa-circle-exclamation"></i>
-                <div>{{ session('error') }}</div>
-            </div>
-        @endif
+            @if (session('error'))
+                <script>
+                    document.addEventListener('DOMContentLoaded', function () {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Gagal!',
+                            text: @json(session('error')),
+                            confirmButtonText: 'Oke',
+                            confirmButtonColor: '#155eef'
+                        });
+                    });
+                </script>
+            @endif
 
-        @if ($errors->any())
-            <div class="em-alert error">
-                <i class="fa-solid fa-circle-exclamation"></i>
-                <div>
-                    <strong>Periksa kembali data yang kamu masukkan:</strong>
-                    <ul>
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            </div>
-        @endif
-
+            @if ($errors->any())
+                <script>
+                    document.addEventListener('DOMContentLoaded', function () {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Periksa Kembali Data!',
+                            html: @json(implode('<br>', $errors->all())),
+                            confirmButtonText: 'Oke',
+                            confirmButtonColor: '#155eef'
+                        });
+                    });
+                </script>
+            @endif
+        @endpush
+            
         {{-- PROGRES PESANAN --}}
         @if ($statusKey === 'dibatalkan')
             <div class="em-alert error">
@@ -1181,15 +1197,7 @@
                                         maxlength="2000"
                                         placeholder="Bagaimana pengalamanmu menggunakan produk ini?"
                                     >{{ old('komentar') }}</textarea>
-
-                                    @error('rating')
-                                        <p class="em-error">{{ $message }}</p>
-                                    @enderror
-
-                                    @error('komentar')
-                                        <p class="em-error">{{ $message }}</p>
-                                    @enderror
-
+                    
                                     <button type="submit" class="em-submit">
                                         Kirim Ulasan
                                     </button>
@@ -1497,8 +1505,22 @@
                         <form
                             action="{{ route('pesanan-saya.pembatalan.ajukan', $pesanan->id_pesanan) }}"
                             method="POST"
-                            onsubmit="return confirm('Yakin ingin mengajukan pembatalan pesanan ini?');"
-                        >
+                            onsubmit="event.preventDefault(); const form = this; Swal.fire({
+                                title: 'Ajukan Pembatalan Pesanan?',
+                                text: 'Apakah kamu yakin ingin mengajukan pembatalan pesanan ini?',
+                                icon: 'warning',
+                                showCancelButton: true,
+                                confirmButtonText: 'Ya, Ajukan',
+                                cancelButtonText: 'Batal',
+                                confirmButtonColor: '#dc2626',
+                                cancelButtonColor: '#6c757d',
+                                reverseButtons: true
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    form.submit();
+                                }
+                            });"
+                            >
                             @csrf
 
                             <label for="alasan_pembatalan">
