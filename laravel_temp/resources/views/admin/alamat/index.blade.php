@@ -646,7 +646,7 @@
                                     <form
                                         method="POST"
                                         action="{{ route('admin.alamat.destroy', $item->id_alamat) }}"
-                                        onsubmit="return confirm('Yakin ingin menghapus alamat ini?')"
+                                        class="form-hapus-alamat"
                                     >
                                         @csrf
                                         @method('DELETE')
@@ -686,10 +686,41 @@
         {{-- PAGINATION --}}
         @if($alamat->hasPages())
             <div class="alamat-pagination">
-        {{ $alamat->appends(request()->query())->links('vendor.pagination.admin') }}
-        </div>
+                {{ $alamat->appends(request()->query())->links('vendor.pagination.admin') }}
+            </div>
         @endif
 
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.form-hapus-alamat').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            Swal.fire({
+                title: 'Yakin ingin menghapus?',
+                text: 'Alamat pelanggan ini akan dihapus dan tidak dapat dikembalikan.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal',
+                buttonsStyling: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                reverseButtons: true,
+                customClass: {
+                    popup: 'em-admin-swal-popup',
+                    title: 'em-admin-swal-title'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    });
+});
+</script>
 @endsection

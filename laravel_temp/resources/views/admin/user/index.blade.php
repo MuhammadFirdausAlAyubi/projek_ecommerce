@@ -660,7 +660,8 @@
                                         <form
                                             action="{{ route('admin.user.destroy', $user->id_user) }}"
                                             method="POST"
-                                            onsubmit="return confirm('Yakin ingin menghapus akun {{ addslashes($user->nama) }}?')"
+                                            class="form-hapus-user"
+                                            data-nama="{{ $user->nama }}"
                                         >
                                             @csrf
                                             @method('DELETE')
@@ -708,4 +709,37 @@
     </div>
 
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.form-hapus-user').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const namaUser = form.dataset.nama;
+
+            Swal.fire({
+                title: 'Yakin ingin menghapus?',
+                text: 'Akun ' + namaUser + ' akan dihapus secara permanen.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal',
+                buttonsStyling: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                reverseButtons: true,
+                customClass: {
+                    popup: 'em-admin-swal-popup',
+                    title: 'em-admin-swal-title'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    });
+});
+</script>
 @endsection

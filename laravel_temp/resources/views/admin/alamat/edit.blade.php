@@ -20,7 +20,7 @@
         </div>
     @endif
 
-    <form action="{{ route('admin.alamat.update', $alamat->id_alamat) }}" method="POST">
+    <form id="formEditAlamat" action="{{ route('admin.alamat.update', $alamat->id_alamat) }}" method="POST" novalidate>
         @csrf
         @method('PUT')
 
@@ -95,4 +95,52 @@
         </div>
     </form>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('formEditAlamat');
+
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const fields = [
+                { id: 'id_user', pesan: 'Silakan pilih pemilik alamat terlebih dahulu.' },
+                { id: 'nama_penerima', pesan: 'Nama penerima wajib diisi.' },
+                { id: 'no_telp_penerima', pesan: 'Nomor telepon penerima wajib diisi.' },
+                { id: 'provinsi', pesan: 'Provinsi wajib diisi.' },
+                { id: 'kota', pesan: 'Kota atau kabupaten wajib diisi.' },
+                { id: 'kecamatan', pesan: 'Kecamatan wajib diisi.' },
+                { id: 'kode_pos', pesan: 'Kode pos wajib diisi.' },
+                { id: 'alamat_lengkap', pesan: 'Alamat lengkap wajib diisi.' }
+            ];
+
+            for (const field of fields) {
+                const input = document.getElementById(field.id);
+
+                if (!input.value.trim()) {
+                    Swal.fire({
+                        title: 'Data belum lengkap!',
+                        text: field.pesan,
+                        icon: 'warning',
+                        confirmButtonText: 'Mengerti',
+                        buttonsStyling: true,
+                        confirmButtonColor: '#246bfd',
+                        customClass: {
+                            popup: 'em-admin-swal-popup',
+                            title: 'em-admin-swal-title'
+                        }
+                    }).then(() => {
+                        input.focus();
+                    });
+
+                    return;
+                }
+            }
+
+            form.submit();
+        });
+    }
+});
+</script>
 @endsection

@@ -588,7 +588,7 @@
                                     <form
                                         action="{{ route('admin.bank.destroy', $item->id_bank) }}"
                                         method="POST"
-                                        onsubmit="return confirm('Yakin ingin menghapus data bank ini?')"
+                                        class="form-hapus-bank"
                                     >
                                         @csrf
                                         @method('DELETE')
@@ -630,3 +630,36 @@
     </section>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.form-hapus-bank').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            Swal.fire({
+                title: 'Yakin ingin menghapus?',
+                text: 'Data bank ini akan dihapus secara permanen.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                reverseButtons: true,
+                buttonsStyling: true,
+                customClass: {
+                    popup: 'em-admin-swal-popup',
+                    title: 'em-admin-swal-title'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    });
+});
+</script>
+@endpush

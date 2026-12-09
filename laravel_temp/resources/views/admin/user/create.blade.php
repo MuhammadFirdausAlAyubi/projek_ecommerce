@@ -1,4 +1,3 @@
-
 @extends('admin.layouts.app')
 
 @section('title', 'Tambah User')
@@ -39,7 +38,7 @@
         </div>
     @endif
 
-    <form action="{{ route('admin.user.store') }}" method="POST">
+    <form id="formTambahUser" action="{{ route('admin.user.store') }}" method="POST" novalidate>
         @csrf
 
         <div class="user-form-grid">
@@ -92,4 +91,72 @@
         </div>
     </form>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('formTambahUser');
+
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const nama = document.getElementById('nama');
+            const email = document.getElementById('email');
+            const role = document.getElementById('role');
+            const password = document.getElementById('password');
+            const passwordConfirmation = document.getElementById('password_confirmation');
+
+            let pesan = '';
+            let fieldTidakValid = null;
+
+            if (!nama.value.trim()) {
+                pesan = 'Nama lengkap wajib diisi.';
+                fieldTidakValid = nama;
+            } else if (!email.value.trim()) {
+                pesan = 'Email wajib diisi.';
+                fieldTidakValid = email;
+            } else if (!email.checkValidity()) {
+                pesan = 'Format email tidak valid. Silakan periksa kembali email.';
+                fieldTidakValid = email;
+            } else if (!role.value) {
+                pesan = 'Silakan pilih role user terlebih dahulu.';
+                fieldTidakValid = role;
+            } else if (!password.value) {
+                pesan = 'Password wajib diisi.';
+                fieldTidakValid = password;
+            } else if (password.value.length < 8) {
+                pesan = 'Password minimal harus terdiri dari 8 karakter.';
+                fieldTidakValid = password;
+            } else if (!passwordConfirmation.value) {
+                pesan = 'Konfirmasi password wajib diisi.';
+                fieldTidakValid = passwordConfirmation;
+            } else if (password.value !== passwordConfirmation.value) {
+                pesan = 'Konfirmasi password tidak sama dengan password.';
+                fieldTidakValid = passwordConfirmation;
+            }
+
+            if (pesan) {
+                Swal.fire({
+                    title: 'Data belum lengkap!',
+                    text: pesan,
+                    icon: 'warning',
+                    confirmButtonText: 'Mengerti',
+                    buttonsStyling: true,
+                    confirmButtonColor: '#246bfd',
+                    customClass: {
+                        popup: 'em-admin-swal-popup',
+                        title: 'em-admin-swal-title'
+                    }
+                }).then(() => {
+                    fieldTidakValid.focus();
+                });
+
+                return;
+            }
+
+            form.submit();
+        });
+    }
+});
+</script>
 @endsection

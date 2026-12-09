@@ -8,7 +8,7 @@
     <h2 style="margin-top:0;">Tambah Brand</h2>
     <p style="color:#64748b;">Masukkan informasi merek produk.</p>
 
-    <form action="{{ route('admin.brand.store') }}" method="POST">
+    <form id="formTambahBrand" action="{{ route('admin.brand.store') }}" method="POST" novalidate>
         @csrf
 
         <div style="margin-bottom:20px;">
@@ -58,3 +58,30 @@
     </form>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('formTambahBrand');
+
+        form.addEventListener('submit', function (e) {
+            const namaBrand = document.getElementById('nama_brand').value.trim();
+
+            if (namaBrand === '') {
+                e.preventDefault();
+
+                Swal.fire({
+                    title: 'Nama Brand Belum Diisi!',
+                    text: 'Silakan masukkan nama brand terlebih dahulu.',
+                    icon: 'warning',
+                    confirmButtonText: 'Mengerti',
+                    buttonsStyling: true,
+                    confirmButtonColor: '#dc3545'
+                });
+
+                return;
+            }
+        });
+    });
+</script>
+@endpush

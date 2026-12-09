@@ -69,7 +69,10 @@
             </div>
         </div>
 
-        <form action="{{ route('admin.supplier-produk.update', $supplierProduk->id_supplier_produk) }}" method="POST">
+        <form id="formEditSupplierProduk"
+              action="{{ route('admin.supplier-produk.update', $supplierProduk->id_supplier_produk) }}"
+              method="POST"
+              novalidate>
             @csrf
             @method('PUT')
 
@@ -136,3 +139,64 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('formEditSupplierProduk');
+
+    if (!form) return;
+
+    form.addEventListener('submit', function (e) {
+        const supplier = form.querySelector('[name="id_supplier"]');
+        const produk = form.querySelector('[name="id_produk"]');
+        const hargaBeli = form.querySelector('[name="harga_beli"]');
+        const waktuPenyediaan = form.querySelector('[name="waktu_penyediaan"]');
+
+        let pesan = '';
+        let fieldInvalid = null;
+
+        if (!supplier.value) {
+            pesan = 'Silakan pilih supplier terlebih dahulu.';
+            fieldInvalid = supplier;
+        } else if (!produk.value) {
+            pesan = 'Silakan pilih produk terlebih dahulu.';
+            fieldInvalid = produk;
+        } else if (!hargaBeli.value.trim()) {
+            pesan = 'Harga beli wajib diisi.';
+            fieldInvalid = hargaBeli;
+        } else if (!hargaBeli.checkValidity()) {
+            pesan = 'Harga beli harus berupa angka yang valid dan tidak boleh negatif.';
+            fieldInvalid = hargaBeli;
+        } else if (!waktuPenyediaan.value.trim()) {
+            pesan = 'Waktu penyediaan wajib diisi.';
+            fieldInvalid = waktuPenyediaan;
+        } else if (!waktuPenyediaan.checkValidity()) {
+            pesan = 'Waktu penyediaan harus berupa bilangan bulat dan tidak boleh negatif.';
+            fieldInvalid = waktuPenyediaan;
+        }
+
+        if (pesan) {
+            e.preventDefault();
+
+            Swal.fire({
+                title: 'Data belum lengkap!',
+                text: pesan,
+                icon: 'warning',
+                confirmButtonText: 'Mengerti',
+                buttonsStyling: true,
+                confirmButtonColor: '#246bfd',
+                customClass: {
+                    popup: 'em-admin-swal-popup',
+                    title: 'em-admin-swal-title'
+                }
+            }).then(() => {
+                if (fieldInvalid) {
+                    fieldInvalid.focus();
+                }
+            });
+        }
+    });
+});
+</script>
+@endpush

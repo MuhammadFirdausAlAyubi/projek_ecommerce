@@ -1,4 +1,3 @@
-
 @extends('admin.layouts.app')
 
 @section('title', 'Edit Supplier')
@@ -229,8 +228,10 @@
             </div>
         </div>
 
-        <form action="{{ route('admin.supplier.update', $supplier->id_supplier) }}"
-              method="POST">
+        <form id="formEditSupplier"
+              action="{{ route('admin.supplier.update', $supplier->id_supplier) }}"
+              method="POST"
+              novalidate>
             @csrf
             @method('PUT')
 
@@ -328,3 +329,36 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('formEditSupplier');
+
+    if (!form) return;
+
+    form.addEventListener('submit', function (e) {
+        const namaSupplier = form.querySelector('[name="nama_supplier"]');
+
+        if (!namaSupplier.value.trim()) {
+            e.preventDefault();
+
+            Swal.fire({
+                title: 'Data belum lengkap!',
+                text: 'Nama supplier wajib diisi.',
+                icon: 'warning',
+                confirmButtonText: 'Mengerti',
+                buttonsStyling: true,
+                confirmButtonColor: '#246bfd',
+                customClass: {
+                    popup: 'em-admin-swal-popup',
+                    title: 'em-admin-swal-title'
+                }
+            });
+
+            namaSupplier.focus();
+        }
+    });
+});
+</script>
+@endpush

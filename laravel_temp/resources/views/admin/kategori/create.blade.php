@@ -1,4 +1,3 @@
-
 @extends('admin.layouts.app')
 
 @section('title', 'Tambah Kategori')
@@ -103,7 +102,10 @@
         </div>
 
         <div class="form-body">
-            <form action="{{ route('admin.kategori.store') }}" method="POST">
+            <form id="formTambahKategori"
+                  action="{{ route('admin.kategori.store') }}"
+                  method="POST"
+                  novalidate>
                 @csrf
 
                 <div class="field">
@@ -143,3 +145,42 @@
         </div>
     </section>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const form = document.getElementById('formTambahKategori');
+    const namaKategori = document.getElementById('nama_kategori');
+
+    if (!form || !namaKategori) return;
+
+    form.addEventListener('submit', function (event) {
+
+        if (namaKategori.value.trim() === '') {
+            event.preventDefault();
+
+            Swal.fire({
+                title: 'Nama kategori wajib diisi!',
+                text: 'Silakan masukkan nama kategori terlebih dahulu.',
+                icon: 'warning',
+                confirmButtonText: 'Mengerti',
+                confirmButtonColor: '#246bfd',
+                customClass: {
+                    popup: 'em-admin-swal-popup',
+                    title: 'em-admin-swal-title'
+                }
+            }).then(function () {
+                namaKategori.focus();
+            });
+
+            return;
+        }
+
+        namaKategori.value = namaKategori.value.trim();
+
+    });
+
+});
+</script>
+@endpush

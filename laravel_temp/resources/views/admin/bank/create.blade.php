@@ -48,7 +48,7 @@
         @endif
 
         <div class="bf-body">
-            <form action="{{ route('admin.bank.store') }}" method="POST">
+            <form id="formTambahBank" action="{{ route('admin.bank.store') }}" method="POST" novalidate>
                 @csrf
 
                 <div class="bf-grid">
@@ -104,3 +104,60 @@
     </section>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('formTambahBank');
+
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const namaBank = document.getElementById('nama_bank');
+            const noRekening = document.getElementById('no_rekening');
+            const atasNama = document.getElementById('atas_nama');
+            const statusBank = document.getElementById('status_bank');
+
+            let fieldKosong = null;
+            let pesan = '';
+
+            if (namaBank.value.trim() === '') {
+                fieldKosong = namaBank;
+                pesan = 'Silakan masukkan nama bank terlebih dahulu.';
+            } else if (noRekening.value.trim() === '') {
+                fieldKosong = noRekening;
+                pesan = 'Silakan masukkan nomor rekening terlebih dahulu.';
+            } else if (atasNama.value.trim() === '') {
+                fieldKosong = atasNama;
+                pesan = 'Silakan masukkan nama pemilik rekening terlebih dahulu.';
+            } else if (statusBank.value === '') {
+                fieldKosong = statusBank;
+                pesan = 'Silakan pilih status bank terlebih dahulu.';
+            }
+
+            if (fieldKosong) {
+                Swal.fire({
+                    title: 'Data belum lengkap!',
+                    text: pesan,
+                    icon: 'warning',
+                    confirmButtonText: 'Mengerti',
+                    confirmButtonColor: '#246bfd',
+                    buttonsStyling: true,
+                    customClass: {
+                        popup: 'em-admin-swal-popup',
+                        title: 'em-admin-swal-title'
+                    }
+                }).then(() => {
+                    fieldKosong.focus();
+                });
+
+                return;
+            }
+
+            form.submit();
+        });
+    }
+});
+</script>
+@endpush

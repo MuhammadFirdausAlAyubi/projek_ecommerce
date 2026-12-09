@@ -10,8 +10,10 @@
         Perbarui informasi {{ $brand->nama_brand }}.
     </p>
 
-    <form action="{{ route('admin.brand.update', $brand->id_brand) }}"
-          method="POST">
+    <form id="formEditBrand"
+          action="{{ route('admin.brand.update', $brand->id_brand) }}"
+          method="POST"
+          novalidate>
         @csrf
         @method('PUT')
 
@@ -60,3 +62,30 @@
     </form>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('formEditBrand');
+
+        form.addEventListener('submit', function (e) {
+            const namaBrand = document.getElementById('nama_brand').value.trim();
+
+            if (namaBrand === '') {
+                e.preventDefault();
+
+                Swal.fire({
+                    title: 'Nama Brand Belum Diisi!',
+                    text: 'Silakan masukkan nama brand terlebih dahulu.',
+                    icon: 'warning',
+                    confirmButtonText: 'Mengerti',
+                    buttonsStyling: true,
+                    confirmButtonColor: '#dc3545'
+                });
+
+                return;
+            }
+        });
+    });
+</script>
+@endpush

@@ -1,4 +1,4 @@
-    <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('assets/plugins/sweetalert2/sweetalert2.min.css') }}">
 
     <style>
         :root {
@@ -438,6 +439,41 @@
     }
 }
 
+        /* ==========================================
+           SWEETALERT2 - ADMIN ELECTROMART
+        ========================================== */
+        .em-admin-swal-popup {
+            border-radius: 18px !important;
+            font-family: 'DM Sans', sans-serif !important;
+            padding: 28px !important;
+        }
+
+        .em-admin-swal-title {
+            color: #101828 !important;
+            font-size: 21px !important;
+            font-weight: 800 !important;
+        }
+
+        .em-admin-swal-confirm {
+            background: #246bfd !important;
+            border-radius: 9px !important;
+            padding: 10px 24px !important;
+            font-weight: 700 !important;
+        }
+
+        .em-admin-swal-cancel {
+            border-radius: 9px !important;
+            padding: 10px 24px !important;
+            font-weight: 700 !important;
+        }
+
+        .em-admin-swal-danger {
+            background: #dc3545 !important;
+            border-radius: 9px !important;
+            padding: 10px 24px !important;
+            font-weight: 700 !important;
+        }
+
     </style>
 
     @stack('styles')
@@ -634,7 +670,7 @@
         </a>
 
         <div class="sidebar-bottom">
-            <form action="{{ route('logout') }}" method="POST">
+            <form id="adminLogoutForm" action="{{ route('logout') }}" method="POST">
                 @csrf
 
                 <button type="submit" class="logout-button">
@@ -762,6 +798,87 @@
                 }
             });
         })();
+    </script>
+
+    {{-- SWEETALERT2 LIBRARY --}}
+    <script src="{{ asset('assets/plugins/sweetalert2/sweetalert2.all.min.js') }}"></script>
+
+    {{-- NOTIFIKASI GLOBAL ADMIN --}}
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const swalAdmin = {
+            customClass: {
+                popup: 'em-admin-swal-popup',
+                title: 'em-admin-swal-title',
+                confirmButton: 'em-admin-swal-confirm',
+                cancelButton: 'em-admin-swal-cancel'
+            },
+            confirmButtonColor: '#246bfd'
+        };
+
+        @if (session('success'))
+            Swal.fire({
+                ...swalAdmin,
+                title: 'Berhasil!',
+                text: @json(session('success')),
+                icon: 'success',
+                confirmButtonText: 'Oke'
+            });
+
+        @elseif (session('error'))
+            Swal.fire({
+                ...swalAdmin,
+                title: 'Gagal!',
+                text: @json(session('error')),
+                icon: 'error',
+                confirmButtonText: 'Oke'
+            });
+
+        @elseif ($errors->any())
+            Swal.fire({
+                ...swalAdmin,
+                title: 'Periksa Kembali!',
+                text: @json($errors->first()),
+                icon: 'warning',
+                confirmButtonText: 'Oke'
+            });
+        @endif
+
+    });
+
+    // KONFIRMASI LOGOUT ADMIN
+    document.addEventListener('DOMContentLoaded', function () {
+        const logoutForm = document.getElementById('adminLogoutForm');
+
+        if (logoutForm) {
+            logoutForm.addEventListener('submit', function (event) {
+                event.preventDefault();
+
+                Swal.fire({
+                    title: 'Yakin ingin logout?',
+                    text: 'Kamu akan keluar dari akun Admin ELECTROMART.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Logout',
+                    cancelButtonText: 'Batal',
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#64748b',
+                    reverseButtons: true,
+                    customClass: {
+                        popup: 'em-admin-swal-popup',
+                        title: 'em-admin-swal-title',
+                        confirmButton: 'em-admin-swal-danger',
+                        cancelButton: 'em-admin-swal-cancel'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        logoutForm.submit();
+                    }
+                });
+            });
+        }
+    });
     </script>
 
     @stack('scripts')

@@ -243,7 +243,12 @@
             </div>
         </div>
 
-        <form action="{{ route('admin.supplier.store') }}" method="POST">
+        <form
+            action="{{ route('admin.supplier.store') }}"
+            method="POST"
+            id="formTambahSupplier"
+            novalidate
+        >
             @csrf
 
             <div class="supplier-form-grid">
@@ -342,3 +347,36 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('formTambahSupplier');
+
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            const namaSupplier = document.getElementById('nama_supplier').value.trim();
+
+            if (namaSupplier === '') {
+                e.preventDefault();
+
+                Swal.fire({
+                    title: 'Data belum lengkap!',
+                    text: 'Nama supplier wajib diisi.',
+                    icon: 'warning',
+                    confirmButtonText: 'Mengerti',
+                    buttonsStyling: true,
+                    confirmButtonColor: '#246bfd',
+                    customClass: {
+                        popup: 'em-admin-swal-popup',
+                        title: 'em-admin-swal-title'
+                    }
+                });
+
+                return;
+            }
+        });
+    }
+});
+</script>
+@endpush

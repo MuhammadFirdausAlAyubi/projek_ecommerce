@@ -37,7 +37,7 @@
         </div>
     @endif
 
-    <form action="{{ route('admin.user.update', $user->id_user) }}" method="POST">
+    <form id="formEditUser" action="{{ route('admin.user.update', $user->id_user) }}" method="POST" novalidate>
         @csrf
         @method('PUT')
 
@@ -102,4 +102,72 @@
         </div>
     </form>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('formEditUser');
+
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const nama = document.getElementById('nama');
+            const email = document.getElementById('email');
+            const role = document.getElementById('role');
+            const password = document.getElementById('password');
+            const passwordConfirmation = document.getElementById('password_confirmation');
+
+            let pesan = '';
+            let fieldTidakValid = null;
+
+            if (!nama.value.trim()) {
+                pesan = 'Nama lengkap wajib diisi.';
+                fieldTidakValid = nama;
+            } else if (!email.value.trim()) {
+                pesan = 'Email wajib diisi.';
+                fieldTidakValid = email;
+            } else if (!email.checkValidity()) {
+                pesan = 'Format email tidak valid. Silakan periksa kembali email.';
+                fieldTidakValid = email;
+            } else if (!role.value) {
+                pesan = 'Silakan pilih role user terlebih dahulu.';
+                fieldTidakValid = role;
+            } else if (password.value && password.value.length < 8) {
+                pesan = 'Password baru minimal harus terdiri dari 8 karakter.';
+                fieldTidakValid = password;
+            } else if (password.value && !passwordConfirmation.value) {
+                pesan = 'Silakan isi konfirmasi password baru.';
+                fieldTidakValid = passwordConfirmation;
+            } else if (password.value !== passwordConfirmation.value) {
+                pesan = 'Konfirmasi password tidak sama dengan password baru.';
+                fieldTidakValid = passwordConfirmation;
+            } else if (!password.value && passwordConfirmation.value) {
+                pesan = 'Isi password baru terlebih dahulu atau kosongkan konfirmasi password.';
+                fieldTidakValid = password;
+            }
+
+            if (pesan) {
+                Swal.fire({
+                    title: 'Data belum lengkap!',
+                    text: pesan,
+                    icon: 'warning',
+                    confirmButtonText: 'Mengerti',
+                    buttonsStyling: true,
+                    confirmButtonColor: '#246bfd',
+                    customClass: {
+                        popup: 'em-admin-swal-popup',
+                        title: 'em-admin-swal-title'
+                    }
+                }).then(() => {
+                    fieldTidakValid.focus();
+                });
+
+                return;
+            }
+
+            form.submit();
+        });
+    }
+});
+</script>
 @endsection

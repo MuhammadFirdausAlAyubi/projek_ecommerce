@@ -69,7 +69,10 @@
             </div>
         </div>
 
-        <form action="{{ route('admin.supplier-produk.store') }}" method="POST">
+        <form id="formTambahSupplierProduk"
+              action="{{ route('admin.supplier-produk.store') }}"
+              method="POST"
+              novalidate>
             @csrf
 
             <div class="sp-form-grid">
@@ -139,3 +142,53 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('formTambahSupplierProduk');
+
+    if (!form) return;
+
+    form.addEventListener('submit', function (e) {
+        const supplier = form.querySelector('[name="id_supplier"]');
+        const produk = form.querySelector('[name="id_produk"]');
+        const hargaBeli = form.querySelector('[name="harga_beli"]');
+        const waktuPenyediaan = form.querySelector('[name="waktu_penyediaan"]');
+
+        let pesan = '';
+
+        if (!supplier.value) {
+            pesan = 'Silakan pilih supplier terlebih dahulu.';
+        } else if (!produk.value) {
+            pesan = 'Silakan pilih produk terlebih dahulu.';
+        } else if (!hargaBeli.value.trim()) {
+            pesan = 'Harga beli wajib diisi.';
+        } else if (!hargaBeli.checkValidity()) {
+            pesan = 'Harga beli harus berupa angka yang valid dan tidak boleh negatif.';
+        } else if (!waktuPenyediaan.value.trim()) {
+            pesan = 'Waktu penyediaan wajib diisi.';
+        } else if (!waktuPenyediaan.checkValidity()) {
+            pesan = 'Waktu penyediaan harus berupa bilangan bulat dan tidak boleh negatif.';
+        }
+
+        if (pesan) {
+            e.preventDefault();
+
+            Swal.fire({
+                title: 'Data belum lengkap!',
+                text: pesan,
+                icon: 'warning',
+                confirmButtonText: 'Mengerti',
+                buttonsStyling: true,
+                confirmButtonColor: '#246bfd',
+                customClass: {
+                    popup: 'em-admin-swal-popup',
+                    title: 'em-admin-swal-title'
+                }
+            });
+        }
+    });
+});
+</script>
+@endpush

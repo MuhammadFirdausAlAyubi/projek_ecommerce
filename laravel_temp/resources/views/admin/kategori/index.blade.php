@@ -254,7 +254,8 @@
 
                                     <form method="POST"
                                           action="{{ route('admin.kategori.destroy', $kategori->id_kategori) }}"
-                                          onsubmit="return confirm('Yakin ingin menghapus kategori {{ $kategori->nama_kategori }}?')">
+                                          class="form-hapus-kategori"
+                                          data-nama="{{ $kategori->nama_kategori }}">
                                         @csrf
                                         @method('DELETE')
 
@@ -286,6 +287,46 @@
                 </tbody>
             </table>
         </div>
-    {{ $kategoris->links('vendor.pagination.admin') }}
+
+        {{ $kategoris->links('vendor.pagination.admin') }}
     </section>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    document.querySelectorAll('.form-hapus-kategori').forEach(function (form) {
+
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            const namaKategori = form.dataset.nama;
+
+            Swal.fire({
+                title: 'Yakin ingin menghapus?',
+                text: 'Kategori "' + namaKategori + '" akan dihapus. Pastikan kategori tidak sedang digunakan produk.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                customClass: {
+                    popup: 'em-admin-swal-popup',
+                    title: 'em-admin-swal-title'
+                },
+                buttonsStyling: true,
+                reverseButtons: true
+            }).then(function (result) {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+
+    });
+
+});
+</script>
+@endpush
