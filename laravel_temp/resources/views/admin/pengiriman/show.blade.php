@@ -144,7 +144,7 @@
     <section class="sd-panel">
         <div class="sd-header"><i class="fa-solid fa-clipboard-check"></i> Perbarui Pengiriman</div>
         <div class="sd-body">
-            <form action="{{ route('admin.pengiriman.updateStatus', $pengiriman->id_pengiriman) }}" method="POST">
+            <form id="formUpdateStatusPengiriman" action="{{ route('admin.pengiriman.updateStatus', $pengiriman->id_pengiriman) }}" method="POST">
                 @csrf
                 @method('PUT')
 
@@ -163,8 +163,8 @@
                     <div class="sd-field">
                         <label class="sd-label" for="no_resi">Nomor Resi</label>
                         <input type="text" name="no_resi" id="no_resi" class="sd-input"
-                               maxlength="100" value="{{ old('no_resi', $pengiriman->no_resi) }}"
-                               placeholder="Masukkan nomor resi">
+                            maxlength="100" value="{{ old('no_resi', $pengiriman->no_resi) }}"
+                            placeholder="Masukkan nomor resi">
                     </div>
                 </div>
 
@@ -183,3 +183,44 @@
     </section>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('formUpdateStatusPengiriman');
+
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const status = document.getElementById('status_pengiriman');
+            const noResi = document.getElementById('no_resi');
+            const statusText = status.options[status.selectedIndex].text;
+            const nomorResi = noResi.value.trim();
+
+            Swal.fire({
+                title: 'Yakin ingin menyimpan pengiriman?',
+                text: 'Status akan diperbarui menjadi "' + statusText + '"' +
+                    (nomorResi ? ' dengan nomor resi ' + nomorResi + '.' : '.'),
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Simpan',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#246bfd',
+                cancelButtonColor: '#6c757d',
+                reverseButtons: true,
+                buttonsStyling: true,
+                customClass: {
+                    popup: 'em-admin-swal-popup',
+                    title: 'em-admin-swal-title'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    }
+});
+</script>
+@endpush

@@ -559,7 +559,7 @@
                                         <form
                                             action="{{ route('admin.pembelian.destroy', $item->id_pembelian) }}"
                                             method="POST"
-                                            onsubmit="return confirm('Hapus pembelian ini beserta detailnya?')"
+                                            class="form-hapus-pembelian"
                                         >
                                             @csrf
                                             @method('DELETE')
@@ -600,10 +600,43 @@
         {{-- PAGINATION --}}
         @if($pembelian->hasPages())
             <div class="pb-pagination">
-            {{ $pembelian->appends(request()->query())->links('vendor.pagination.admin') }}
-        </div>
+                {{ $pembelian->appends(request()->query())->links('vendor.pagination.admin') }}
+            </div>
         @endif
     </div>
 
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.form-hapus-pembelian').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            Swal.fire({
+                title: 'Yakin ingin menghapus?',
+                text: 'Pembelian ini beserta detail produknya akan dihapus dan tidak dapat dikembalikan.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal',
+                buttonsStyling: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                reverseButtons: true,
+                customClass: {
+                    popup: 'em-admin-swal-popup',
+                    title: 'em-admin-swal-title'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    });
+});
+</script>
+@endpush

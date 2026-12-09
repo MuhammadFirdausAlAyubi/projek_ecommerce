@@ -1,4 +1,4 @@
-@extends('admin.layouts.app')
+    @extends('admin.layouts.app')
 
 @section('title', 'Edit Ekspedisi')
 @section('breadcrumb', 'Edit Ekspedisi')
@@ -50,7 +50,7 @@
         @endif
 
         <div class="ee-body">
-            <form action="{{ route('admin.ekspedisi.update', $ekspedisi->id_ekspedisi) }}" method="POST">
+            <form id="formEditEkspedisi" action="{{ route('admin.ekspedisi.update', $ekspedisi->id_ekspedisi) }}" method="POST" novalidate>
                 @csrf
                 @method('PUT')
 
@@ -94,3 +94,60 @@
     </section>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('formEditEkspedisi');
+
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const namaEkspedisi = document.getElementById('nama_ekspedisi');
+            const statusEkspedisi = document.getElementById('status_ekspedisi');
+
+            if (namaEkspedisi.value.trim() === '') {
+                Swal.fire({
+                    title: 'Nama ekspedisi belum diisi!',
+                    text: 'Silakan masukkan nama ekspedisi terlebih dahulu.',
+                    icon: 'warning',
+                    confirmButtonText: 'Mengerti',
+                    confirmButtonColor: '#246bfd',
+                    buttonsStyling: true,
+                    customClass: {
+                        popup: 'em-admin-swal-popup',
+                        title: 'em-admin-swal-title'
+                    }
+                }).then(() => {
+                    namaEkspedisi.focus();
+                });
+
+                return;
+            }
+
+            if (statusEkspedisi.value === '') {
+                Swal.fire({
+                    title: 'Status ekspedisi belum dipilih!',
+                    text: 'Silakan pilih status ekspedisi terlebih dahulu.',
+                    icon: 'warning',
+                    confirmButtonText: 'Mengerti',
+                    confirmButtonColor: '#246bfd',
+                    buttonsStyling: true,
+                    customClass: {
+                        popup: 'em-admin-swal-popup',
+                        title: 'em-admin-swal-title'
+                    }
+                }).then(() => {
+                    statusEkspedisi.focus();
+                });
+
+                return;
+            }
+
+            form.submit();
+        });
+    }
+});
+</script>
+@endpush

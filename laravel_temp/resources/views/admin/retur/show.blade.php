@@ -132,7 +132,7 @@
     <section class="rd-panel">
         <div class="rd-header"><i class="fa-solid fa-clipboard-check"></i> Tinjau dan Perbarui Retur</div>
         <div class="rd-body">
-            <form action="{{ route('admin.retur.updateStatus', $retur->id_retur) }}" method="POST">
+            <form id="formUpdateStatusRetur" action="{{ route('admin.retur.updateStatus', $retur->id_retur) }}" method="POST">
                 @csrf
                 @method('PUT')
 
@@ -173,3 +173,41 @@
     </section>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('formUpdateStatusRetur');
+
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const status = document.getElementById('status_retur');
+            const statusText = status.options[status.selectedIndex].text;
+
+            Swal.fire({
+                title: 'Yakin ingin menyimpan keputusan?',
+                text: 'Status retur akan diperbarui menjadi "' + statusText + '".',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Simpan',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#246bfd',
+                cancelButtonColor: '#6c757d',
+                reverseButtons: true,
+                buttonsStyling: true,
+                customClass: {
+                    popup: 'em-admin-swal-popup',
+                    title: 'em-admin-swal-title'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    }
+});
+</script>
+@endpush

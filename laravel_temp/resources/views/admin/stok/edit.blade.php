@@ -11,8 +11,10 @@
         Produk: <strong>{{ $stok->nama_produk }}</strong>
     </p>
 
-    <form action="{{ route('admin.stok.update', $stok->id_stok) }}"
-          method="POST">
+    <form id="formEditStok"
+          action="{{ route('admin.stok.update', $stok->id_stok) }}"
+          method="POST"
+          novalidate>
         @csrf
         @method('PUT')
 
@@ -66,3 +68,41 @@
     </form>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('formEditStok');
+
+    form.addEventListener('submit', function (e) {
+        const jumlahStok = document.getElementById('jumlah_stok').value.trim();
+        const stokMinimum = document.getElementById('stok_minimum').value.trim();
+
+        let pesan = '';
+
+        if (jumlahStok === '') {
+            pesan = 'Jumlah stok saat ini belum diisi.';
+        } else if (Number(jumlahStok) < 0) {
+            pesan = 'Jumlah stok tidak boleh kurang dari 0.';
+        } else if (stokMinimum === '') {
+            pesan = 'Batas minimum stok belum diisi.';
+        } else if (Number(stokMinimum) < 0) {
+            pesan = 'Batas minimum stok tidak boleh kurang dari 0.';
+        }
+
+        if (pesan !== '') {
+            e.preventDefault();
+
+            Swal.fire({
+                title: 'Data Belum Lengkap!',
+                text: pesan,
+                icon: 'warning',
+                confirmButtonText: 'Mengerti',
+                buttonsStyling: true,
+                confirmButtonColor: '#dc3545'
+            });
+        }
+    });
+});
+</script>
+@endpush

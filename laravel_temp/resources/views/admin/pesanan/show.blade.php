@@ -235,7 +235,7 @@
             <i class="fa-solid fa-arrows-rotate"></i> Kelola Status Pesanan
         </div>
         <div class="detail-panel-body">
-            <form action="{{ route('admin.pesanan.updateStatus', $pesanan->id_pesanan) }}" method="POST">
+            <form id="formUpdateStatusPesanan" action="{{ route('admin.pesanan.updateStatus', $pesanan->id_pesanan) }}" method="POST">
                 @csrf
                 @method('PUT')
 
@@ -273,4 +273,37 @@
     </section>
 
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('formUpdateStatusPesanan');
+
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            Swal.fire({
+                title: 'Yakin ingin memperbarui status?',
+                text: 'Status pesanan akan diperbarui sesuai pilihan yang kamu tentukan.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Simpan',
+                cancelButtonText: 'Batal',
+                buttonsStyling: true,
+                confirmButtonColor: '#246bfd',
+                cancelButtonColor: '#6c757d',
+                reverseButtons: true,
+                customClass: {
+                    popup: 'em-admin-swal-popup',
+                    title: 'em-admin-swal-title'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    }
+});
+</script>
 @endsection

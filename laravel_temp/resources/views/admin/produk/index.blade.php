@@ -289,7 +289,7 @@
 
                                     <form method="POST"
                                           action="{{ route('admin.produk.destroy', $produk->id_produk) }}"
-                                          onsubmit="return confirm('Yakin ingin menghapus produk ini?')">
+                                          class="form-hapus-produk">
                                         @csrf
                                         @method('DELETE')
                                         <button class="icon-btn delete-btn" type="submit" title="Hapus produk">
@@ -316,6 +316,44 @@
 
         <div class="pagination">
             {{ $produks->links('vendor.pagination.admin') }}
-        </div>    
-</section>
+        </div>
+    </section>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.form-hapus-produk').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            Swal.fire({
+                title: 'Yakin ingin menghapus?',
+                text: 'Produk yang dihapus tidak dapat dikembalikan.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal',
+
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+
+                customClass: {
+                    popup: 'em-admin-swal-popup',
+                    title: 'em-admin-swal-title'
+                },
+
+                buttonsStyling: true,
+                reverseButtons: true
+
+            }).then(function (result) {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    });
+});
+</script>
+@endpush
+

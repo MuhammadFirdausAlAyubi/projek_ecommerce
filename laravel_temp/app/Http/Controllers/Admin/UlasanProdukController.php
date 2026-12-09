@@ -63,13 +63,13 @@ class UlasanProdukController extends Controller
     public function destroy($id)
     {
         $ulasan = DB::table('ulasan_produk')
-            ->where('id_ulasan_produk', $id)
+            ->where('id_ulasan', $id)
             ->first();
 
         abort_if(!$ulasan, 404);
 
         DB::table('ulasan_produk')
-            ->where('id_ulasan_produk', $id)
+            ->where('id_ulasan', $id)
             ->delete();
 
         return redirect()

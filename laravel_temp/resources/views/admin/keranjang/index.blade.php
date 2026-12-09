@@ -1,4 +1,3 @@
-
 @extends('admin.layouts.app')
 
 @section('title', 'Keranjang Pelanggan')
@@ -635,7 +634,7 @@
                                         <form
                                             method="POST"
                                             action="{{ route('admin.keranjang.destroy', $item->id_keranjang) }}"
-                                            onsubmit="return confirm('Yakin ingin mengosongkan isi keranjang ini?')"
+                                            class="form-hapus-keranjang"
                                         >
                                             @csrf
                                             @method('DELETE')
@@ -682,4 +681,35 @@
 
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.form-hapus-keranjang').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            Swal.fire({
+                title: 'Yakin ingin mengosongkan keranjang?',
+                text: 'Seluruh isi keranjang ini akan dikosongkan dan tidak dapat dikembalikan.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Kosongkan',
+                cancelButtonText: 'Batal',
+                buttonsStyling: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                reverseButtons: true,
+                customClass: {
+                    popup: 'em-admin-swal-popup',
+                    title: 'em-admin-swal-title'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    });
+});
+</script>
 @endsection

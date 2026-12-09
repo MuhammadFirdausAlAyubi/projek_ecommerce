@@ -627,7 +627,7 @@
                                     <form
                                         action="{{ route('admin.ekspedisi.destroy', $item->id_ekspedisi) }}"
                                         method="POST"
-                                        onsubmit="return confirm('Yakin ingin menghapus ekspedisi {{ $item->nama_ekspedisi }}?')"
+                                        class="form-hapus-ekspedisi"
                                     >
                                         @csrf
                                         @method('DELETE')
@@ -669,3 +669,36 @@
     </section>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.form-hapus-ekspedisi').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            Swal.fire({
+                title: 'Yakin ingin menghapus?',
+                text: 'Data ekspedisi ini akan dihapus secara permanen.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                reverseButtons: true,
+                buttonsStyling: true,
+                customClass: {
+                    popup: 'em-admin-swal-popup',
+                    title: 'em-admin-swal-title'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    });
+});
+</script>
+@endpush

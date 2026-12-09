@@ -318,6 +318,22 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+
+    // Notifikasi SweetAlert2
+    function tampilkanPeringatan(pesan) {
+        Swal.fire({
+            title: 'Perhatian!',
+            text: pesan,
+            icon: 'warning',
+            confirmButtonText: 'Mengerti',
+            confirmButtonColor: '#246bfd',
+            customClass: {
+                popup: 'em-admin-swal-popup',
+                title: 'em-admin-swal-title'
+            }
+        });
+    }
+
     const inputFoto = document.getElementById('gambar');
     const preview = document.getElementById('preview-foto');
     let objectUrls = [];
@@ -331,21 +347,21 @@ document.addEventListener('DOMContentLoaded', function () {
             const files = Array.from(this.files || []);
 
             if (files.length > 4) {
-                alert('Maksimal 4 foto produk.');
+                tampilkanPeringatan('Maksimal 4 foto produk.');
                 this.value = '';
                 return;
             }
 
             for (const file of files) {
                 if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-                    alert('Gunakan format JPG, PNG, atau WebP.');
+                    tampilkanPeringatan('Gunakan format JPG, PNG, atau WebP.');
                     this.value = '';
                     preview.innerHTML = '';
                     return;
                 }
 
                 if (file.size > 2 * 1024 * 1024) {
-                    alert('Ukuran setiap foto maksimal 2 MB.');
+                    tampilkanPeringatan('Ukuran setiap foto maksimal 2 MB.');
                     this.value = '';
                     preview.innerHTML = '';
                     return;
@@ -372,6 +388,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const daftar = document.getElementById('daftar-varian');
     const tombolTambah = document.getElementById('tambah-varian');
+
     if (!daftar || !tombolTambah) return;
 
     let nomor = {{ is_array(old('varian')) ? count(old('varian')) : $produk->varianProduk->count() }};
@@ -385,7 +402,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     tombolTambah.addEventListener('click', function () {
         if (daftar.querySelectorAll('.variant-item').length >= 30) {
-            alert('Maksimal 30 varian untuk satu produk.');
+            tampilkanPeringatan('Maksimal 30 varian untuk satu produk.');
             return;
         }
 

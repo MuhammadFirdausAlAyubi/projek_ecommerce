@@ -1,4 +1,3 @@
-
 @extends('admin.layouts.app')
 
 @section('title', 'Detail Pembayaran')
@@ -444,6 +443,7 @@
             <form
                 action="{{ route('admin.pembayaran.updateStatus', $pembayaran->id_pembayaran) }}"
                 method="POST"
+                id="formUpdateStatusPembayaran"
             >
                 @csrf
                 @method('PUT')
@@ -496,3 +496,42 @@
 
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('formUpdateStatusPembayaran');
+    const selectStatus = document.getElementById('status_pembayaran');
+
+    if (form && selectStatus) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const status = selectStatus.value;
+            const statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
+
+            Swal.fire({
+                title: 'Yakin ingin memperbarui status?',
+                text: 'Status pembayaran akan diubah menjadi "' + statusLabel + '".',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Simpan',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#246bfd',
+                cancelButtonColor: '#6c757d',
+                buttonsStyling: true,
+                reverseButtons: true,
+                customClass: {
+                    popup: 'em-admin-swal-popup',
+                    title: 'em-admin-swal-title'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    }
+});
+</script>
+@endpush

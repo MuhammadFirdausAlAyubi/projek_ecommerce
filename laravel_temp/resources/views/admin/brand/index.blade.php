@@ -1,4 +1,3 @@
-
 @extends('admin.layouts.app')
 
 @section('title', 'Manajemen Brand')
@@ -381,7 +380,8 @@
 
                                     <form method="POST"
                                           action="{{ route('admin.brand.destroy', $brand->id_brand) }}"
-                                          onsubmit="return confirm('Yakin ingin menghapus brand {{ $brand->nama_brand }}?')">
+                                          class="form-hapus-brand"
+                                          data-nama="{{ $brand->nama_brand }}">
                                         @csrf
                                         @method('DELETE')
 
@@ -419,7 +419,42 @@
         </div>
 
         <div class="pagination">
-              {{ $brands->links('vendor.pagination.admin') }}
+            {{ $brands->links('vendor.pagination.admin') }}
         </div>
     </section>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.form-hapus-brand').forEach(function (form) {
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                const namaBrand = this.dataset.nama;
+
+                Swal.fire({
+                    title: 'Yakin ingin menghapus?',
+                    text: 'Brand yang dihapus tidak dapat dikembalikan.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Hapus',
+                    cancelButtonText: 'Batal',
+                    buttonsStyling: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    reverseButtons: true,
+                    customClass: {
+                        popup: 'em-admin-swal-popup',
+                        title: 'em-admin-swal-title'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    });
+</script>
+@endpush

@@ -83,7 +83,7 @@
         <h3 style="font-size:15px;font-weight:750;margin:0 0 8px">Perbarui Status</h3>
         <p style="font-size:13px;color:#8490a1;margin:0">Pilih tindakan untuk pembelian ini.</p>
 
-        <form action="{{ route('admin.pembelian.update', $pembelian->id_pembelian) }}" method="POST">
+        <form id="formProsesPembelian" action="{{ route('admin.pembelian.update', $pembelian->id_pembelian) }}" method="POST" novalidate>
             @csrf
             @method('PUT')
 
@@ -109,12 +109,71 @@
 
             <div class="pe-actions">
                 <a href="{{ route('admin.pembelian.index') }}" class="pe-btn pe-secondary">Kembali</a>
-                <button type="submit" class="pe-btn pe-primary"
-                    onclick="return confirm('Yakin ingin memperbarui status pembelian ini?')">
+                <button type="submit" class="pe-btn pe-primary">
                     <i class="fa-solid fa-check"></i> Simpan Status
                 </button>
             </div>
         </form>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('formProsesPembelian');
+    const status = document.getElementById('status_pembelian');
+
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            if (!status.value) {
+                Swal.fire({
+                    title: 'Data belum lengkap!',
+                    text: 'Silakan pilih status pembelian terlebih dahulu.',
+                    icon: 'warning',
+                    confirmButtonText: 'Mengerti',
+                    buttonsStyling: true,
+                    confirmButtonColor: '#246bfd',
+                    customClass: {
+                        popup: 'em-admin-swal-popup',
+                        title: 'em-admin-swal-title'
+                    }
+                });
+
+                status.focus();
+                return;
+            }
+
+            let pesan = 'Yakin ingin memperbarui status pembelian ini?';
+
+            if (status.value === 'diterima') {
+                pesan = 'Status akan diubah menjadi Diterima dan stok semua produk dalam pembelian ini akan bertambah. Pastikan barang benar-benar sudah diterima.';
+            } else if (status.value === 'dibatalkan') {
+                pesan = 'Yakin ingin membatalkan pembelian ini?';
+            }
+
+            Swal.fire({
+                title: 'Yakin ingin memperbarui status?',
+                text: pesan,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Simpan',
+                cancelButtonText: 'Batal',
+                buttonsStyling: true,
+                confirmButtonColor: '#246bfd',
+                cancelButtonColor: '#6c757d',
+                reverseButtons: true,
+                customClass: {
+                    popup: 'em-admin-swal-popup',
+                    title: 'em-admin-swal-title'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    }
+});
+</script>
 @endsection
