@@ -950,7 +950,7 @@
             <div class="em-card-head">
                 <div>
                     <span class="em-label">Nomor pesanan</span>
-                    <h2>#{{ $pesanan->id_pesanan }}</h2>
+                    <h2>#{{ $pesanan->nomor_pesanan }}</h2>
                 </div>
 
                 <div class="em-date">

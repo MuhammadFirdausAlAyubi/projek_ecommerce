@@ -885,11 +885,6 @@
             </label>
 
         </div>
-
-        <div class="co-secure">
-            🔒 Pembayaran online diproses secara aman
-            melalui Midtrans.
-        </div>
     </div>
 </section>
 
@@ -943,8 +938,6 @@
                         </button>
                     @endif
                         <div class="co-secure">
-                            🔒 Total akhir akan dihitung kembali oleh server.
-                            Status pembayaran tidak otomatis menjadi berhasil.
                         </div>
                     </div>
                 </aside>
