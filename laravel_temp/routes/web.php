@@ -4,7 +4,7 @@ use App\Models\Produk;
 use App\Models\Brand;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
-
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\UserController;
 
@@ -60,15 +60,48 @@ Route::get('/', function () {
         'stok',
         'ulasanProduk',
     ])
-        ->where('harga_jual', '<', 10000000)
-        ->orderBy('harga_jual', 'asc')
+        ->orderByDesc('created_at')
+        ->limit(8)
         ->get();
 
     $brands = Brand::orderBy('nama_brand')->get();
 
+    // Statistik ulasan dari database
+    $reviewStats = DB::table('ulasan_produk')
+        ->selectRaw('COUNT(*) as total_ulasan, COALESCE(AVG(rating), 0) as rata_rata')
+        ->first();
+
+    // Tiga ulasan terbaru yang memiliki komentar
+    $homeReviews = DB::table('ulasan_produk')
+        ->join('user', 'ulasan_produk.id_user', '=', 'user.id_user')
+        ->where('ulasan_produk.rating', 5)
+        ->whereNotNull('ulasan_produk.komentar')
+        ->where('ulasan_produk.komentar', '<>', '')
+        ->orderByDesc('ulasan_produk.created_at')
+        ->limit(3)
+        ->get([
+            'user.nama as nama_user',
+            'ulasan_produk.rating',
+            'ulasan_produk.komentar',
+            'ulasan_produk.created_at',
+        ])
+        ->map(function ($review) {
+            return [
+                'nama' => $review->nama_user,
+                'rating' => (int) $review->rating,
+                'isi' => $review->komentar,
+                'tanggal' => \Illuminate\Support\Carbon::parse(
+                    $review->created_at
+                )->diffForHumans(),
+            ];
+        });
+
     return view('home.dashboard', [
         'produks' => $produks,
         'brands' => $brands,
+        'homeReviews' => $homeReviews,
+        'reviewAverage' => number_format((float) $reviewStats->rata_rata, 1),
+        'reviewTotal' => $reviewStats->total_ulasan,
     ]);
 })->name('home');
 
