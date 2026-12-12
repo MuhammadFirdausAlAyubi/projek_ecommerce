@@ -585,14 +585,6 @@
                                     <i class="fa-solid fa-lock"></i> Lanjut ke Checkout
                                 </a>
                             @endif
-
-                            <p class="em-note">Ongkos kirim dan total akhir dihitung saat checkout.</p>
-
-                        </div>
-
-                        <div class="em-sum-foot">
-                            <i class="fa-solid fa-shield-halved"></i>
-                            Harga ditampilkan dalam Rupiah (IDR)
                         </div>
 
                     </section>

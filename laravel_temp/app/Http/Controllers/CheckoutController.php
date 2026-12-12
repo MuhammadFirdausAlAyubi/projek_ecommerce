@@ -213,6 +213,16 @@ class CheckoutController extends Controller
             $metode,
             $beliLangsung
         ) {
+            // Kunci baris user agar checkout bersamaan tidak mendapat nomor sama.
+            DB::table('user')
+                ->where('id_user', $user->id_user)
+                ->lockForUpdate()
+                ->first();
+
+            // Ambil nomor pesanan berikutnya khusus untuk user ini.
+            $nomorPesanan = (int) Pesanan::where('id_user', $user->id_user)
+                ->max('nomor_pesanan') + 1;
+
             if ($beliLangsung) {
                 // Ambil hanya produk yang dipilih melalui Beli Sekarang.
                 $produk = Produk::where(
@@ -421,6 +431,7 @@ class CheckoutController extends Controller
             // Buat pesanan.
             $pesanan = new Pesanan();
             $pesanan->id_user = $user->id_user;
+            $pesanan->nomor_pesanan = $nomorPesanan;
             $pesanan->id_alamat = $alamat->id_alamat;
             $pesanan->alamat_pengiriman_snapshot = $alamatSnapshot;
             $pesanan->tanggal_pesanan = now();

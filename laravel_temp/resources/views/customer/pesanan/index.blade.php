@@ -224,7 +224,7 @@
                             <div class="em-order-head">
                                 <div class="em-meta">
                                     <small>No. pesanan</small>
-                                    <strong>#{{ $item->id_pesanan }}</strong>
+                                    <strong>#{{ $item->nomor_pesanan }}</strong>
                                 </div>
 
                                 <div class="em-meta">

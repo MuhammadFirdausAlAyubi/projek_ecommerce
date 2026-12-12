@@ -16,6 +16,7 @@ class Pesanan extends Model
         
     protected $fillable = [
         'id_user',
+        'nomor_pesanan',
         'id_alamat',
         'alamat_pengiriman_snapshot',
         'tanggal_pesanan',
