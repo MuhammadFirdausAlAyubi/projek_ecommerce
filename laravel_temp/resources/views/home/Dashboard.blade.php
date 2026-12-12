@@ -30,8 +30,17 @@
         ['slug' => 'gaming', 'name' => 'Gaming', 'icon' => 'fa-gamepad'],
         ['slug' => 'networking', 'name' => 'Networking', 'icon' => 'fa-wifi'],
     ];
-
-    $homeProducts = collect($produks ?? []);
+        $latestProducts = collect($produks ?? [])
+        ->sortByDesc('created_at')
+        ->take(8)
+        ->values();
+        $homeProducts = collect($produks ?? [])
+            ->filter(function ($produk) {
+                return (float) $produk->harga_jual <= 10000000;
+            })
+            ->sortBy('harga_jual')
+            ->take(8)
+            ->values();
 @endphp
 
 @push('styles')
@@ -1407,7 +1416,32 @@
         </div>
     @endif
 </section>
+{{-- PRODUK TERBARU --}}
+<section class="em-section">
+    <div class="em-section-head">
+        <div>
+            <h2>Produk Terbaru</h2>
+        </div>
 
+        <a href="{{ route('shop.index', ['sort' => 'terbaru']) }}"
+           class="em-section-link">
+            Lihat semua
+            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </a>
+    </div>
+
+    @if ($latestProducts->isNotEmpty())
+        <div class="pcard-grid">
+            @foreach ($latestProducts as $produk)
+                @include('partials.product-card', ['produk' => $produk])
+            @endforeach
+        </div>
+    @else
+        <div class="em-empty">
+            Belum ada produk terbaru.
+        </div>
+    @endif
+</section>
         {{-- PILIHAN BRAND --}}
         @php
            $brandLogos = [
@@ -1472,28 +1506,8 @@
             </section>
         @endif
 
+
 {{-- ULASAN PELANGGAN --}}
-
-@php
-    $homeReviews = [
-        [
-            'nama' => 'Andi Pratama',
-            'tanggal' => '2 minggu lalu',
-            'isi' => 'Pelayanan sangat baik, produk sesuai deskripsi dan pengiriman cepat. Barang sampai dalam kondisi aman. Puas belanja di ELECTROMART!',
-        ],
-        [
-            'nama' => 'Siti Rahma',
-            'tanggal' => '1 minggu lalu',
-            'isi' => 'Laptop yang saya beli kualitasnya bagus. Admin ramah dan membantu menjelaskan spesifikasi produk sampai saya menemukan yang sesuai kebutuhan.',
-        ],
-        [
-            'nama' => 'Budi Santoso',
-            'tanggal' => '3 minggu lalu',
-            'isi' => 'Harga cukup bersaing, pilihan produknya banyak. Proses pemesanan juga mudah dan barang dikemas dengan rapi.',
-        ],
-    ];
-@endphp
-
 
 <section class="em-section em-reviews-section">
     <div class="em-section-head">
@@ -1506,15 +1520,20 @@
 
         {{-- KARTU RINGKASAN RATING --}}
         <div class="em-review-summary">
-            <h3>5.0 Stars</h3>
+            <h3>{{ $reviewAverage }} Stars</h3>
 
             <div class="em-review-summary-stars">
                 @for ($star = 1; $star <= 5; $star++)
-                    <i class="fa-solid fa-star"></i>
+                    @if ($star <= round((float) $reviewAverage))
+                        <i class="fa-solid fa-star"></i>
+                    @else
+                        <i class="fa-regular fa-star"></i>
+                    @endif
                 @endfor
             </div>
 
-            <p>Berdasarkan {{ count($homeReviews) }} ulasan</p>
+            <p>Berdasarkan {{ $reviewTotal }} ulasan</p>
+
             <div class="em-review-summary-divider"></div>
 
             <div class="em-review-summary-label">
@@ -1523,8 +1542,8 @@
             </div>
         </div>
 
-        {{-- TIGA KARTU ULASAN --}}
-        @foreach ($homeReviews as $review)
+        {{-- KARTU ULASAN DARI DATABASE --}}
+        @forelse ($homeReviews as $review)
             <article class="em-review-card">
 
                 <i class="fa-brands fa-google em-review-google"></i>
@@ -1532,13 +1551,17 @@
                 <div class="em-review-top">
                     <div class="em-review-stars">
                         @for ($star = 1; $star <= 5; $star++)
-                            <i class="fa-solid fa-star"></i>
+                            @if ($star <= (int) $review['rating'])
+                                <i class="fa-solid fa-star"></i>
+                            @else
+                                <i class="fa-regular fa-star"></i>
+                            @endif
                         @endfor
                     </div>
 
-                <span class="em-review-date">
-                    {{ $review['tanggal'] }}
-                </span>
+                    <span class="em-review-date">
+                        {{ $review['tanggal'] }}
+                    </span>
                 </div>
 
                 <p class="em-review-text">
@@ -1550,7 +1573,11 @@
                 </div>
 
             </article>
-        @endforeach
+        @empty
+            <div class="em-empty">
+                Belum ada ulasan pelanggan.
+            </div>
+        @endforelse
 
     </div>
 </section>
