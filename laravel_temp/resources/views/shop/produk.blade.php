@@ -70,7 +70,7 @@
 <div class="shop-container">
 
     <nav class="shop-breadcrumb" aria-label="Breadcrumb">
-        <a href="{{ route('home') }}">Beranda</a>
+        <a href="{{ route('home') }}" wire:navigate>Beranda</a>
         <span>/</span>
         <span aria-current="page">Semua Produk</span>
     </nav>
@@ -81,7 +81,7 @@
 
             <div class="filter-heading">
                 <h2>Filter Produk</h2>
-                <a href="{{ route('shop.index') }}" class="filter-reset">Reset</a>
+                <a href="{{ route('shop.index') }}" wire:navigate class="filter-reset">Reset</a>
             </div>
 
             @php
@@ -273,7 +273,7 @@
 
             @if (method_exists($produk, 'links'))
                 <div class="shop-pagination">
-                    {{ $produk->appends(request()->query())->links() }}
+                    {{ $produk->appends(request()->query())->links('components.pagination-spa') }}
                 </div>
             @endif
 
@@ -330,104 +330,110 @@
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
 
-    // Tampilkan popup jika pencarian tidak menemukan produk
-    const searchModal = document.getElementById('searchNotFoundModal');
+(function () {
+    function initProductPage() {
 
-    if (searchModal && window.bootstrap) {
-        const modal = new bootstrap.Modal(searchModal);
-        modal.show();
-    }
+        // Popup jika pencarian tidak menemukan produk
+        const searchModal = document.getElementById('searchNotFoundModal');
 
-    const form = document.getElementById('productPriceFilter');
+        if (searchModal && window.bootstrap) {
+            bootstrap.Modal.getOrCreateInstance(searchModal).show();
+        }
 
-    if (!form) return;
+        const form = document.getElementById('productPriceFilter');
 
-    const minRange = document.getElementById('productMinRange');
-    const maxRange = document.getElementById('productMaxRange');
-    const minInput = document.getElementById('productMinInput');
-    const maxInput = document.getElementById('productMaxInput');
-    const minLabel = document.getElementById('productMinLabel');
-    const maxLabel = document.getElementById('productMaxLabel');
-    const track = document.getElementById('productRangeTrack');
+        if (!form || form.dataset.initialized === 'true') return;
 
-    const maxValue = 50000000;
-    const gap = 100000;
+        form.dataset.initialized = 'true';
 
-    const rupiah = value => 'Rp' + Number(value).toLocaleString('id-ID');
+        const minRange = document.getElementById('productMinRange');
+        const maxRange = document.getElementById('productMaxRange');
+        const minInput = document.getElementById('productMinInput');
+        const maxInput = document.getElementById('productMaxInput');
+        const minLabel = document.getElementById('productMinLabel');
+        const maxLabel = document.getElementById('productMaxLabel');
+        const track = document.getElementById('productRangeTrack');
 
-    function update(source, syncInputs = true) {
+        if (!minRange || !maxRange || !minInput || !maxInput ||
+            !minLabel || !maxLabel || !track) return;
 
-        let min = Number(minRange.value);
-        let max = Number(maxRange.value);
+        const maxValue = 50000000;
+        const gap = 100000;
 
-        if (max - min < gap) {
-            if (source === 'min') {
-                min = max - gap;
-            } else {
-                max = min + gap;
+        const rupiah = value => 'Rp' + Number(value).toLocaleString('id-ID');
+
+        function update(source, syncInputs = true) {
+            let min = Number(minRange.value);
+            let max = Number(maxRange.value);
+
+            if (max - min < gap) {
+                if (source === 'min') {
+                    min = max - gap;
+                } else {
+                    max = min + gap;
+                }
             }
+
+            min = Math.max(0, min);
+            max = Math.min(maxValue, max);
+
+            minRange.value = min;
+            maxRange.value = max;
+
+            if (syncInputs) {
+                minInput.value = min;
+                maxInput.value = max;
+            }
+
+            minLabel.textContent = rupiah(min);
+            maxLabel.textContent = rupiah(max);
+
+            track.style.left = (min / maxValue * 100) + '%';
+            track.style.width = ((max - min) / maxValue * 100) + '%';
+
+            form.querySelectorAll('input[name="price_range"]').forEach(radio => {
+                radio.checked =
+                    Number(radio.dataset.min) === min &&
+                    Number(radio.dataset.max) === max;
+            });
         }
 
-        min = Math.max(0, min);
-        max = Math.min(maxValue, max);
+        minRange.addEventListener('input', () => update('min'));
+        maxRange.addEventListener('input', () => update('max'));
 
-        minRange.value = min;
-        maxRange.value = max;
+        minInput.addEventListener('input', function () {
+            const min = Math.max(0, Math.min(maxValue, Number(this.value || 0)));
+            minRange.value = min;
+            update('min', false);
+        });
 
-        if (syncInputs) {
-            minInput.value = min;
-            maxInput.value = max;
-        }
-
-        minLabel.textContent = rupiah(min);
-        maxLabel.textContent = rupiah(max);
-
-        track.style.left = (min / maxValue * 100) + '%';
-        track.style.width = ((max - min) / maxValue * 100) + '%';
+        maxInput.addEventListener('input', function () {
+            const max = Math.max(0, Math.min(maxValue, Number(this.value || maxValue)));
+            maxRange.value = max;
+            update('max', false);
+        });
 
         form.querySelectorAll('input[name="price_range"]').forEach(radio => {
-            radio.checked =
-                Number(radio.dataset.min) === min &&
-                Number(radio.dataset.max) === max;
+            radio.addEventListener('change', function () {
+                minRange.value = this.dataset.min;
+                maxRange.value = this.dataset.max;
+                minInput.value = this.dataset.min;
+                maxInput.value = this.dataset.max;
+                update('max');
+            });
         });
-    }
-
-    minRange.addEventListener('input', () => update('min'));
-    maxRange.addEventListener('input', () => update('max'));
-
-    minInput.addEventListener('input', function () {
-        const min = Math.max(0, Math.min(maxValue, Number(this.value || 0)));
-
-        minRange.value = min;
-
-        update('min', false);
-    });
-
-    maxInput.addEventListener('input', function () {
-        const max = Math.max(0, Math.min(maxValue, Number(this.value || maxValue)));
-
-        maxRange.value = max;
 
         update('max', false);
-    });
+    }
 
-    form.querySelectorAll('input[name="price_range"]').forEach(radio => {
-        radio.addEventListener('change', function () {
+    // Inisialisasi pertama dan setiap navigasi Livewire
+    if (!window.emProductNavigationInitialized) {
+        document.addEventListener('livewire:navigated', initProductPage);
+        window.emProductNavigationInitialized = true;
+    }
 
-            minRange.value = this.dataset.min;
-            maxRange.value = this.dataset.max;
-
-            minInput.value = this.dataset.min;
-            maxInput.value = this.dataset.max;
-
-            update('max');
-        });
-    });
-
-    update('max', false);
-
-});
+    initProductPage();
+})();
 </script>
 @endpush

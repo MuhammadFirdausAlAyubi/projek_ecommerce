@@ -85,7 +85,7 @@
                         Simpan Perubahan
                     </button>
 
-                    <a href="{{ route('account.profile') }}" class="em-btn-ghost">
+                    <a href="{{ route('account.profile') }}" class="em-btn-ghost" wire:navigate>
                         Batal
                     </a>
                 </div>

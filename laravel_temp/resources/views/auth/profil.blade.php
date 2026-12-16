@@ -198,7 +198,7 @@
     }
 </style>
 
-<div class="em-account">
+<div class="em-account em-account-page">
     <div class="em-wrap">
 
         {{-- HERO PROFIL --}}
@@ -249,7 +249,7 @@
                     </div>
                 </div>
 
-                <a href="{{ route('account.edit') }}" class="em-btn primary">
+                <a href="{{ route('account.edit') }}" class="em-btn primary" wire:navigate>
                     <i class="fa-solid fa-user-pen"></i> Edit Profil
                 </a>
             </div>
@@ -257,7 +257,7 @@
 
         {{-- PINTASAN --}}
         <div class="em-shortcuts">
-            <a href="{{ route('pesanan-saya.index') }}" class="em-shortcut">
+            <a href="{{ route('pesanan-saya.index') }}" class="em-shortcut" wire:navigate>
                 <span class="em-ico"><i class="fa-solid fa-receipt"></i></span>
                 <div>
                     <b>Pesanan Saya</b>
@@ -266,7 +266,7 @@
                 <span class="chev"><i class="fa-solid fa-chevron-right"></i></span>
             </a>
 
-            <a href="{{ route('alamat.index') }}" class="em-shortcut">
+            <a href="{{ route('alamat.index') }}" class="em-shortcut" wire:navigate>
                 <span class="em-ico"><i class="fa-solid fa-location-dot"></i></span>
                 <div>
                     <b>Alamat Pengiriman</b>
@@ -290,7 +290,7 @@
                 <div class="em-card-body">
                     <p>Kelola alamat tujuan pengiriman.</p>
 
-                    <a href="{{ route('alamat.index') }}" class="em-btn primary">
+                    <a href="{{ route('alamat.index') }}" class="em-btn primary" wire:navigate>
                         <i class="fa-solid fa-map-location-dot"></i> Kelola Alamat
                     </a>
                 </div>
@@ -308,7 +308,7 @@
                 <div class="em-card-body">
                     <p>Ubah password secara berkala.</p>
 
-                    <a href="{{ route('password.edit') }}" class="em-btn outline">
+                    <a href="{{ route('password.edit') }}" class="em-btn outline" wire:navigate>
                         <i class="fa-solid fa-key"></i> Ganti Password
                     </a>
                 </div>
@@ -327,36 +327,59 @@
      data-validation="{{ $errors->first() }}"
      hidden></div>
 
-{{-- SCRIPT (dikirim ke @stack('scripts') di layouts.customer) --}}
+{{-- SCRIPT PROFIL AKUN --}}
 @push('scripts')
 <script>
-    const flashEl = document.getElementById('flash-data');
-    const flash = {
-        success: flashEl ? flashEl.dataset.success : '',
-        error: flashEl ? flashEl.dataset.error : '',
-        validation: flashEl ? flashEl.dataset.validation : ''
-    };
+    function initAccountPage() {
+        const page = document.querySelector('.em-account-page');
 
-    const swalBase = {
-        confirmButtonText: 'Oke',
-        confirmButtonColor: '#2563eb',
-        customClass: {
-            popup: 'em-swal-popup',
-            confirmButton: 'em-swal-confirm'
+        if (!page || page.dataset.initialized === 'true') {
+            return;
         }
-    };
 
-    document.addEventListener('DOMContentLoaded', function () {
+        page.dataset.initialized = 'true';
+
+        const flashEl = document.getElementById('flash-data');
+
+        const flash = {
+            success: flashEl ? flashEl.dataset.success : '',
+            error: flashEl ? flashEl.dataset.error : '',
+            validation: flashEl ? flashEl.dataset.validation : ''
+        };
+
+        const swalBase = {
+            confirmButtonText: 'Oke',
+            confirmButtonColor: '#2563eb',
+            customClass: {
+                popup: 'em-swal-popup',
+                confirmButton: 'em-swal-confirm'
+            }
+        };
 
         if (flash.success) {
-            Swal.fire({ ...swalBase, title: 'Berhasil!', text: flash.success, icon: 'success' });
+            Swal.fire({
+                ...swalBase,
+                title: 'Berhasil!',
+                text: flash.success,
+                icon: 'success'
+            });
         } else if (flash.error) {
-            Swal.fire({ ...swalBase, title: 'Gagal!', text: flash.error, icon: 'error' });
+            Swal.fire({
+                ...swalBase,
+                title: 'Gagal!',
+                text: flash.error,
+                icon: 'error'
+            });
         } else if (flash.validation) {
-            Swal.fire({ ...swalBase, title: 'Periksa Kembali!', text: flash.validation, icon: 'warning' });
+            Swal.fire({
+                ...swalBase,
+                title: 'Periksa Kembali!',
+                text: flash.validation,
+                icon: 'warning'
+            });
         }
 
-        const logoutForm = document.getElementById('logout-form');
+        const logoutForm = page.querySelector('#logout-form');
 
         if (logoutForm) {
             logoutForm.addEventListener('submit', function (event) {
@@ -372,7 +395,9 @@
                     confirmButtonColor: '#dc3545',
                     cancelButtonColor: '#6c757d',
                     reverseButtons: true,
-                    customClass: { popup: 'em-swal-popup' }
+                    customClass: {
+                        popup: 'em-swal-popup'
+                    }
                 }).then(function (result) {
                     if (result.isConfirmed) {
                         logoutForm.submit();
@@ -380,7 +405,14 @@
                 });
             });
         }
-    });
+    }
+
+    initAccountPage();
+
+    if (!window.emAccountNavigationInitialized) {
+        window.emAccountNavigationInitialized = true;
+        document.addEventListener('livewire:navigated', initAccountPage);
+    }
 </script>
 @endpush
 @endsection

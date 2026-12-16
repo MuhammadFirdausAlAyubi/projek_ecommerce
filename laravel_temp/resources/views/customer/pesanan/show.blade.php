@@ -860,7 +860,7 @@
 <div class="em-detail">
     <div class="em-wrap">
 
-        <a href="{{ route('pesanan-saya.index') }}" class="em-back">
+        <a href="{{ route('pesanan-saya.index') }}" class="em-back" wire:navigate>
             <i class="fa-solid fa-arrow-left"></i> Kembali ke Pesanan Saya
         </a>
 
@@ -879,49 +879,52 @@
             </span>
         </header>
 
-   {{-- NOTIFIKASI SWEETALERT --}}
+   {{-- NOTIFIKASI SWEETALERT --}}            
         @push('scripts')
+        <script>
+        function initOrderDetailNotifications() {
+            const page = document.querySelector('.em-detail');
+
+            if (!page || page.dataset.notificationsInitialized === 'true') {
+                return;
+            }
+
+            page.dataset.notificationsInitialized = 'true';
+
             @if (session('success'))
-                <script>
-                    document.addEventListener('DOMContentLoaded', function () {
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Berhasil!',
-                            text: @json(session('success')),
-                            confirmButtonText: 'Oke',
-                            confirmButtonColor: '#155eef'
-                        });
-                    });
-                </script>
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: @json(session('success')),
+                    confirmButtonText: 'Oke',
+                    confirmButtonColor: '#155eef'
+                });
+            @elseif (session('error'))
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal!',
+                    text: @json(session('error')),
+                    confirmButtonText: 'Oke',
+                    confirmButtonColor: '#155eef'
+                });
+            @elseif ($errors->any())
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Periksa Kembali Data!',
+                    html: @json(implode('<br>', $errors->all())),
+                    confirmButtonText: 'Oke',
+                    confirmButtonColor: '#155eef'
+                });
             @endif
+        }
 
-            @if (session('error'))
-                <script>
-                    document.addEventListener('DOMContentLoaded', function () {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Gagal!',
-                            text: @json(session('error')),
-                            confirmButtonText: 'Oke',
-                            confirmButtonColor: '#155eef'
-                        });
-                    });
-                </script>
-            @endif
+        initOrderDetailNotifications();
 
-            @if ($errors->any())
-                <script>
-                    document.addEventListener('DOMContentLoaded', function () {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Periksa Kembali Data!',
-                            html: @json(implode('<br>', $errors->all())),
-                            confirmButtonText: 'Oke',
-                            confirmButtonColor: '#155eef'
-                        });
-                    });
-                </script>
-            @endif
+        if (!window.emOrderDetailNotificationNavigationInitialized) {
+            window.emOrderDetailNotificationNavigationInitialized = true;
+            document.addEventListener('livewire:navigated', initOrderDetailNotifications);
+        }
+        </script>
         @endpush
             
         {{-- PROGRES PESANAN --}}
@@ -1375,7 +1378,7 @@
                         @endif
 
                         {{-- TOMBOL BELANJA LAGI --}}
-                        <a href="{{ route('shop.index') }}" class="em-btn-shop">
+                        <a href="{{ route('shop.index') }}" class="em-btn-shop" wire:navigate>
                             <i class="fa-solid fa-bag-shopping"></i>
                             Belanja Lagi
                         </a>
@@ -1605,9 +1608,15 @@
 
     </div>
 </div>
-
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+function initOrderDetailPage() {
+    const page = document.querySelector('.em-detail');
+
+    if (!page || page.dataset.initialized === 'true') {
+        return;
+    }
+
+    page.dataset.initialized = 'true';
 
     const form = document.getElementById('formBayarUlang');
     const button = document.getElementById('btnBayarUlang');
@@ -1662,7 +1671,14 @@ document.addEventListener('DOMContentLoaded', function () {
         document.documentElement.style.scrollBehavior =
             scrollBehaviorSebelumnya;
     }
+   window.emOrderDetailCleanup = function () {
+        if (pollingStatus) {
+            clearInterval(pollingStatus);
+            pollingStatus = null;
+        }
 
+        unlockScroll();
+    };
     // =====================================
     // SWEETALERT
     // =====================================
@@ -2178,8 +2194,21 @@ document.addEventListener('DOMContentLoaded', function () {
                 behavior: 'instant'
             });
         }
-    });
-});
-</script>
+        });
+}
 
+initOrderDetailPage();
+
+if (!window.emOrderDetailNavigationInitialized) {
+    window.emOrderDetailNavigationInitialized = true;
+
+    document.addEventListener('livewire:navigated', initOrderDetailPage);
+
+    document.addEventListener('livewire:navigating', function () {
+        if (typeof window.emOrderDetailCleanup === 'function') {
+            window.emOrderDetailCleanup();
+        }
+    });
+}
+</script>
 @endsection

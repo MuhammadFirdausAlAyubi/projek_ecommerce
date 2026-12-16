@@ -85,7 +85,8 @@
                 </button>
 
                 <a href="{{ route('account.profile') }}"
-                   class="btn btn-outline-secondary">
+                   class="btn btn-outline-secondary"
+                    wire:navigate>
                     Batal
                 </a>
             </form>

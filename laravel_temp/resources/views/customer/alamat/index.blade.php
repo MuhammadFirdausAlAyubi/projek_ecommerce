@@ -21,8 +21,8 @@
     .em-meta i { width: 16px; text-align: center; color: #94a3b8; }
 </style>
 
-<div class="container py-5" style="max-width: 850px">
-
+<div class="container py-5 em-address-page" style="max-width: 850px">
+    
     <div class="em-hero mb-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
@@ -32,39 +32,54 @@
                 </p>
             </div>
 
-            <a href="{{ route('alamat.create') }}" class="em-btn-glass">
+            <a href="{{ route('alamat.create') }}" class="em-btn-glass" wire:navigate>
                 <i class="fa-solid fa-plus"></i>
                 Tambah Alamat
             </a>
         </div>
     </div>
 
-    {{-- NOTIFIKASI SWEETALERT --}}
-    @push('scripts')
-        @if (session('success'))
-            <script>
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Berhasil!',
-                    text: @json(session('success')),
-                    confirmButtonText: 'Oke',
-                    confirmButtonColor: '#155eef'
-                });
-            </script>
-        @endif
 
-        @if (session('error'))
+        {{-- NOTIFIKASI SWEETALERT --}}
+        @push('scripts')
             <script>
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Gagal!',
-                    text: @json(session('error')),
-                    confirmButtonText: 'Oke',
-                    confirmButtonColor: '#155eef'
-                });
+                function initAddressNotifications() {
+                    const page = document.querySelector('.em-address-page');
+
+                    if (!page || page.dataset.notificationsInitialized === 'true') {
+                        return;
+                    }
+
+                    page.dataset.notificationsInitialized = 'true';
+
+                    @if (session('success'))
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Berhasil!',
+                            text: @json(session('success')),
+                            confirmButtonText: 'Oke',
+                            confirmButtonColor: '#155eef'
+                        });
+                    @elseif (session('error'))
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Gagal!',
+                            text: @json(session('error')),
+                            confirmButtonText: 'Oke',
+                            confirmButtonColor: '#155eef'
+                        });
+                    @endif
+                }
+
+                initAddressNotifications();
+
+                if (!window.emAddressNotificationNavigationInitialized) {
+                    window.emAddressNotificationNavigationInitialized = true;
+                    document.addEventListener('livewire:navigated', initAddressNotifications);
+                }
             </script>
-        @endif
-    @endpush
+        @endpush
+
 
     @forelse ($alamat as $item)
         <div class="em-card em-address {{ $item->is_utama ? 'is-main' : '' }} mb-3">
@@ -144,14 +159,14 @@
                 Tambahkan alamat pengiriman sebelum melanjutkan checkout.
             </p>
 
-            <a href="{{ route('alamat.create') }}" class="em-btn-primary">
+            <a href="{{ route('alamat.create') }}" class="em-btn-primary" wire:navigate>
                 <i class="fa-solid fa-plus"></i>
                 Tambah Alamat Sekarang
             </a>
         </div>
     @endforelse
 
-    <a href="{{ route('account.profile') }}" class="em-btn-ghost mt-3">
+    <a href="{{ route('account.profile') }}" class="em-btn-ghost mt-3" wire:navigate>
         <i class="fa-solid fa-arrow-left"></i>
         Kembali ke Menu Akun
     </a>

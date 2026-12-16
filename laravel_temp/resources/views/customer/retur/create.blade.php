@@ -242,6 +242,7 @@
                     <a
                         href="{{ route('pesanan-saya.show', $pesanan->id_pesanan) }}"
                         class="em-btn-ghost"
+                        wire:navigate
                     >
                         <i class="fa-solid fa-arrow-left"></i>
                         Kembali

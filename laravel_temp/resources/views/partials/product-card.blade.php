@@ -16,8 +16,8 @@
 @endphp
 
 <article class="pcard">
-    <a class="pcard-link" href="{{ route('produk.detail', $produk->id_produk) }}" aria-label="Lihat detail {{ $namaProduk }}">
-        <div class="pcard-image">
+    <a class="pcard-link" href="{{ route('produk.detail', $produk->id_produk) }}" wire:navigate aria-label="Lihat detail {{ $namaProduk }}">
+    <div class="pcard-image">
             @if ($gambar)
                 <img src="{{ $gambar }}" alt="{{ $namaProduk }}" loading="lazy"
                      onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">

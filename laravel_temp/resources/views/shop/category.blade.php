@@ -59,7 +59,7 @@
 @section('content')
 <div class="category-page">
     <nav class="category-breadcrumb" aria-label="Breadcrumb">
-        <a href="{{ route('home') }}">Beranda</a>
+        <a href="{{ route('home') }}" wire:navigate>Beranda</a>
         <span>/</span>
         <span aria-current="page">{{ $category }}</span>
     </nav>
@@ -78,7 +78,6 @@
             ? collect($brandOptions)
             : collect();
         $selectedBrands = array_map('intval', (array) request('brand', []));
-        $selectedBrands = array_map('intval', (array) request('brand', []));
         $ranges = [
             'under500' => ['label' => 'Di bawah Rp500.000', 'min' => 0, 'max' => 499999],
             '500to1m' => ['label' => 'Rp500.000 – Rp1.000.000', 'min' => 500000, 'max' => 1000000],
@@ -91,7 +90,7 @@
         <aside class="category-sidebar">
             <div class="category-filter-heading">
                 <h2>Filter Produk</h2>
-                <a href="{{ url()->current() }}">Reset</a>
+                <a href="{{ url()->current() }}" wire:navigate>Reset</a>
             </div>
 
             <form action="{{ url()->current() }}" method="GET" id="categoryPriceFilter">
@@ -160,13 +159,15 @@
                     <div class="category-empty">
                         <h3>Belum ada produk {{ $category }}</h3>
                         <p>Produk kategori ini belum ditemukan atau tidak sesuai dengan filter harga.</p>
-                        <a href="{{ route('shop.index') }}">Lihat Semua Produk</a>
+                        <a href="{{ route('shop.index') }}" wire:navigate>Lihat Semua Produk</a>
                     </div>
                 @endforelse
             </div>
 
             @if (method_exists($produks, 'links'))
-                <div class="category-pagination">{{ $produks->appends(request()->query())->links() }}</div>
+                 <div class="category-pagination">
+                    {{ $produks->appends(request()->query())->links('components.pagination-spa') }}
+                </div>
             @endif
         </main>
     </div>
@@ -175,9 +176,13 @@
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+
+function initCategoryPage() {
     const form = document.getElementById('categoryPriceFilter');
-    if (!form) return;
+
+    if (!form || form.dataset.initialized === 'true') return;
+
+    form.dataset.initialized = 'true';
 
     const minRange = document.getElementById('categoryMinRange');
     const maxRange = document.getElementById('categoryMaxRange');
@@ -186,6 +191,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const minLabel = document.getElementById('categoryMinLabel');
     const maxLabel = document.getElementById('categoryMaxLabel');
     const track = document.getElementById('categoryRangeTrack');
+
     const maxValue = 50000000;
     const gap = 100000;
     const rupiah = value => 'Rp' + Number(value).toLocaleString('id-ID');
@@ -201,6 +207,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         min = Math.max(0, min);
         max = Math.min(maxValue, max);
+
         minRange.value = min;
         maxRange.value = max;
 
@@ -211,11 +218,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
         minLabel.textContent = rupiah(min);
         maxLabel.textContent = rupiah(max);
+
         track.style.left = (min / maxValue * 100) + '%';
         track.style.width = ((max - min) / maxValue * 100) + '%';
 
         form.querySelectorAll('input[name="price_range"]').forEach(radio => {
-            radio.checked = Number(radio.dataset.min) === min && Number(radio.dataset.max) === max;
+            radio.checked =
+                Number(radio.dataset.min) === min &&
+                Number(radio.dataset.max) === max;
         });
     }
 
@@ -223,12 +233,18 @@ document.addEventListener('DOMContentLoaded', function () {
     maxRange.addEventListener('input', () => update('max'));
 
     minInput.addEventListener('input', function () {
-        minRange.value = Math.max(0, Math.min(maxValue, Number(this.value || 0)));
+        minRange.value = Math.max(
+            0,
+            Math.min(maxValue, Number(this.value || 0))
+        );
         update('min', false);
     });
 
     maxInput.addEventListener('input', function () {
-        maxRange.value = Math.max(0, Math.min(maxValue, Number(this.value || maxValue)));
+        maxRange.value = Math.max(
+            0,
+            Math.min(maxValue, Number(this.value || maxValue))
+        );
         update('max', false);
     });
 
@@ -243,6 +259,16 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     update('max', false);
-});
+}
+
+// Inisialisasi saat halaman pertama kali dibuka.
+initCategoryPage();
+
+// Inisialisasi ulang setelah navigasi Livewire.
+if (!window.emCategoryNavigationInitialized) {
+    window.emCategoryNavigationInitialized = true;
+
+    document.addEventListener('livewire:navigated', initCategoryPage);
+}
 </script>
 @endpush

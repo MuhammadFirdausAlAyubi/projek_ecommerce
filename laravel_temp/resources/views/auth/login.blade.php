@@ -215,19 +215,25 @@
 
         <div class="login-register">
             Belum punya akun?
-            <a href="{{ route('register') }}">Daftar sekarang</a>
+            <a href="{{ route('register') }}" wire:navigate>Daftar sekarang</a>
         </div>
 
     </div>
 </div>
-
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const passwordInput = document.getElementById('password');
-    const togglePassword = document.getElementById('togglePassword');
-    const eyeIcon = document.getElementById('eyeIcon');
+(function () {
+    function initLoginPage() {
+        const passwordInput = document.getElementById('password');
+        const togglePassword = document.getElementById('togglePassword');
+        const eyeIcon = document.getElementById('eyeIcon');
 
-    if (passwordInput && togglePassword && eyeIcon) {
+        if (!passwordInput || !togglePassword || !eyeIcon) return;
+
+        // Mencegah event listener terpasang berulang
+        if (togglePassword.dataset.initialized === 'true') return;
+
+        togglePassword.dataset.initialized = 'true';
+
         togglePassword.addEventListener('click', function () {
             const isPassword = passwordInput.type === 'password';
 
@@ -247,7 +253,9 @@ document.addEventListener('DOMContentLoaded', function () {
             );
         });
     }
-});
-</script>
 
+    document.addEventListener('DOMContentLoaded', initLoginPage);
+    document.addEventListener('livewire:navigated', initLoginPage);
+})();
+</script>
 @endsection
