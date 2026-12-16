@@ -84,7 +84,7 @@
         </div>
 
         <div class="user-form-actions">
-            <a href="{{ route('admin.user.index') }}" class="user-form-btn user-form-back">Batal</a>
+            <a href="{{ route('admin.user.index') }}" class="user-form-btn user-form-back" wire:navigate>Batal</a>
             <button type="submit" class="user-form-btn user-form-save">
                 <i class="fa-solid fa-floppy-disk"></i> Simpan User
             </button>
@@ -93,10 +93,20 @@
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('formTambahUser');
+(function () {
+    function initTambahUserPage() {
+        const form = document.getElementById('formTambahUser');
 
-    if (form) {
+        if (!form) {
+            return;
+        }
+
+        if (form.dataset.initialized === 'true') {
+            return;
+        }
+
+        form.dataset.initialized = 'true';
+
         form.addEventListener('submit', function (e) {
             e.preventDefault();
 
@@ -154,9 +164,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-            form.submit();
+            HTMLFormElement.prototype.submit.call(form);
         });
     }
-});
+
+    document.addEventListener('DOMContentLoaded', initTambahUserPage);
+    document.addEventListener('livewire:navigated', initTambahUserPage);
+})();
 </script>
 @endsection

@@ -512,7 +512,7 @@
         </div>
 
         <a href="{{ route('admin.pembatalan.index') }}"
-           class="btn-kembali">
+           class="btn-kembali" wire:navigate>
             <i class="fa-solid fa-arrow-left"></i>
             Kembali
         </a>
@@ -1084,127 +1084,146 @@
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const popupClass = {
-        popup: 'em-admin-swal-popup',
-        title: 'em-admin-swal-title'
-    };
 
-    // KONFIRMASI REFUND
-    const formRefund = document.querySelector('.form-konfirmasi-refund');
+(function () {
+    function initPembatalanDetailPage() {
+        const popupClass = {
+            popup: 'em-admin-swal-popup',
+            title: 'em-admin-swal-title'
+        };
 
-    if (formRefund) {
-        formRefund.addEventListener('submit', function (e) {
-            e.preventDefault();
+        // KONFIRMASI REFUND
+        const formRefund = document.querySelector('.form-konfirmasi-refund');
 
-            const refundId = formRefund.querySelector('[name="refund_id"]');
+        if (formRefund && formRefund.dataset.initialized !== 'true') {
+            formRefund.dataset.initialized = 'true';
 
-            if (!refundId || !refundId.value.trim()) {
+            formRefund.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                const refundId = formRefund.querySelector('[name="refund_id"]');
+
+                if (!refundId || !refundId.value.trim()) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Nomor referensi wajib diisi',
+                        text: 'Masukkan nomor referensi transfer sebelum mengonfirmasi refund.',
+                        confirmButtonText: 'Mengerti',
+                        confirmButtonColor: '#246bfd',
+                        buttonsStyling: true,
+                        customClass: popupClass
+                    }).then(() => {
+                        if (refundId) refundId.focus();
+                    });
+
+                    return;
+                }
+
                 Swal.fire({
+                    title: 'Konfirmasi refund berhasil?',
+                    text: 'Pastikan dana benar-benar sudah ditransfer kepada pelanggan.',
                     icon: 'warning',
-                    title: 'Nomor referensi wajib diisi',
-                    text: 'Masukkan nomor referensi transfer sebelum mengonfirmasi refund.',
-                    confirmButtonText: 'Mengerti',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Konfirmasi',
+                    cancelButtonText: 'Batal',
                     confirmButtonColor: '#246bfd',
+                    cancelButtonColor: '#6c757d',
                     buttonsStyling: true,
+                    reverseButtons: true,
                     customClass: popupClass
-                }).then(() => {
-                    if (refundId) refundId.focus();
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        HTMLFormElement.prototype.submit.call(formRefund);
+                    }
                 });
-                return;
-            }
-
-            Swal.fire({
-                title: 'Konfirmasi refund berhasil?',
-                text: 'Pastikan dana benar-benar sudah ditransfer kepada pelanggan.',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Ya, Konfirmasi',
-                cancelButtonText: 'Batal',
-                confirmButtonColor: '#246bfd',
-                cancelButtonColor: '#6c757d',
-                buttonsStyling: true,
-                reverseButtons: true,
-                customClass: popupClass
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    formRefund.submit();
-                }
             });
-        });
-    }
+        }
 
-    // KONFIRMASI SETUJUI PEMBATALAN
-    const formSetujui = document.querySelector('.form-setujui-pembatalan');
+        // KONFIRMASI SETUJUI PEMBATALAN
+        const formSetujui = document.querySelector('.form-setujui-pembatalan');
 
-    if (formSetujui) {
-        formSetujui.addEventListener('submit', function (e) {
-            e.preventDefault();
+        if (formSetujui && formSetujui.dataset.initialized !== 'true') {
+            formSetujui.dataset.initialized = 'true';
 
-            Swal.fire({
-                title: 'Yakin ingin menyetujui pembatalan?',
-                text: 'Status pesanan akan berubah menjadi dibatalkan dan stok produk akan dikembalikan.',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Ya, Setujui',
-                cancelButtonText: 'Batal',
-                confirmButtonColor: '#246bfd',
-                cancelButtonColor: '#6c757d',
-                buttonsStyling: true,
-                reverseButtons: true,
-                customClass: popupClass
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    formSetujui.submit();
-                }
-            });
-        });
-    }
+            formSetujui.addEventListener('submit', function (e) {
+                e.preventDefault();
 
-    // KONFIRMASI TOLAK PEMBATALAN
-    const formTolak = document.querySelector('.form-tolak-pembatalan');
-
-    if (formTolak) {
-        formTolak.addEventListener('submit', function (e) {
-            e.preventDefault();
-
-            const alasan = formTolak.querySelector('[name="alasan_penolakan"]');
-
-            if (!alasan || !alasan.value.trim()) {
                 Swal.fire({
+                    title: 'Yakin ingin menyetujui pembatalan?',
+                    text: 'Status pesanan akan berubah menjadi dibatalkan dan stok produk akan dikembalikan.',
                     icon: 'warning',
-                    title: 'Alasan penolakan wajib diisi',
-                    text: 'Tuliskan alasan penolakan sebelum mengirim keputusan.',
-                    confirmButtonText: 'Mengerti',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Setujui',
+                    cancelButtonText: 'Batal',
                     confirmButtonColor: '#246bfd',
+                    cancelButtonColor: '#6c757d',
                     buttonsStyling: true,
+                    reverseButtons: true,
                     customClass: popupClass
-                }).then(() => {
-                    if (alasan) alasan.focus();
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        HTMLFormElement.prototype.submit.call(formSetujui);
+                    }
                 });
-                return;
-            }
-
-            Swal.fire({
-                title: 'Yakin ingin menolak pembatalan?',
-                text: 'Alasan penolakan akan disimpan dan ditampilkan kepada pelanggan.',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Ya, Tolak',
-                cancelButtonText: 'Batal',
-                confirmButtonColor: '#dc3545',
-                cancelButtonColor: '#6c757d',
-                buttonsStyling: true,
-                reverseButtons: true,
-                customClass: popupClass
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    formTolak.submit();
-                }
             });
-        });
+        }
+
+        // KONFIRMASI TOLAK PEMBATALAN
+        const formTolak = document.querySelector('.form-tolak-pembatalan');
+
+        if (formTolak && formTolak.dataset.initialized !== 'true') {
+            formTolak.dataset.initialized = 'true';
+
+            formTolak.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                const alasan = formTolak.querySelector('[name="alasan_penolakan"]');
+
+                if (!alasan || !alasan.value.trim()) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Alasan penolakan wajib diisi',
+                        text: 'Tuliskan alasan penolakan sebelum mengirim keputusan.',
+                        confirmButtonText: 'Mengerti',
+                        confirmButtonColor: '#246bfd',
+                        buttonsStyling: true,
+                        customClass: popupClass
+                    }).then(() => {
+                        if (alasan) alasan.focus();
+                    });
+
+                    return;
+                }
+
+                Swal.fire({
+                    title: 'Yakin ingin menolak pembatalan?',
+                    text: 'Alasan penolakan akan disimpan dan ditampilkan kepada pelanggan.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Tolak',
+                    cancelButtonText: 'Batal',
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    buttonsStyling: true,
+                    reverseButtons: true,
+                    customClass: popupClass
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        HTMLFormElement.prototype.submit.call(formTolak);
+                    }
+                });
+            });
+        }
     }
-});
+
+    if (!window.__pembatalanDetailPageListenersRegistered) {
+    document.addEventListener('DOMContentLoaded', initPembatalanDetailPage);
+    document.addEventListener('livewire:navigated', initPembatalanDetailPage);
+
+    window.__pembatalanDetailPageListenersRegistered = true;
+    }   
+})();
+
 </script>
 @endpush
 

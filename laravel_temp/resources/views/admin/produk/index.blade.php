@@ -187,7 +187,7 @@
             <div class="subtitle">Kelola katalog produk elektronik ELECTROMART.</div>
         </div>
 
-        <a href="{{ route('admin.produk.create') }}" class="btn btn-primary">
+        <a href="{{ route('admin.produk.create') }}" class="btn btn-primary"  wire:navigate>
             <i class="fa-solid fa-plus"></i> Tambah Produk
         </a>
     </div>
@@ -219,7 +219,7 @@
                 <i class="fa-solid fa-magnifying-glass"></i> Cari
             </button>
 
-            <a href="{{ route('admin.produk.index') }}" class="btn btn-light">Reset</a>
+            <a href="{{ route('admin.produk.index') }}" class="btn btn-light" wire:navigate>Reset</a>
         </form>
 
         <div class="table-wrap">
@@ -283,7 +283,7 @@
                                 <div class="actions">
                                     <a class="icon-btn edit-btn"
                                        href="{{ route('admin.produk.edit', $produk->id_produk) }}"
-                                       title="Edit produk">
+                                       title="Edit produk" wire:navigate>
                                         <i class="fa-solid fa-pen"></i>
                                     </a>
 
@@ -322,38 +322,45 @@
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.form-hapus-produk').forEach(function (form) {
-        form.addEventListener('submit', function (event) {
-            event.preventDefault();
+(function () {
+    // Mencegah event terdaftar berulang kali.
+    if (window.__electromartProductDeleteHandler) {
+        return;
+    }
 
-            Swal.fire({
-                title: 'Yakin ingin menghapus?',
-                text: 'Produk yang dihapus tidak dapat dikembalikan.',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Ya, Hapus',
-                cancelButtonText: 'Batal',
+    window.__electromartProductDeleteHandler = true;
 
-                confirmButtonColor: '#dc3545',
-                cancelButtonColor: '#6c757d',
+    // Event delegation agar tetap bekerja setelah wire:navigate.
+    document.addEventListener('submit', function (event) {
+        const form = event.target.closest('.form-hapus-produk');
 
-                customClass: {
-                    popup: 'em-admin-swal-popup',
-                    title: 'em-admin-swal-title'
-                },
+        if (!form) {
+            return;
+        }
 
-                buttonsStyling: true,
-                reverseButtons: true
+        event.preventDefault();
 
-            }).then(function (result) {
-                if (result.isConfirmed) {
-                    form.submit();
-                }
-            });
+        Swal.fire({
+            title: 'Yakin ingin menghapus?',
+            text: 'Produk yang dihapus tidak dapat dikembalikan.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Ya, Hapus',
+            cancelButtonText: 'Batal',
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            customClass: {
+                popup: 'em-admin-swal-popup',
+                title: 'em-admin-swal-title'
+            },
+            buttonsStyling: true,
+            reverseButtons: true
+        }).then(function (result) {
+            if (result.isConfirmed) {
+                HTMLFormElement.prototype.submit.call(form);
+            }
         });
     });
-});
+})();
 </script>
 @endpush
-

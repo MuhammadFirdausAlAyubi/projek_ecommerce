@@ -40,12 +40,12 @@
         </div>
 
         <div style="display:flex;gap:9px;flex-wrap:wrap">
-            <a href="{{ route('admin.pembelian.index') }}" class="ps-btn ps-secondary">
+            <a href="{{ route('admin.pembelian.index') }}" class="ps-btn ps-secondary" wire:navigate>
                 <i class="fa-solid fa-arrow-left"></i> Kembali
             </a>
 
             @if($pembelian->status_pembelian === 'dipesan')
-                <a href="{{ route('admin.pembelian.edit', $pembelian->id_pembelian) }}" class="ps-btn ps-primary">
+                <a href="{{ route('admin.pembelian.edit', $pembelian->id_pembelian) }}" class="ps-btn ps-primary" wire:navigate>
                     <i class="fa-solid fa-pen"></i> Proses Pembelian
                 </a>
             @endif

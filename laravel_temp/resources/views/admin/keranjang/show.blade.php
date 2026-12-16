@@ -112,7 +112,7 @@
         </div>
     </div>
 
-    <a href="{{ route('admin.keranjang.index') }}" class="kpd-btn kpd-back">
+    <a href="{{ route('admin.keranjang.index') }}" class="kpd-btn kpd-back" wire:navigate>
         <i class="fa-solid fa-arrow-left"></i> Kembali ke Daftar Keranjang
     </a>
 </div>

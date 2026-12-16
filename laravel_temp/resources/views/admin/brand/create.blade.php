@@ -52,7 +52,8 @@
         </button>
 
         <a href="{{ route('admin.brand.index') }}"
-           style="margin-left:8px;color:#64748b;text-decoration:none;">
+           style="margin-left:8px;color:#64748b;text-decoration:none;"
+           wire:navigate>
             Batal
         </a>
     </form>
@@ -61,8 +62,15 @@
 
 @push('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+(function () {
+    function initTambahBrandPage() {
         const form = document.getElementById('formTambahBrand');
+
+        if (!form || form.dataset.initialized === 'true') {
+            return;
+        }
+
+        form.dataset.initialized = 'true';
 
         form.addEventListener('submit', function (e) {
             const namaBrand = document.getElementById('nama_brand').value.trim();
@@ -82,6 +90,15 @@
                 return;
             }
         });
-    });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initTambahBrandPage);
+    } else {
+        initTambahBrandPage();
+    }
+
+    document.addEventListener('livewire:navigated', initTambahBrandPage);
+})();
 </script>
 @endpush

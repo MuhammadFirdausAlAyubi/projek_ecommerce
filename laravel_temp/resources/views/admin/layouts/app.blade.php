@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
+    @livewireStyles
     <title>@yield('title', 'Admin') | ELECTROMART</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -483,7 +484,7 @@
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <aside class="sidebar" id="adminSidebar">
-        <a href="{{ route('admin.dashboard') }}" class="brand">
+        <a href="{{ route('admin.dashboard') }}" class="brand" wire:navigate>
             <span class="brand-icon">
                 <i class="fa-solid fa-laptop"></i>
             </span>
@@ -509,6 +510,7 @@
         <a
             href="{{ route('admin.dashboard') }}"
             class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"
+            wire:navigate
         >
             <i class="fa-solid fa-gauge-high"></i>
             <span>Dashboard</span>
@@ -519,6 +521,7 @@
         <a
             href="{{ route('admin.produk.index') }}"
             class="nav-link {{ request()->routeIs('admin.produk.*') ? 'active' : '' }}"
+            wire:navigate
         >
             <i class="fa-solid fa-box-open"></i>
             <span>Produk</span>
@@ -527,6 +530,7 @@
         <a
             href="{{ route('admin.kategori.index') }}"
             class="nav-link {{ request()->routeIs('admin.kategori.*') ? 'active' : '' }}"
+            wire:navigate
         >
             <i class="fa-solid fa-layer-group"></i>
             <span>Kategori</span>
@@ -535,6 +539,7 @@
         <a
             href="{{ route('admin.brand.index') }}"
             class="nav-link {{ request()->routeIs('admin.brand.*') ? 'active' : '' }}"
+            wire:navigate
         >
             <i class="fa-solid fa-tags"></i>
             <span>Brand</span>
@@ -543,6 +548,7 @@
         <a
             href="{{ route('admin.stok.index') }}"
             class="nav-link {{ request()->routeIs('admin.stok.*') ? 'active' : '' }}"
+            wire:navigate
         >
             <i class="fa-solid fa-boxes-stacked"></i>
             <span>Stok</span>
@@ -551,6 +557,7 @@
         <a
             href="{{ route('admin.ulasan.index') }}"
             class="nav-link {{ request()->routeIs('admin.ulasan.*') ? 'active' : '' }}"
+            wire:navigate
         >
             <i class="fa-solid fa-star"></i>
             <span>Ulasan Produk</span>
@@ -561,6 +568,7 @@
         <a
             href="{{ route('admin.supplier.index') }}"
             class="nav-link {{ request()->routeIs('admin.supplier.*') ? 'active' : '' }}"
+            wire:navigate
         >
             <i class="fa-solid fa-people-carry-box"></i>
             <span>Supplier</span>
@@ -569,6 +577,7 @@
         <a
             href="{{ route('admin.supplier-produk.index') }}"
             class="nav-link {{ request()->routeIs('admin.supplier-produk.*') ? 'active' : '' }}"
+            wire:navigate
         >
             <i class="fa-solid fa-link"></i>
             <span>Supplier Produk</span>
@@ -577,6 +586,7 @@
         <a
             href="{{ route('admin.pembelian.index') }}"
             class="nav-link {{ request()->routeIs('admin.pembelian.*') ? 'active' : '' }}"
+            wire:navigate
         >
             <i class="fa-solid fa-cart-flatbed"></i>
             <span>Pembelian</span>
@@ -587,6 +597,7 @@
         <a
             href="{{ route('admin.user.index') }}"
             class="nav-link {{ request()->routeIs('admin.user.*') ? 'active' : '' }}"
+            wire:navigate
         >
             <i class="fa-solid fa-users"></i>
             <span>User</span>
@@ -595,6 +606,7 @@
         <a
             href="{{ route('admin.alamat.index') }}"
             class="nav-link {{ request()->routeIs('admin.alamat.*') ? 'active' : '' }}"
+            wire:navigate
         >
             <i class="fa-solid fa-map-location-dot"></i>
             <span>Alamat Pelanggan</span>
@@ -604,6 +616,7 @@
         <a
             href="{{ route('admin.keranjang.index') }}"
             class="nav-link {{ request()->routeIs('admin.keranjang.*') ? 'active' : '' }}"
+            wire:navigate
         >
             <i class="fa-solid fa-cart-shopping"></i>
             <span>Keranjang</span>
@@ -612,6 +625,7 @@
         <a
             href="{{ route('admin.pesanan.index') }}"
             class="nav-link {{ request()->routeIs('admin.pesanan.*') ? 'active' : '' }}"
+            wire:navigate
         >
             <i class="fa-solid fa-receipt"></i>
             <span>Pesanan</span>
@@ -620,6 +634,7 @@
         <a
             href="{{ route('admin.pembatalan.index') }}"
             class="nav-link {{ request()->routeIs('admin.pembatalan.*') ? 'active' : '' }}"
+            wire:navigate
         >
             <i class="fa-solid fa-ban"></i>
             <span>Pembatalan Pesanan</span>
@@ -628,6 +643,7 @@
         <a
             href="{{ route('admin.pembayaran.index') }}"
             class="nav-link {{ request()->routeIs('admin.pembayaran.*') ? 'active' : '' }}"
+            wire:navigate
         >
             <i class="fa-solid fa-money-bill-transfer"></i>
             <span>Pembayaran</span>
@@ -636,6 +652,7 @@
         <a
             href="{{ route('admin.retur.index') }}"
             class="nav-link {{ request()->routeIs('admin.retur.*') ? 'active' : '' }}"
+            wire:navigate
         >
             <i class="fa-solid fa-arrow-rotate-left"></i>
             <span>Retur Produk</span>
@@ -646,6 +663,7 @@
         <a
             href="{{ route('admin.pengiriman.index') }}"
             class="nav-link {{ request()->routeIs('admin.pengiriman.*') ? 'active' : '' }}"
+            wire:navigate
         >
             <i class="fa-solid fa-box"></i>
             <span>Pengiriman</span>
@@ -654,6 +672,7 @@
         <a
             href="{{ route('admin.ekspedisi.index') }}"
             class="nav-link {{ request()->routeIs('admin.ekspedisi.*') ? 'active' : '' }}"
+            wire:navigate
         >
             <i class="fa-solid fa-truck-fast"></i>
             <span>Ekspedisi</span>
@@ -664,6 +683,7 @@
         <a
             href="{{ route('admin.bank.index') }}"
             class="nav-link {{ request()->routeIs('admin.bank.*') ? 'active' : '' }}"
+            wire:navigate
         >
             <i class="fa-solid fa-building-columns"></i>
             <span>Bank</span>
@@ -711,102 +731,157 @@
         </div>
     </main>
 
-    <script>
-        (() => {
-            const sidebar = document.getElementById('adminSidebar');
-            const overlay = document.getElementById('sidebarOverlay');
-            const menu = document.getElementById('mobileMenu');
 
-            const sidebarScrollKey = 'electromart_admin_sidebar_scroll';
+<script>
+(function () {
+    function initAdminSidebar() {
+        const sidebar = document.getElementById('adminSidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const menu = document.getElementById('mobileMenu');
 
-            // Pulihkan posisi scroll sidebar saat halaman dibuka.
-            try {
-                const savedScroll = sessionStorage.getItem(sidebarScrollKey);
+        if (!sidebar || !overlay || !menu) return;
 
-                if (savedScroll !== null) {
-                    sidebar.scrollTop = Number(savedScroll) || 0;
-                }
-            } catch (error) {
-                // Abaikan jika sessionStorage tidak tersedia.
+        // Hindari pemasangan event listener berulang.
+        if (sidebar.dataset.initialized === 'true') return;
+        sidebar.dataset.initialized = 'true';
+
+        const sidebarScrollKey = 'electromart_admin_sidebar_scroll';
+
+        // Pulihkan posisi scroll sidebar.
+        try {
+            const savedScroll = sessionStorage.getItem(sidebarScrollKey);
+
+            if (savedScroll !== null) {
+                sidebar.scrollTop = Number(savedScroll) || 0;
             }
+        } catch (error) {
+            // Abaikan jika sessionStorage tidak tersedia.
+        }
 
-            // Simpan posisi scroll sidebar.
-            sidebar.addEventListener('scroll', function () {
+        // Simpan posisi scroll sidebar.
+        sidebar.addEventListener('scroll', function () {
+            try {
+                sessionStorage.setItem(
+                    sidebarScrollKey,
+                    String(sidebar.scrollTop)
+                );
+            } catch (error) {
+                // Navigasi tetap berjalan.
+            }
+        });
+
+        // Fungsi menutup sidebar mobile.
+        function closeAdminSidebar() {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('show');
+            menu.setAttribute('aria-expanded', 'false');
+            document.body.style.overflow = '';
+        }
+
+        // Fungsi membuka atau menutup sidebar.
+        function toggleAdminSidebar() {
+            const isOpen = sidebar.classList.toggle('open');
+
+            overlay.classList.toggle('show', isOpen);
+            menu.setAttribute('aria-expanded', String(isOpen));
+            document.body.style.overflow = isOpen ? 'hidden' : '';
+        }
+
+        // Tombol menu mobile.
+        menu.addEventListener('click', toggleAdminSidebar);
+
+        // Klik overlay menutup sidebar.
+        overlay.addEventListener('click', closeAdminSidebar);
+
+        // Navigasi menu sidebar.
+        sidebar.querySelectorAll('a.nav-link').forEach(function (link) {
+            link.addEventListener('click', function () {
                 try {
                     sessionStorage.setItem(
                         sidebarScrollKey,
                         String(sidebar.scrollTop)
                     );
                 } catch (error) {
-                    // Navigasi tetap berjalan.
+                    // Abaikan jika sessionStorage tidak tersedia.
                 }
-            });
 
-            // Simpan posisi sebelum berpindah menu.
-            sidebar.querySelectorAll('a.nav-link').forEach(function (link) {
-                link.addEventListener('click', function () {
-                    try {
-                        sessionStorage.setItem(
-                            sidebarScrollKey,
-                            String(sidebar.scrollTop)
-                        );
-                    } catch (error) {
-                        // Navigasi tetap berjalan.
-                    }
-                });
-            });
-
-            // Buka atau tutup sidebar mobile.
-            function toggleAdminSidebar() {
-                const isOpen = sidebar.classList.toggle('open');
-
-                overlay.classList.toggle('show', isOpen);
-                menu.setAttribute('aria-expanded', String(isOpen));
-                document.body.style.overflow = isOpen ? 'hidden' : '';
-            }
-
-            function closeAdminSidebar() {
-                sidebar.classList.remove('open');
-                overlay.classList.remove('show');
-                menu.setAttribute('aria-expanded', 'false');
-                document.body.style.overflow = '';
-            }
-
-            menu.addEventListener('click', toggleAdminSidebar);
-            overlay.addEventListener('click', closeAdminSidebar);
-
-            // Tutup sidebar setelah menu dipilih pada layar mobile.
-            sidebar.querySelectorAll('a.nav-link').forEach(function (link) {
-                link.addEventListener('click', function () {
-                    if (window.innerWidth <= 768) {
-                        closeAdminSidebar();
-                    }
-                });
-            });
-
-            // Pulihkan tampilan ketika kembali ke layar desktop.
-            window.addEventListener('resize', function () {
-                if (window.innerWidth > 768) {
+                if (window.innerWidth <= 768) {
                     closeAdminSidebar();
                 }
             });
+        });
 
-            // Tombol Escape menutup sidebar mobile.
-            document.addEventListener('keydown', function (event) {
-                if (event.key === 'Escape') {
-                    closeAdminSidebar();
-                }
-            });
-        })();
-    </script>
+        
+            // Listener global hanya dipasang satu kali.
+            if (!window.__electromartAdminSidebarGlobalListeners) {
+
+                // Kembali ke tampilan desktop.
+                window.addEventListener('resize', function () {
+                    if (window.innerWidth > 768) {
+                        const currentSidebar = document.getElementById('adminSidebar');
+                        const currentOverlay = document.getElementById('sidebarOverlay');
+                        const currentMenu = document.getElementById('mobileMenu');
+
+                        if (currentSidebar) {
+                            currentSidebar.classList.remove('open');
+                        }
+
+                        if (currentOverlay) {
+                            currentOverlay.classList.remove('show');
+                        }
+
+                        if (currentMenu) {
+                            currentMenu.setAttribute('aria-expanded', 'false');
+                        }
+
+                        document.body.style.overflow = '';
+                    }
+                });
+
+                // Tombol Escape menutup sidebar.
+                document.addEventListener('keydown', function (event) {
+                    if (event.key === 'Escape') {
+                        const currentSidebar = document.getElementById('adminSidebar');
+                        const currentOverlay = document.getElementById('sidebarOverlay');
+                        const currentMenu = document.getElementById('mobileMenu');
+
+                        if (currentSidebar) {
+                            currentSidebar.classList.remove('open');
+                        }
+
+                        if (currentOverlay) {
+                            currentOverlay.classList.remove('show');
+                        }
+
+                        if (currentMenu) {
+                            currentMenu.setAttribute('aria-expanded', 'false');
+                        }
+
+                        document.body.style.overflow = '';
+                    }
+                });
+
+                window.__electromartAdminSidebarGlobalListeners = true;
+            }
+
+    }
+
+    // Halaman pertama.
+    initAdminSidebar();
+
+    // Navigasi SPA Livewire.
+    document.addEventListener('livewire:navigated', initAdminSidebar);
+})();
+</script>
+
 
     {{-- SWEETALERT2 LIBRARY --}}
     <script src="{{ asset('assets/plugins/sweetalert2/sweetalert2.all.min.js') }}"></script>
 
+    
     {{-- NOTIFIKASI GLOBAL ADMIN --}}
     <script>
-    document.addEventListener('DOMContentLoaded', function () {
-
+    function showAdminNotification() {
         const swalAdmin = {
             customClass: {
                 popup: 'em-admin-swal-popup',
@@ -845,42 +920,64 @@
             });
         @endif
 
-    });
+  }
 
-    // KONFIRMASI LOGOUT ADMIN
-    document.addEventListener('DOMContentLoaded', function () {
-        const logoutForm = document.getElementById('adminLogoutForm');
-
-        if (logoutForm) {
-            logoutForm.addEventListener('submit', function (event) {
-                event.preventDefault();
-
-                Swal.fire({
-                    title: 'Yakin ingin logout?',
-                    text: 'Kamu akan keluar dari akun Admin ELECTROMART.',
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonText: 'Ya, Logout',
-                    cancelButtonText: 'Batal',
-                    confirmButtonColor: '#dc3545',
-                    cancelButtonColor: '#64748b',
-                    reverseButtons: true,
-                    customClass: {
-                        popup: 'em-admin-swal-popup',
-                        title: 'em-admin-swal-title',
-                        confirmButton: 'em-admin-swal-danger',
-                        cancelButton: 'em-admin-swal-cancel'
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        logoutForm.submit();
-                    }
-                });
-            });
-        }
-    });
+    // Halaman pertama.
+    showAdminNotification();
     </script>
 
     @stack('scripts')
+
+        {{-- KONFIRMASI LOGOUT ADMIN --}}
+        <script>
+        (function () {
+            function initAdminLogoutConfirmation() {
+                const logoutForm = document.getElementById('adminLogoutForm');
+
+                if (!logoutForm) return;
+
+                // Hindari event listener terpasang berulang.
+                if (logoutForm.dataset.initialized === 'true') return;
+                logoutForm.dataset.initialized = 'true';
+
+                logoutForm.addEventListener('submit', function (event) {
+                    event.preventDefault();
+
+                    Swal.fire({
+                        customClass: {
+                            popup: 'em-admin-swal-popup',
+                            title: 'em-admin-swal-title',
+                            confirmButton: 'em-admin-swal-danger',
+                            cancelButton: 'em-admin-swal-cancel'
+                        },
+                        title: 'Konfirmasi Logout',
+                        text: 'Apakah kamu yakin ingin keluar dari akun admin?',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonText: 'Ya, Keluar',
+                        cancelButtonText: 'Batal',
+                        confirmButtonColor: '#dc3545',
+                        cancelButtonColor: '#6c757d',
+                        reverseButtons: true
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            logoutForm.submit();
+                        }
+                    });
+                });
+            }
+
+            // Halaman pertama.
+            initAdminLogoutConfirmation();
+
+            // Navigasi SPA Livewire.
+            document.addEventListener(
+                'livewire:navigated',
+                initAdminLogoutConfirmation
+            );
+        })();
+        </script>
+
+    @livewireScripts
 </body>
 </html>

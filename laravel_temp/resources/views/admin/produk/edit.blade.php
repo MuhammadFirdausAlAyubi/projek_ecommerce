@@ -40,8 +40,16 @@
     .btn-primary:hover{background:#1557df}
     .btn-light{background:#f0f4fa;color:#344054}
     .btn-danger{background:#fff1f2;color:#be123c}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
     .alert-error{background:#fff1f2;border:1px solid #fecdd3;color:#be123c;padding:16px;border-radius:10px;margin-bottom:20px}
-    @media(max-width:650px){.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.form-body{padding:17px}.page-heading h1{font-size:23px}.variant-heading{align-items:flex-start}}
+
+    @media(max-width:650px){
+        .form-grid{grid-template-columns:1fr}
+        .field.full{grid-column:auto}
+        .form-body{padding:17px}
+        .page-heading h1{font-size:23px}
+        .variant-heading{align-items:flex-start}
+    }
 </style>
 @endpush
 
@@ -62,8 +70,10 @@
     </div>
 @endif
 
-<form action="{{ route('admin.produk.update', $produk->id_produk) }}"
-      method="POST" enctype="multipart/form-data">
+<form id="form-edit-produk"
+      action="{{ route('admin.produk.update', $produk->id_produk) }}"
+      method="POST"
+      enctype="multipart/form-data">
     @csrf
     @method('PUT')
 
@@ -80,7 +90,9 @@
                     <input id="nama_produk" name="nama_produk" type="text"
                            value="{{ old('nama_produk', $produk->nama_produk) }}"
                            maxlength="255" required>
-                    @error('nama_produk')<span class="error-message">{{ $message }}</span>@enderror
+                    @error('nama_produk')
+                        <span class="error-message">{{ $message }}</span>
+                    @enderror
                 </div>
 
                 <div class="field">
@@ -94,7 +106,9 @@
                             </option>
                         @endforeach
                     </select>
-                    @error('id_kategori')<span class="error-message">{{ $message }}</span>@enderror
+                    @error('id_kategori')
+                        <span class="error-message">{{ $message }}</span>
+                    @enderror
                 </div>
 
                 <div class="field">
@@ -108,7 +122,9 @@
                             </option>
                         @endforeach
                     </select>
-                    @error('id_brand')<span class="error-message">{{ $message }}</span>@enderror
+                    @error('id_brand')
+                        <span class="error-message">{{ $message }}</span>
+                    @enderror
                 </div>
 
                 <div class="field">
@@ -117,7 +133,9 @@
                            value="{{ old('harga_jual', $produk->harga_jual) }}"
                            min="0" step="1" required>
                     <div class="hint">Untuk produk tanpa varian, harga ini digunakan sebagai harga jual.</div>
-                    @error('harga_jual')<span class="error-message">{{ $message }}</span>@enderror
+                    @error('harga_jual')
+                        <span class="error-message">{{ $message }}</span>
+                    @enderror
                 </div>
 
                 <div class="field">
@@ -126,7 +144,9 @@
                         <option value="aktif" @selected(old('status_produk', $produk->status_produk) === 'aktif')>Aktif</option>
                         <option value="nonaktif" @selected(old('status_produk', $produk->status_produk) === 'nonaktif')>Nonaktif</option>
                     </select>
-                    @error('status_produk')<span class="error-message">{{ $message }}</span>@enderror
+                    @error('status_produk')
+                        <span class="error-message">{{ $message }}</span>
+                    @enderror
                 </div>
 
                 <div class="field full">
@@ -145,20 +165,29 @@
                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
                     <div class="hint">Jika memilih foto baru, foto galeri lama akan diganti. JPG, PNG, WebP, maksimal 2 MB per foto.</div>
                     <div id="preview-foto" class="photo-preview"></div>
-                    @error('gambar')<span class="error-message">{{ $message }}</span>@enderror
-                    @error('gambar.*')<span class="error-message">{{ $message }}</span>@enderror
+
+                    @error('gambar')
+                        <span class="error-message">{{ $message }}</span>
+                    @enderror
+                    @error('gambar.*')
+                        <span class="error-message">{{ $message }}</span>
+                    @enderror
                 </div>
 
                 <div class="field full">
                     <label for="deskripsi">Deskripsi produk</label>
                     <textarea id="deskripsi" name="deskripsi" placeholder="Deskripsi produk...">{{ old('deskripsi', $produk->deskripsi) }}</textarea>
-                    @error('deskripsi')<span class="error-message">{{ $message }}</span>@enderror
+                    @error('deskripsi')
+                        <span class="error-message">{{ $message }}</span>
+                    @enderror
                 </div>
 
                 <div class="field full">
                     <label for="spesifikasi">Spesifikasi produk</label>
                     <textarea id="spesifikasi" name="spesifikasi" placeholder="Spesifikasi produk...">{{ old('spesifikasi', $produk->spesifikasi) }}</textarea>
-                    @error('spesifikasi')<span class="error-message">{{ $message }}</span>@enderror
+                    @error('spesifikasi')
+                        <span class="error-message">{{ $message }}</span>
+                    @enderror
                 </div>
             </div>
         </div>
@@ -169,6 +198,7 @@
             <h2><i class="fa-solid fa-warehouse" style="color:#246bfd"></i> Informasi Stok Produk</h2>
             <p>Digunakan untuk produk yang tidak memakai varian.</p>
         </div>
+
         <div class="form-body">
             <div class="form-grid">
                 <div class="field">
@@ -176,14 +206,19 @@
                     <input id="jumlah_stok" type="number" name="jumlah_stok"
                            value="{{ old('jumlah_stok', $produk->stok->jumlah_stok ?? 0) }}"
                            min="0" step="1" required>
-                    @error('jumlah_stok')<span class="error-message">{{ $message }}</span>@enderror
+                    @error('jumlah_stok')
+                        <span class="error-message">{{ $message }}</span>
+                    @enderror
                 </div>
+
                 <div class="field">
                     <label for="stok_minimum">Stok minimum <span class="required">*</span></label>
                     <input id="stok_minimum" type="number" name="stok_minimum"
                            value="{{ old('stok_minimum', $produk->stok->stok_minimum ?? 5) }}"
                            min="0" step="1" required>
-                    @error('stok_minimum')<span class="error-message">{{ $message }}</span>@enderror
+                    @error('stok_minimum')
+                        <span class="error-message">{{ $message }}</span>
+                    @enderror
                 </div>
             </div>
         </div>
@@ -270,7 +305,10 @@
 
                                 <input type="file" name="varian[{{ $i }}][gambar]"
                                        accept=".jpg,.jpeg,.png,.webp">
-                                @error("varian.$i.gambar")<span class="error-message">{{ $message }}</span>@enderror
+
+                                @error("varian.$i.gambar")
+                                    <span class="error-message">{{ $message }}</span>
+                                @enderror
                             </div>
 
                             <div class="field">
@@ -300,14 +338,16 @@
             <button type="button" id="tambah-varian" class="btn btn-light">
                 <i class="fa-solid fa-plus"></i> Tambah Varian
             </button>
+
             <div class="hint">Varian bersifat opsional. Untuk produk tanpa varian, biarkan bagian ini kosong. Maksimal 30 varian.</div>
         </div>
     </section>
 
     <div class="form-actions" style="margin-bottom:30px">
-        <a href="{{ route('admin.produk.index') }}" class="btn btn-light">
+        <a href="{{ route('admin.produk.index') }}" class="btn btn-light" wire:navigate>
             <i class="fa-solid fa-arrow-left"></i> Batal
         </a>
+
         <button type="submit" class="btn btn-primary">
             <i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan
         </button>
@@ -317,193 +357,235 @@
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+(function () {
+    function initEditProductPage() {
+        const form = document.getElementById('form-edit-produk');
 
-    // Notifikasi SweetAlert2
-    function tampilkanPeringatan(pesan) {
-        Swal.fire({
-            title: 'Perhatian!',
-            text: pesan,
-            icon: 'warning',
-            confirmButtonText: 'Mengerti',
-            confirmButtonColor: '#246bfd',
-            customClass: {
-                popup: 'em-admin-swal-popup',
-                title: 'em-admin-swal-title'
-            }
-        });
-    }
-
-    const inputFoto = document.getElementById('gambar');
-    const preview = document.getElementById('preview-foto');
-    let objectUrls = [];
-
-    if (inputFoto && preview) {
-        inputFoto.addEventListener('change', function () {
-            objectUrls.forEach(url => URL.revokeObjectURL(url));
-            objectUrls = [];
-            preview.innerHTML = '';
-
-            const files = Array.from(this.files || []);
-
-            if (files.length > 4) {
-                tampilkanPeringatan('Maksimal 4 foto produk.');
-                this.value = '';
-                return;
-            }
-
-            for (const file of files) {
-                if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-                    tampilkanPeringatan('Gunakan format JPG, PNG, atau WebP.');
-                    this.value = '';
-                    preview.innerHTML = '';
-                    return;
-                }
-
-                if (file.size > 2 * 1024 * 1024) {
-                    tampilkanPeringatan('Ukuran setiap foto maksimal 2 MB.');
-                    this.value = '';
-                    preview.innerHTML = '';
-                    return;
-                }
-
-                const url = URL.createObjectURL(file);
-                objectUrls.push(url);
-
-                const wrapper = document.createElement('div');
-                wrapper.className = 'photo-preview-item';
-
-                const img = document.createElement('img');
-                img.src = url;
-                img.alt = file.name;
-
-                const caption = document.createElement('p');
-                caption.textContent = file.name;
-
-                wrapper.append(img, caption);
-                preview.appendChild(wrapper);
-            }
-        });
-    }
-
-    const daftar = document.getElementById('daftar-varian');
-    const tombolTambah = document.getElementById('tambah-varian');
-
-    if (!daftar || !tombolTambah) return;
-
-    let nomor = {{ is_array(old('varian')) ? count(old('varian')) : $produk->varianProduk->count() }};
-
-    function perbaruiNomor() {
-        daftar.querySelectorAll('.variant-item').forEach((item, index) => {
-            const label = item.querySelector('.nomor-varian');
-            if (label) label.textContent = index + 1;
-        });
-    }
-
-    tombolTambah.addEventListener('click', function () {
-        if (daftar.querySelectorAll('.variant-item').length >= 30) {
-            tampilkanPeringatan('Maksimal 30 varian untuk satu produk.');
+        if (!form || form.dataset.initialized === 'true') {
             return;
         }
 
-        const i = nomor++;
-        const item = document.createElement('div');
-        item.className = 'variant-item';
+        form.dataset.initialized = 'true';
 
-        const heading = document.createElement('div');
-        heading.className = 'variant-heading';
-
-        const title = document.createElement('h3');
-        title.textContent = 'Varian ';
-
-        const number = document.createElement('span');
-        number.className = 'nomor-varian';
-        title.appendChild(number);
-
-        const remove = document.createElement('button');
-        remove.type = 'button';
-        remove.className = 'btn btn-danger hapus-varian';
-        remove.textContent = 'Hapus baris baru';
-
-        heading.append(title, remove);
-
-        const grid = document.createElement('div');
-        grid.className = 'form-grid';
-
-        const fields = [
-            ['Nama varian', 'nama_varian', 'text', 'Contoh: Hitam 256GB'],
-            ['Warna', 'warna', 'text', 'Contoh: Hitam'],
-            ['Kapasitas / tipe', 'kapasitas', 'text', 'Contoh: 256GB'],
-            ['Harga varian (Rp)', 'harga', 'number', '15000000'],
-            ['Jumlah stok', 'jumlah_stok', 'number', '10']
-        ];
-
-        fields.forEach(([labelText, key, type, placeholder]) => {
-            const field = document.createElement('div');
-            field.className = 'field';
-
-            const label = document.createElement('label');
-            label.textContent = labelText;
-
-            const input = document.createElement('input');
-            input.name = `varian[${i}][${key}]`;
-            input.type = type;
-            input.placeholder = placeholder;
-
-            if (type === 'number') {
-                input.min = '0';
-                input.step = '1';
+        // Notifikasi SweetAlert2
+        function tampilkanPeringatan(pesan) {
+            if (typeof Swal === 'undefined') {
+                alert(pesan);
+                return;
             }
 
-            field.append(label, input);
-            grid.appendChild(field);
+            Swal.fire({
+                title: 'Perhatian!',
+                text: pesan,
+                icon: 'warning',
+                confirmButtonText: 'Mengerti',
+                confirmButtonColor: '#246bfd',
+                customClass: {
+                    popup: 'em-admin-swal-popup',
+                    title: 'em-admin-swal-title'
+                }
+            });
+        }
+
+        // Preview foto produk
+        const inputFoto = form.querySelector('#gambar');
+        const preview = form.querySelector('#preview-foto');
+        let objectUrls = [];
+
+        if (inputFoto && preview) {
+            inputFoto.addEventListener('change', function () {
+                objectUrls.forEach(url => URL.revokeObjectURL(url));
+                objectUrls = [];
+                preview.innerHTML = '';
+
+                const files = Array.from(this.files || []);
+
+                if (files.length > 4) {
+                    tampilkanPeringatan('Maksimal 4 foto produk.');
+                    this.value = '';
+                    return;
+                }
+
+                for (const file of files) {
+                    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+                        tampilkanPeringatan('Gunakan format JPG, PNG, atau WebP.');
+                        this.value = '';
+                        preview.innerHTML = '';
+                        return;
+                    }
+
+                    if (file.size > 2 * 1024 * 1024) {
+                        tampilkanPeringatan('Ukuran setiap foto maksimal 2 MB.');
+                        this.value = '';
+                        preview.innerHTML = '';
+                        return;
+                    }
+
+                    const url = URL.createObjectURL(file);
+                    objectUrls.push(url);
+
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'photo-preview-item';
+
+                    const img = document.createElement('img');
+                    img.src = url;
+                    img.alt = file.name;
+
+                    const caption = document.createElement('p');
+                    caption.textContent = file.name;
+
+                    wrapper.append(img, caption);
+                    preview.appendChild(wrapper);
+                }
+            });
+        }
+
+        // Manajemen varian produk
+        const daftar = form.querySelector('#daftar-varian');
+        const tombolTambah = form.querySelector('#tambah-varian');
+
+        if (!daftar || !tombolTambah) {
+            return;
+        }
+
+        let nomor = {{ is_array(old('varian')) ? count(old('varian')) : $produk->varianProduk->count() }};
+
+        function perbaruiNomor() {
+            daftar.querySelectorAll('.variant-item').forEach((item, index) => {
+                const label = item.querySelector('.nomor-varian');
+
+                if (label) {
+                    label.textContent = index + 1;
+                }
+            });
+        }
+
+        tombolTambah.addEventListener('click', function () {
+            if (daftar.querySelectorAll('.variant-item').length >= 30) {
+                tampilkanPeringatan('Maksimal 30 varian untuk satu produk.');
+                return;
+            }
+
+            const i = nomor++;
+            const item = document.createElement('div');
+            item.className = 'variant-item';
+
+            const heading = document.createElement('div');
+            heading.className = 'variant-heading';
+
+            const title = document.createElement('h3');
+            title.textContent = 'Varian ';
+
+            const number = document.createElement('span');
+            number.className = 'nomor-varian';
+            title.appendChild(number);
+
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'btn btn-danger hapus-varian';
+            remove.textContent = 'Hapus baris baru';
+
+            heading.append(title, remove);
+
+            const grid = document.createElement('div');
+            grid.className = 'form-grid';
+
+            const fields = [
+                ['Nama varian', 'nama_varian', 'text', 'Contoh: Hitam 256GB'],
+                ['Warna', 'warna', 'text', 'Contoh: Hitam'],
+                ['Kapasitas / tipe', 'kapasitas', 'text', 'Contoh: 256GB'],
+                ['Harga varian (Rp)', 'harga', 'number', '15000000'],
+                ['Jumlah stok', 'jumlah_stok', 'number', '10']
+            ];
+
+            fields.forEach(([labelText, key, type, placeholder]) => {
+                const field = document.createElement('div');
+                field.className = 'field';
+
+                const label = document.createElement('label');
+                label.textContent = labelText;
+
+                const input = document.createElement('input');
+                input.name = `varian[${i}][${key}]`;
+                input.type = type;
+                input.placeholder = placeholder;
+
+                if (type === 'number') {
+                    input.min = '0';
+                    input.step = '1';
+                }
+
+                field.append(label, input);
+                grid.appendChild(field);
+            });
+
+            // Gambar varian baru
+            const fieldGambar = document.createElement('div');
+            fieldGambar.className = 'field';
+
+            const labelGambar = document.createElement('label');
+            labelGambar.textContent = 'Gambar varian';
+
+            const inputGambar = document.createElement('input');
+            inputGambar.type = 'file';
+            inputGambar.name = `varian[${i}][gambar]`;
+            inputGambar.accept = '.jpg,.jpeg,.png,.webp';
+
+            const hintGambar = document.createElement('div');
+            hintGambar.className = 'hint';
+            hintGambar.textContent = 'Opsional, maksimal 2 MB.';
+
+            fieldGambar.append(labelGambar, inputGambar, hintGambar);
+            grid.appendChild(fieldGambar);
+
+            // Status varian baru
+            const fieldStatus = document.createElement('div');
+            fieldStatus.className = 'field';
+
+            const labelStatus = document.createElement('label');
+            labelStatus.textContent = 'Status varian';
+
+            const selectStatus = document.createElement('select');
+            selectStatus.name = `varian[${i}][status_varian]`;
+            selectStatus.innerHTML = '<option value="1">Aktif</option><option value="0">Nonaktif</option>';
+
+            fieldStatus.append(labelStatus, selectStatus);
+            grid.appendChild(fieldStatus);
+
+            item.append(heading, grid);
+            daftar.appendChild(item);
+
+            perbaruiNomor();
         });
 
-        const fieldGambar = document.createElement('div');
-        fieldGambar.className = 'field';
+        // Hapus baris varian baru menggunakan event delegation
+        daftar.addEventListener('click', function (event) {
+            const tombol = event.target.closest('.hapus-varian');
 
-        const labelGambar = document.createElement('label');
-        labelGambar.textContent = 'Gambar varian';
+            if (!tombol) {
+                return;
+            }
 
-        const inputGambar = document.createElement('input');
-        inputGambar.type = 'file';
-        inputGambar.name = `varian[${i}][gambar]`;
-        inputGambar.accept = '.jpg,.jpeg,.png,.webp';
+            const item = tombol.closest('.variant-item');
 
-        const hintGambar = document.createElement('div');
-        hintGambar.className = 'hint';
-        hintGambar.textContent = 'Opsional, maksimal 2 MB.';
+            if (item) {
+                item.remove();
+                perbaruiNomor();
+            }
+        });
 
-        fieldGambar.append(labelGambar, inputGambar, hintGambar);
-        grid.appendChild(fieldGambar);
-
-        const fieldStatus = document.createElement('div');
-        fieldStatus.className = 'field';
-
-        const labelStatus = document.createElement('label');
-        labelStatus.textContent = 'Status varian';
-
-        const selectStatus = document.createElement('select');
-        selectStatus.name = `varian[${i}][status_varian]`;
-        selectStatus.innerHTML = '<option value="1">Aktif</option><option value="0">Nonaktif</option>';
-
-        fieldStatus.append(labelStatus, selectStatus);
-        grid.appendChild(fieldStatus);
-
-        item.append(heading, grid);
-        daftar.appendChild(item);
         perbaruiNomor();
-    });
+    }
 
-    daftar.addEventListener('click', function (event) {
-        const tombol = event.target.closest('.hapus-varian');
-        if (!tombol) return;
+    // Inisialisasi saat halaman pertama kali dibuka
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initEditProductPage);
+    } else {
+        initEditProductPage();
+    }
 
-        tombol.closest('.variant-item').remove();
-        perbaruiNomor();
-    });
-
-    perbaruiNomor();
-});
+    // Inisialisasi ulang setelah navigasi Livewire
+    document.addEventListener('livewire:navigated', initEditProductPage);
+})();
 </script>
 @endpush

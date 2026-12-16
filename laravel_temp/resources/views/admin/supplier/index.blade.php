@@ -426,7 +426,8 @@
             </div>
 
             <a href="{{ route('admin.supplier.create') }}"
-               class="supplier-btn supplier-btn-primary">
+               class="supplier-btn supplier-btn-primary"
+               wire:navigate>
                 <i class="fa-solid fa-plus"></i>
                 Tambah Supplier
             </a>
@@ -457,7 +458,8 @@
 
             @if(request()->filled('cari'))
                 <a href="{{ route('admin.supplier.index') }}"
-                   class="supplier-btn supplier-btn-light">
+                   class="supplier-btn supplier-btn-light"
+                   wire:navigate>
                     <i class="fa-solid fa-rotate-left"></i>
                     Reset
                 </a>
@@ -510,7 +512,8 @@
                                     <a href="{{ route('admin.supplier.edit', $item->id_supplier) }}"
                                        class="supplier-btn-sm supplier-btn-edit"
                                        title="Edit supplier"
-                                       aria-label="Edit supplier">
+                                       aria-label="Edit supplier"
+                                       wire:navigate>
                                         <i class="fa-solid fa-pen"></i>
                                     </a>
 
@@ -584,33 +587,51 @@
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.form-hapus-supplier').forEach(function (form) {
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
+(function () {
+    function initSupplierPage() {
+        const forms = document.querySelectorAll('.form-hapus-supplier');
 
-            Swal.fire({
-                title: 'Yakin ingin menghapus?',
-                text: 'Supplier yang dihapus tidak dapat dikembalikan.',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Ya, Hapus',
-                cancelButtonText: 'Batal',
-                buttonsStyling: true,
-                confirmButtonColor: '#dc3545',
-                cancelButtonColor: '#6c757d',
-                reverseButtons: true,
-                customClass: {
-                    popup: 'em-admin-swal-popup',
-                    title: 'em-admin-swal-title'
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    form.submit();
-                }
+        forms.forEach(function (form) {
+            if (form.dataset.initialized === 'true') {
+                return;
+            }
+
+            form.dataset.initialized = 'true';
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                Swal.fire({
+                    title: 'Yakin ingin menghapus?',
+                    text: 'Supplier yang dihapus tidak dapat dikembalikan.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Hapus',
+                    cancelButtonText: 'Batal',
+                    buttonsStyling: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    reverseButtons: true,
+                    customClass: {
+                        popup: 'em-admin-swal-popup',
+                        title: 'em-admin-swal-title'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        HTMLFormElement.prototype.submit.call(form);
+                    }
+                });
             });
         });
-    });
-});
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initSupplierPage);
+    } else {
+        initSupplierPage();
+    }
+
+    document.addEventListener('livewire:navigated', initSupplierPage);
+})();
 </script>
 @endpush

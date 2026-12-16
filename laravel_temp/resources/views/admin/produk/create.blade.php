@@ -59,8 +59,11 @@
     </div>
 @endif
 
-<form action="{{ route('admin.produk.store') }}" method="POST" enctype="multipart/form-data">
-    @csrf
+<form id="form-tambah-produk"
+      action="{{ route('admin.produk.store') }}"
+      method="POST"
+      enctype="multipart/form-data">    
+      @csrf
 
     <section class="form-card">
         <div class="card-heading">
@@ -225,7 +228,7 @@
     </section>
 
     <div class="form-actions" style="margin-bottom:30px">
-        <a href="{{ route('admin.produk.index') }}" class="btn btn-light">
+        <a href="{{ route('admin.produk.index') }}" class="btn btn-light" wire:navigate>
             <i class="fa-solid fa-arrow-left"></i> Batal
         </a>
         <button type="submit" class="btn btn-primary">
@@ -235,182 +238,213 @@
 </form>
 @endsection
 
+
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+(function () {
+    function initCreateProductPage() {
+        const form = document.getElementById('form-tambah-produk');
 
-    // Fungsi notifikasi SweetAlert2
-    function tampilkanPeringatan(pesan) {
-        Swal.fire({
-            title: 'Perhatian!',
-            text: pesan,
-            icon: 'warning',
-            confirmButtonText: 'Mengerti',
-            confirmButtonColor: '#246bfd',
-            customClass: {
-                popup: 'em-admin-swal-popup',
-                title: 'em-admin-swal-title'
-            }
-        });
-    }
-
-    const inputFoto = document.getElementById('gambar');
-    const preview = document.getElementById('preview-foto');
-    let objectUrls = [];
-
-    if (inputFoto && preview) {
-        inputFoto.addEventListener('change', function () {
-            objectUrls.forEach(url => URL.revokeObjectURL(url));
-            objectUrls = [];
-            preview.innerHTML = '';
-
-            const files = Array.from(this.files || []);
-
-            if (files.length > 4) {
-                tampilkanPeringatan('Maksimal 4 foto produk.');
-                this.value = '';
-                return;
-            }
-
-            for (const file of files) {
-                if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-                    tampilkanPeringatan('Gunakan format JPG, PNG, atau WebP.');
-                    this.value = '';
-                    preview.innerHTML = '';
-                    return;
-                }
-
-                if (file.size > 2 * 1024 * 1024) {
-                    tampilkanPeringatan('Ukuran setiap foto maksimal 2 MB.');
-                    this.value = '';
-                    preview.innerHTML = '';
-                    return;
-                }
-
-                const url = URL.createObjectURL(file);
-                objectUrls.push(url);
-
-                const wrapper = document.createElement('div');
-                wrapper.className = 'photo-preview-item';
-
-                const img = document.createElement('img');
-                img.src = url;
-                img.alt = file.name;
-
-                const caption = document.createElement('p');
-                caption.textContent = file.name;
-
-                wrapper.append(img, caption);
-                preview.appendChild(wrapper);
-            }
-        });
-    }
-
-    const daftar = document.getElementById('daftar-varian');
-    const tombolTambah = document.getElementById('tambah-varian');
-
-    if (!daftar || !tombolTambah) return;
-
-    let nomor = {{ count(old('varian', [])) }};
-
-    function perbaruiNomor() {
-        daftar.querySelectorAll('.variant-item').forEach((item, index) => {
-            const label = item.querySelector('.nomor-varian');
-            if (label) label.textContent = index + 1;
-        });
-    }
-
-    tombolTambah.addEventListener('click', function () {
-        if (daftar.querySelectorAll('.variant-item').length >= 30) {
-            tampilkanPeringatan('Maksimal 30 varian untuk satu produk.');
+        if (!form || form.dataset.initialized === 'true') {
             return;
         }
 
-        const i = nomor++;
-        const item = document.createElement('div');
-        item.className = 'variant-item';
+        form.dataset.initialized = 'true';
 
-        const heading = document.createElement('div');
-        heading.className = 'variant-heading';
+        // Notifikasi SweetAlert2
+        function tampilkanPeringatan(pesan) {
+            Swal.fire({
+                title: 'Perhatian!',
+                text: pesan,
+                icon: 'warning',
+                confirmButtonText: 'Mengerti',
+                confirmButtonColor: '#246bfd',
+                customClass: {
+                    popup: 'em-admin-swal-popup',
+                    title: 'em-admin-swal-title'
+                }
+            });
+        }
 
-        const title = document.createElement('h3');
-        title.textContent = 'Varian ';
+        // Preview foto produk
+        const inputFoto = form.querySelector('#gambar');
+        const preview = form.querySelector('#preview-foto');
+        let objectUrls = [];
 
-        const number = document.createElement('span');
-        number.className = 'nomor-varian';
-        title.appendChild(number);
+        if (inputFoto && preview) {
+            inputFoto.addEventListener('change', function () {
+                objectUrls.forEach(url => URL.revokeObjectURL(url));
+                objectUrls = [];
+                preview.innerHTML = '';
 
-        const remove = document.createElement('button');
-        remove.type = 'button';
-        remove.className = 'btn btn-danger hapus-varian';
-        remove.textContent = 'Hapus baris';
+                const files = Array.from(this.files || []);
 
-        heading.append(title, remove);
+                if (files.length > 4) {
+                    tampilkanPeringatan('Maksimal 4 foto produk.');
+                    this.value = '';
+                    return;
+                }
 
-        const grid = document.createElement('div');
-        grid.className = 'form-grid';
+                for (const file of files) {
+                    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+                        tampilkanPeringatan('Gunakan format JPG, PNG, atau WebP.');
+                        this.value = '';
+                        preview.innerHTML = '';
+                        return;
+                    }
 
-        const fields = [
-            ['Nama varian', 'nama_varian', 'text', 'Hitam 256GB'],
-            ['Warna', 'warna', 'text', 'Hitam'],
-            ['Kapasitas / tipe', 'kapasitas', 'text', '256GB'],
-            ['Harga varian (Rp)', 'harga', 'number', '15000000'],
-            ['Jumlah stok', 'jumlah_stok', 'number', '10']
-        ];
+                    if (file.size > 2 * 1024 * 1024) {
+                        tampilkanPeringatan('Ukuran setiap foto maksimal 2 MB.');
+                        this.value = '';
+                        preview.innerHTML = '';
+                        return;
+                    }
 
-        fields.forEach(([labelText, key, type, placeholder]) => {
-            const field = document.createElement('div');
-            field.className = 'field';
+                    const url = URL.createObjectURL(file);
+                    objectUrls.push(url);
 
-            const label = document.createElement('label');
-            label.textContent = labelText;
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'photo-preview-item';
 
-            const input = document.createElement('input');
-            input.name = `varian[${i}][${key}]`;
-            input.type = type;
-            input.placeholder = placeholder;
+                    const img = document.createElement('img');
+                    img.src = url;
+                    img.alt = file.name;
 
-            if (type === 'number') {
-                input.min = '0';
-                input.step = '1';
+                    const caption = document.createElement('p');
+                    caption.textContent = file.name;
+
+                    wrapper.append(img, caption);
+                    preview.appendChild(wrapper);
+                }
+            });
+        }
+
+        // Manajemen varian produk
+        const daftar = form.querySelector('#daftar-varian');
+        const tombolTambah = form.querySelector('#tambah-varian');
+
+        if (!daftar || !tombolTambah) {
+            return;
+        }
+
+        let nomor = {{ count(old('varian', [])) }};
+
+        function perbaruiNomor() {
+            daftar.querySelectorAll('.variant-item').forEach((item, index) => {
+                const label = item.querySelector('.nomor-varian');
+
+                if (label) {
+                    label.textContent = index + 1;
+                }
+            });
+        }
+
+        tombolTambah.addEventListener('click', function () {
+            if (daftar.querySelectorAll('.variant-item').length >= 30) {
+                tampilkanPeringatan('Maksimal 30 varian untuk satu produk.');
+                return;
             }
 
-            field.append(label, input);
-            grid.appendChild(field);
+            const i = nomor++;
+            const item = document.createElement('div');
+            item.className = 'variant-item';
+
+            const heading = document.createElement('div');
+            heading.className = 'variant-heading';
+
+            const title = document.createElement('h3');
+            title.textContent = 'Varian ';
+
+            const number = document.createElement('span');
+            number.className = 'nomor-varian';
+            title.appendChild(number);
+
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'btn btn-danger hapus-varian';
+            remove.textContent = 'Hapus baris';
+
+            heading.append(title, remove);
+
+            const grid = document.createElement('div');
+            grid.className = 'form-grid';
+
+            const fields = [
+                ['Nama varian', 'nama_varian', 'text', 'Hitam 256GB'],
+                ['Warna', 'warna', 'text', 'Hitam'],
+                ['Kapasitas / tipe', 'kapasitas', 'text', '256GB'],
+                ['Harga varian (Rp)', 'harga', 'number', '15000000'],
+                ['Jumlah stok', 'jumlah_stok', 'number', '10']
+            ];
+
+            fields.forEach(([labelText, key, type, placeholder]) => {
+                const field = document.createElement('div');
+                field.className = 'field';
+
+                const label = document.createElement('label');
+                label.textContent = labelText;
+
+                const input = document.createElement('input');
+                input.name = `varian[${i}][${key}]`;
+                input.type = type;
+                input.placeholder = placeholder;
+
+                if (type === 'number') {
+                    input.min = '0';
+                    input.step = '1';
+                }
+
+                field.append(label, input);
+                grid.appendChild(field);
+            });
+
+            const fieldGambar = document.createElement('div');
+            fieldGambar.className = 'field';
+
+            const labelGambar = document.createElement('label');
+            labelGambar.textContent = 'Gambar varian';
+
+            const inputGambar = document.createElement('input');
+            inputGambar.type = 'file';
+            inputGambar.name = `varian[${i}][gambar]`;
+            inputGambar.accept = '.jpg,.jpeg,.png,.webp';
+
+            const hint = document.createElement('div');
+            hint.className = 'hint';
+            hint.textContent = 'Opsional, maksimal 2 MB.';
+
+            fieldGambar.append(labelGambar, inputGambar, hint);
+            grid.appendChild(fieldGambar);
+
+            item.append(heading, grid);
+            daftar.appendChild(item);
+
+            perbaruiNomor();
         });
 
-        const fieldGambar = document.createElement('div');
-        fieldGambar.className = 'field';
+        daftar.addEventListener('click', function (event) {
+            const tombol = event.target.closest('.hapus-varian');
 
-        const labelGambar = document.createElement('label');
-        labelGambar.textContent = 'Gambar varian';
+            if (!tombol) {
+                return;
+            }
 
-        const inputGambar = document.createElement('input');
-        inputGambar.type = 'file';
-        inputGambar.name = `varian[${i}][gambar]`;
-        inputGambar.accept = '.jpg,.jpeg,.png,.webp';
+            tombol.closest('.variant-item').remove();
+            perbaruiNomor();
+        });
 
-        const hint = document.createElement('div');
-        hint.className = 'hint';
-        hint.textContent = 'Opsional, maksimal 2 MB.';
-
-        fieldGambar.append(labelGambar, inputGambar, hint);
-        grid.appendChild(fieldGambar);
-
-        item.append(heading, grid);
-        daftar.appendChild(item);
         perbaruiNomor();
-    });
+    }
 
-    daftar.addEventListener('click', function (event) {
-        const tombol = event.target.closest('.hapus-varian');
-        if (!tombol) return;
+    // Inisialisasi saat halaman pertama kali dibuka.
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initCreateProductPage);
+    } else {
+        initCreateProductPage();
+    }
 
-        tombol.closest('.variant-item').remove();
-        perbaruiNomor();
-    });
-
-    perbaruiNomor();
-});
+    // Inisialisasi ulang setelah navigasi Livewire.
+    document.addEventListener('livewire:navigated', initCreateProductPage);
+})();
 </script>
 @endpush

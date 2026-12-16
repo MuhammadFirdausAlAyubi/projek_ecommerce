@@ -52,7 +52,7 @@
             <h2>Retur #{{ $retur->id_retur }}</h2>
             <p>Periksa pengajuan, informasi produk, dan keputusan retur pelanggan.</p>
         </div>
-        <a href="{{ route('admin.retur.index') }}" class="rd-btn rd-btn-light">
+        <a href="{{ route('admin.retur.index') }}" class="rd-btn rd-btn-light" wire:navigate>
             <i class="fa-solid fa-arrow-left"></i> Kembali
         </a>
     </div>
@@ -176,10 +176,16 @@
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('formUpdateStatusRetur');
+(function () {
+    function initUpdateStatusReturPage() {
+        const form = document.getElementById('formUpdateStatusRetur');
 
-    if (form) {
+        if (!form || form.dataset.initialized === 'true') {
+            return;
+        }
+
+        form.dataset.initialized = 'true';
+
         form.addEventListener('submit', function (e) {
             e.preventDefault();
 
@@ -203,11 +209,18 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             }).then((result) => {
                 if (result.isConfirmed) {
-                    form.submit();
+                    HTMLFormElement.prototype.submit.call(form);
                 }
             });
         });
     }
-});
+
+    if (!window.__updateStatusReturListenersRegistered) {
+        document.addEventListener('DOMContentLoaded', initUpdateStatusReturPage);
+        document.addEventListener('livewire:navigated', initUpdateStatusReturPage);
+
+        window.__updateStatusReturListenersRegistered = true;
+    }
+})();
 </script>
 @endpush

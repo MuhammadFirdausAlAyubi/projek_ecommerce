@@ -553,7 +553,7 @@
                 Cari
             </button>
 
-            <a href="{{ route('admin.pengiriman.index') }}" class="ship-btn ship-btn-light">
+            <a href="{{ route('admin.pengiriman.index') }}" class="ship-btn ship-btn-light"wire:navigate>
                 <i class="fa-solid fa-rotate-left"></i>
                 Reset
             </a>
@@ -617,6 +617,7 @@
                                     class="ship-action"
                                     title="Detail Pengiriman"
                                     aria-label="Detail pengiriman {{ $item->id_pengiriman }}"
+                                     wire:navigate
                                 >
                                     <i class="fa-regular fa-eye"></i>
                                 </a>

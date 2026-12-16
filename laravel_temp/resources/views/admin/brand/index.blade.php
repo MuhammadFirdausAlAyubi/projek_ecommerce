@@ -192,6 +192,7 @@
         border-radius: 8px;
         cursor: pointer;
         transition: background .2s, color .2s;
+        text-decoration: none;
     }
 
     .edit-btn {
@@ -293,7 +294,8 @@
         </div>
 
         <a href="{{ route('admin.brand.create') }}"
-           class="btn btn-primary">
+           class="btn btn-primary"
+           wire:navigate>
             <i class="fa-solid fa-plus"></i>
             Tambah Brand
         </a>
@@ -328,7 +330,8 @@
             </button>
 
             <a href="{{ route('admin.brand.index') }}"
-               class="btn btn-light">
+               class="btn btn-light"
+               wire:navigate>
                 Reset
             </a>
         </form>
@@ -374,7 +377,8 @@
                                 <div class="actions">
                                     <a class="icon-btn edit-btn"
                                        href="{{ route('admin.brand.edit', $brand->id_brand) }}"
-                                       title="Edit brand">
+                                       title="Edit brand"
+                                       wire:navigate>
                                         <i class="fa-solid fa-pen"></i>
                                     </a>
 
@@ -399,15 +403,19 @@
                             <td colspan="5">
                                 <div class="empty">
                                     <i class="fa-solid fa-tags"></i>
+
                                     <div>
                                         <strong>Belum ada brand</strong>
                                     </div>
+
                                     <p>
                                         Tambahkan brand pertama untuk mulai
                                         mengelompokkan produk.
                                     </p>
+
                                     <a href="{{ route('admin.brand.create') }}"
-                                       style="color:#246bfd;font-weight:700">
+                                       style="color:#246bfd;font-weight:700"
+                                       wire:navigate>
                                         Tambah brand sekarang
                                     </a>
                                 </div>
@@ -426,12 +434,27 @@
 
 @push('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+(function () {
+    function initBrandPage() {
         document.querySelectorAll('.form-hapus-brand').forEach(function (form) {
+
+            if (form.dataset.initialized === 'true') {
+                return;
+            }
+
+            form.dataset.initialized = 'true';
+
             form.addEventListener('submit', function (e) {
                 e.preventDefault();
 
                 const namaBrand = this.dataset.nama;
+
+                if (typeof Swal === 'undefined') {
+                    if (confirm('Yakin ingin menghapus brand "' + namaBrand + '"?')) {
+                        HTMLFormElement.prototype.submit.call(form);
+                    }
+                    return;
+                }
 
                 Swal.fire({
                     title: 'Yakin ingin menghapus?',
@@ -450,11 +473,24 @@
                     }
                 }).then((result) => {
                     if (result.isConfirmed) {
-                        form.submit();
+                        HTMLFormElement.prototype.submit.call(form);
                     }
                 });
             });
         });
-    });
+    }
+
+    if (!window.__brandPageListenersRegistered) {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initBrandPage);
+    } else {
+        initBrandPage();
+    }
+
+    document.addEventListener('livewire:navigated', initBrandPage);
+
+    window.__brandPageListenersRegistered = true;
+}
+})();
 </script>
 @endpush

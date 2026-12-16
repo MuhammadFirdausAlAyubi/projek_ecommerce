@@ -312,6 +312,7 @@
 
                 <div class="supplier-edit-actions">
                     <a href="{{ route('admin.supplier.index') }}"
+                       wire:navigate
                        class="supplier-edit-btn supplier-edit-btn-secondary">
                         <i class="fa-solid fa-arrow-left"></i>
                         Batal
@@ -332,33 +333,40 @@
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('formEditSupplier');
+(function () {
+    function initEditSupplierPage() {
+        const form = document.getElementById('formEditSupplier');
 
-    if (!form) return;
+        if (!form || form.dataset.initialized === 'true') return;
 
-    form.addEventListener('submit', function (e) {
-        const namaSupplier = form.querySelector('[name="nama_supplier"]');
+        form.dataset.initialized = 'true';
 
-        if (!namaSupplier.value.trim()) {
-            e.preventDefault();
+        form.addEventListener('submit', function (e) {
+            const namaSupplier = form.querySelector('[name="nama_supplier"]');
 
-            Swal.fire({
-                title: 'Data belum lengkap!',
-                text: 'Nama supplier wajib diisi.',
-                icon: 'warning',
-                confirmButtonText: 'Mengerti',
-                buttonsStyling: true,
-                confirmButtonColor: '#246bfd',
-                customClass: {
-                    popup: 'em-admin-swal-popup',
-                    title: 'em-admin-swal-title'
-                }
-            });
+            if (!namaSupplier.value.trim()) {
+                e.preventDefault();
 
-            namaSupplier.focus();
-        }
-    });
-});
+                Swal.fire({
+                    title: 'Data belum lengkap!',
+                    text: 'Nama supplier wajib diisi.',
+                    icon: 'warning',
+                    confirmButtonText: 'Mengerti',
+                    buttonsStyling: true,
+                    confirmButtonColor: '#246bfd',
+                    customClass: {
+                        popup: 'em-admin-swal-popup',
+                        title: 'em-admin-swal-title'
+                    }
+                });
+
+                namaSupplier.focus();
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', initEditSupplierPage);
+    document.addEventListener('livewire:navigated', initEditSupplierPage);
+})();
 </script>
 @endpush

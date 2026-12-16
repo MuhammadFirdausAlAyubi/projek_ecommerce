@@ -92,7 +92,7 @@
                 </div>
 
                 <div class="bf-actions">
-                    <a href="{{ route('admin.bank.index') }}" class="bf-btn bf-light">
+                    <a href="{{ route('admin.bank.index') }}" wire:navigate class="bf-btn bf-light">
                         <i class="fa-solid fa-arrow-left"></i> Batal
                     </a>
                     <button type="submit" class="bf-btn bf-primary">
@@ -107,10 +107,16 @@
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('formTambahBank');
+(function () {
+    function initTambahBankPage() {
+        const form = document.getElementById('formTambahBank');
 
-    if (form) {
+        if (!form || form.dataset.initialized === 'true') {
+            return;
+        }
+
+        form.dataset.initialized = 'true';
+
         form.addEventListener('submit', function (e) {
             e.preventDefault();
 
@@ -155,9 +161,16 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-            form.submit();
+            HTMLFormElement.prototype.submit.call(form);
         });
     }
-});
+
+    if (!window.__tambahBankPageListenersRegistered) {
+        document.addEventListener('DOMContentLoaded', initTambahBankPage);
+        document.addEventListener('livewire:navigated', initTambahBankPage);
+
+        window.__tambahBankPageListenersRegistered = true;
+    }
+})();
 </script>
 @endpush

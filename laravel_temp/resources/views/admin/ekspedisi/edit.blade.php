@@ -79,7 +79,7 @@
                 </div>
 
                 <div class="ee-actions">
-                    <a href="{{ route('admin.ekspedisi.index') }}" class="ee-btn ee-light">
+                    <a href="{{ route('admin.ekspedisi.index') }}" class="ee-btn ee-light" wire:navigate>
                         <i class="fa-solid fa-arrow-left"></i> Kembali
                     </a>
 
@@ -95,12 +95,19 @@
 </div>
 @endsection
 
+
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('formEditEkspedisi');
+(function () {
+    function initEditEkspedisiPage() {
+        const form = document.getElementById('formEditEkspedisi');
 
-    if (form) {
+        if (!form || form.dataset.initialized === 'true') {
+            return;
+        }
+
+        form.dataset.initialized = 'true';
+
         form.addEventListener('submit', function (e) {
             e.preventDefault();
 
@@ -145,9 +152,16 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-            form.submit();
+            HTMLFormElement.prototype.submit.call(form);
         });
     }
-});
+
+    if (!window.__editEkspedisiListenersRegistered) {
+        document.addEventListener('DOMContentLoaded', initEditEkspedisiPage);
+        document.addEventListener('livewire:navigated', initEditEkspedisiPage);
+
+        window.__editEkspedisiListenersRegistered = true;
+    }
+})();
 </script>
 @endpush

@@ -293,6 +293,7 @@
         <a
             href="{{ route('admin.pembayaran.index') }}"
             class="pd-btn pd-btn-light"
+            wire:navigate
         >
             <i class="fa-solid fa-arrow-left"></i>
             Kembali
@@ -499,11 +500,17 @@
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('formUpdateStatusPembayaran');
-    const selectStatus = document.getElementById('status_pembayaran');
+(function () {
+    function initUpdateStatusPembayaranPage() {
+        const form = document.getElementById('formUpdateStatusPembayaran');
+        const selectStatus = document.getElementById('status_pembayaran');
 
-    if (form && selectStatus) {
+        if (!form || !selectStatus || form.dataset.initialized === 'true') {
+            return;
+        }
+
+        form.dataset.initialized = 'true';
+
         form.addEventListener('submit', function (e) {
             e.preventDefault();
 
@@ -527,11 +534,18 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             }).then((result) => {
                 if (result.isConfirmed) {
-                    form.submit();
+                    HTMLFormElement.prototype.submit.call(form);
                 }
             });
         });
     }
-});
+
+    if (!window.__updateStatusPembayaranListenersRegistered) {
+        document.addEventListener('DOMContentLoaded', initUpdateStatusPembayaranPage);
+        document.addEventListener('livewire:navigated', initUpdateStatusPembayaranPage);
+
+        window.__updateStatusPembayaranListenersRegistered = true;
+    }
+})();
 </script>
 @endpush

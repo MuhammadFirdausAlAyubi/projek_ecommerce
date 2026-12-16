@@ -431,6 +431,7 @@
                 <a
                     href="{{ route('admin.stok.index') }}"
                     class="btn btn-light"
+                    wire:navigate
                 >
                     <i class="fa-solid fa-rotate-left"></i>
                     Reset
@@ -518,6 +519,7 @@
                                         class="icon-btn edit-btn"
                                         title="Edit stok"
                                         aria-label="Edit stok {{ $stok->nama_produk }}"
+                                        wire:navigate
                                     >
                                         <i class="fa-solid fa-pen"></i>
                                     </a>
@@ -543,6 +545,7 @@
                                         <a
                                             href="{{ route('admin.stok.index') }}"
                                             class="btn btn-light"
+                                            wire:navigate
                                         >
                                             Reset Filter
                                         </a>

@@ -130,7 +130,9 @@
             <div class="sp-form-footer">
                 <div class="sp-form-note"><span style="color:#d92d20">*</span> Wajib diisi.</div>
                 <div class="sp-form-actions">
-                    <a href="{{ route('admin.supplier-produk.index') }}" class="sp-form-btn sp-form-secondary">
+                    <a href="{{ route('admin.supplier-produk.index') }}"
+                       wire:navigate
+                       class="sp-form-btn sp-form-secondary">
                         <i class="fa-solid fa-arrow-left"></i> Batal
                     </a>
                     <button type="submit" class="sp-form-btn sp-form-primary">
@@ -145,50 +147,57 @@
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('formTambahSupplierProduk');
+(function () {
+    function initTambahSupplierProdukPage() {
+        const form = document.getElementById('formTambahSupplierProduk');
 
-    if (!form) return;
+        if (!form || form.dataset.initialized === 'true') return;
 
-    form.addEventListener('submit', function (e) {
-        const supplier = form.querySelector('[name="id_supplier"]');
-        const produk = form.querySelector('[name="id_produk"]');
-        const hargaBeli = form.querySelector('[name="harga_beli"]');
-        const waktuPenyediaan = form.querySelector('[name="waktu_penyediaan"]');
+        form.dataset.initialized = 'true';
 
-        let pesan = '';
+        form.addEventListener('submit', function (e) {
+            const supplier = form.querySelector('[name="id_supplier"]');
+            const produk = form.querySelector('[name="id_produk"]');
+            const hargaBeli = form.querySelector('[name="harga_beli"]');
+            const waktuPenyediaan = form.querySelector('[name="waktu_penyediaan"]');
 
-        if (!supplier.value) {
-            pesan = 'Silakan pilih supplier terlebih dahulu.';
-        } else if (!produk.value) {
-            pesan = 'Silakan pilih produk terlebih dahulu.';
-        } else if (!hargaBeli.value.trim()) {
-            pesan = 'Harga beli wajib diisi.';
-        } else if (!hargaBeli.checkValidity()) {
-            pesan = 'Harga beli harus berupa angka yang valid dan tidak boleh negatif.';
-        } else if (!waktuPenyediaan.value.trim()) {
-            pesan = 'Waktu penyediaan wajib diisi.';
-        } else if (!waktuPenyediaan.checkValidity()) {
-            pesan = 'Waktu penyediaan harus berupa bilangan bulat dan tidak boleh negatif.';
-        }
+            let pesan = '';
 
-        if (pesan) {
-            e.preventDefault();
+            if (!supplier.value) {
+                pesan = 'Silakan pilih supplier terlebih dahulu.';
+            } else if (!produk.value) {
+                pesan = 'Silakan pilih produk terlebih dahulu.';
+            } else if (!hargaBeli.value.trim()) {
+                pesan = 'Harga beli wajib diisi.';
+            } else if (!hargaBeli.checkValidity()) {
+                pesan = 'Harga beli harus berupa angka yang valid dan tidak boleh negatif.';
+            } else if (!waktuPenyediaan.value.trim()) {
+                pesan = 'Waktu penyediaan wajib diisi.';
+            } else if (!waktuPenyediaan.checkValidity()) {
+                pesan = 'Waktu penyediaan harus berupa bilangan bulat dan tidak boleh negatif.';
+            }
 
-            Swal.fire({
-                title: 'Data belum lengkap!',
-                text: pesan,
-                icon: 'warning',
-                confirmButtonText: 'Mengerti',
-                buttonsStyling: true,
-                confirmButtonColor: '#246bfd',
-                customClass: {
-                    popup: 'em-admin-swal-popup',
-                    title: 'em-admin-swal-title'
-                }
-            });
-        }
-    });
-});
+            if (pesan) {
+                e.preventDefault();
+
+                Swal.fire({
+                    title: 'Data belum lengkap!',
+                    text: pesan,
+                    icon: 'warning',
+                    confirmButtonText: 'Mengerti',
+                    buttonsStyling: true,
+                    confirmButtonColor: '#246bfd',
+                    customClass: {
+                        popup: 'em-admin-swal-popup',
+                        title: 'em-admin-swal-title'
+                    }
+                });
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', initTambahSupplierProdukPage);
+    document.addEventListener('livewire:navigated', initTambahSupplierProdukPage);
+})();
 </script>
 @endpush
