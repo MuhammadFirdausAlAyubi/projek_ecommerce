@@ -456,7 +456,7 @@
                 text-align: center;
             }
 
-            .em-topbar-inner span:last-child {
+            .em-topbar-inner > :last-child {
                 display: none;
             }
 
@@ -555,20 +555,37 @@
     {{-- HEADER STICKY --}}
     <div class="em-sticky-header">
 
-        {{-- TOPBAR --}}
-        <div class="em-topbar">
-            <div class="em-topbar-inner">
-                <span>
-                    <i class="fa-solid fa-headset me-2"></i>
-                    Temukan perangkat yang sesuai kebutuhanmu
-                </span>
+       
+{{-- TOPBAR --}}
+<div class="em-topbar">
+    <div class="em-topbar-inner">
 
-                <span>
-                    <i class="fa-solid fa-shield-halved me-2"></i>
-                    Belanja elektronik dengan lebih praktis
-                </span>
-            </div>
-        </div>
+        {{-- INFORMASI KIRI --}}
+        <span>
+            Temukan perangkat yang sesuai kebutuhanmu
+        </span>
+
+        {{-- EMAIL SALES --}}
+        <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=muhammadfirdausalayubi22@gmail.com"
+        target="_blank"
+        rel="noopener noreferrer">
+            <!-- Logo Gmail -->
+            <svg xmlns="http://www.w3.org/2000/svg"
+                width="17" height="14"
+                viewBox="0 0 24 18"
+                class="me-2"
+                style="vertical-align: -2px;">
+                <path fill="#4285F4" d="M2 4.5V16h4V7.5z"/>
+                <path fill="#34A853" d="M18 7.5V16h4V4.5z"/>
+                <path fill="#EA4335" d="M2 4.5 12 12l10-7.5V3.2C22 1.4 20.2.5 18.7 1.6L12 6.5 5.3 1.6C3.8.5 2 1.4 2 3.2z"/>
+                <path fill="#FBBC04" d="M18 16h4v-1.5l-4-3z"/>
+            </svg>
+            Sales: muhammadfirdausalayubi22@gmail.com
+        </a>
+
+    </div>
+</div>
+
 
         {{-- HEADER UTAMA --}}
         <header class="em-header">
