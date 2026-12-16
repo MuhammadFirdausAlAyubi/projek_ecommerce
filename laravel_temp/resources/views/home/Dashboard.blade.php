@@ -32,7 +32,7 @@
     ];
         $latestProducts = collect($produks ?? [])
         ->sortByDesc('created_at')
-        ->take(8)
+        ->take(6)
         ->values();
         $homeProducts = collect($produks ?? [])
             ->filter(function ($produk) {
