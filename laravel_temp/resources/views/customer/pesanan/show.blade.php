@@ -2000,13 +2000,38 @@ function initOrderDetailPage() {
     let konfirmasiVerifikasiDitampilkan = false;
 
     const tombolAwal = button ? button.innerHTML : '';
+    function tampilkanHeader() {
+        const wadah = document.createElement('div');
+        wadah.id = 'emHeaderSementara';
+        wadah.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:1000;';
 
-    // =====================================
-    // MENJAGA POSISI SCROLL
-    // =====================================
+        let el = document.querySelector('.em-detail');
+
+        // Salin semua bagian layout yang ada di atas konten
+        while (el && el !== document.body) {
+            let sebelum = el.previousElementSibling;
+            const bagian = [];
+
+            while (sebelum) {
+                if (!['SCRIPT', 'STYLE', 'LINK'].includes(sebelum.tagName)) {
+                    const salinan = sebelum.cloneNode(true);
+                    salinan.querySelectorAll('script').forEach(s => s.remove());
+                    bagian.unshift(salinan);
+                }
+                sebelum = sebelum.previousElementSibling;
+            }
+
+            wadah.prepend(...bagian);
+            el = el.parentElement;
+        }
+
+        document.body.appendChild(wadah);
+    }
 
     function lockScroll(y) {
         unlockScroll();
+
+        if (y > 0) tampilkanHeader();
 
         scrollBehaviorSebelumnya =
             document.documentElement.style.scrollBehavior;
@@ -2025,6 +2050,8 @@ function initOrderDetailPage() {
     }
 
     function unlockScroll() {
+        document.getElementById('emHeaderSementara')?.remove();
+
         if (scrollLockId !== null) {
             cancelAnimationFrame(scrollLockId);
             scrollLockId = null;
@@ -2092,6 +2119,37 @@ function initOrderDetailPage() {
 
         const statusPesanan = data.status_pesanan;
         const statusPembayaran = data.status_pembayaran;
+
+        // =====================================
+        // MEMPERBARUI PROGRESS PESANAN
+        // =====================================
+
+        const progressPesanan = {
+            'menunggu_pembayaran': 0,
+            'dibayar': 0,
+            'diproses': 1,
+            'dikirim': 2,
+            'selesai': 3
+        };
+
+        if (statusPesanan && statusPesanan !== 'dibatalkan') {
+            const langkahAktif = progressPesanan[statusPesanan];
+            const semuaLangkah = document.querySelectorAll('.em-track-step');
+
+            if (langkahAktif !== undefined) {
+                semuaLangkah.forEach((step, index) => {
+                    step.classList.remove('done', 'current');
+
+                    if (index <= langkahAktif) {
+                        step.classList.add('done');
+                    }
+
+                    if (index === langkahAktif) {
+                        step.classList.add('current');
+                    }
+                });
+            }
+        }
 
         if (statusPesanan && statusPesananText) {
 

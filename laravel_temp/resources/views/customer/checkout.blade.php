@@ -578,67 +578,52 @@
             <p>Pastikan alamat, pengiriman, dan pembayaran sudah benar.</p>
         </div>
         @push('scripts')
-<script>
-    function initCheckoutNotifications() {
-        const page = document.querySelector('.checkout-page');
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            @if (session('success'))
+                Swal.fire({
+                    title: 'Berhasil!',
+                    text: @json(session('success')),
+                    icon: 'success',
+                    confirmButtonText: 'Oke',
+                    confirmButtonColor: '#2563eb',
+                    customClass: {
+                        popup: 'em-swal-popup',
+                        confirmButton: 'em-swal-confirm'
+                    }
+                });
+            @endif
 
-        if (!page || page.dataset.notificationsInitialized === 'true') {
-            return;
-        }
+            @if (session('error'))
+                Swal.fire({
+                    title: 'Checkout Gagal!',
+                    text: @json(session('error')),
+                    icon: 'error',
+                    confirmButtonText: 'Oke',
+                    confirmButtonColor: '#2563eb',
+                    customClass: {
+                        popup: 'em-swal-popup',
+                        confirmButton: 'em-swal-confirm'
+                    }
+                });
+            @endif
 
-        page.dataset.notificationsInitialized = 'true';
-
-        @if (session('success'))
-            Swal.fire({
-                title: 'Berhasil!',
-                text: @json(session('success')),
-                icon: 'success',
-                confirmButtonText: 'Oke',
-                confirmButtonColor: '#2563eb',
-                customClass: {
-                    popup: 'em-swal-popup',
-                    confirmButton: 'em-swal-confirm'
-                }
-            });
-        @endif
-
-        @if (session('error'))
-            Swal.fire({
-                title: 'Checkout Gagal!',
-                text: @json(session('error')),
-                icon: 'error',
-                confirmButtonText: 'Oke',
-                confirmButtonColor: '#2563eb',
-                customClass: {
-                    popup: 'em-swal-popup',
-                    confirmButton: 'em-swal-confirm'
-                }
-            });
-        @endif
-
-        @if ($errors->any())
-            Swal.fire({
-                title: 'Pesanan Belum Dapat Diproses',
-                text: @json(implode("\n", $errors->all())),
-                icon: 'warning',
-                confirmButtonText: 'Periksa Kembali',
-                confirmButtonColor: '#2563eb',
-                customClass: {
-                    popup: 'em-swal-popup',
-                    confirmButton: 'em-swal-confirm'
-                }
-            });
-        @endif
-    }
-
-    initCheckoutNotifications();
-
-    if (!window.emCheckoutNotificationNavigationInitialized) {
-        window.emCheckoutNotificationNavigationInitialized = true;
-        document.addEventListener('livewire:navigated', initCheckoutNotifications);
-    }
-</script>
-@endpush
+            @if ($errors->any())
+                Swal.fire({
+                    title: 'Pesanan Belum Dapat Diproses',
+                    text: @json(implode("\n", $errors->all())),
+                    icon: 'warning',
+                    confirmButtonText: 'Periksa Kembali',
+                    confirmButtonColor: '#2563eb',
+                    customClass: {
+                        popup: 'em-swal-popup',
+                        confirmButton: 'em-swal-confirm'
+                    }
+                });
+            @endif
+        });
+        </script>
+        @endpush
         <form action="{{ route('checkout.store') }}" method="POST" id="checkoutForm">
             @csrf
             {{-- ALAMAT PENGIRIMAN --}}
@@ -648,7 +633,7 @@
                         <span style="font-size:22px;">⌖</span>
                         <h2>Alamat Pengiriman</h2>
                     </div>
-                    <a href="{{ route('alamat.index') }}" class="co-link"  wire:navigate>
+                    <a href="{{ route('alamat.index') }}" class="co-link">
                         Kelola alamat →
                     </a>
                 </div>
@@ -680,7 +665,7 @@
                                         {{ $item->provinsi }}
                                         {{ $item->kode_pos }}
                                     </div>
-                                    <a href="{{ route('alamat.index') }}" class="co-link" wire:navigate>
+                                    <a href="{{ route('alamat.index') }}" class="co-link">
                                         Ubah alamat
                                     </a>
                                 </div>
@@ -691,7 +676,7 @@
                         <span class="co-error">{{ $message }}</span>
                     @enderror
                     <div style="margin-top:15px;">
-                        <a href="{{ route('alamat.create') }}" class="co-outline-btn" wire:navigate>
+                        <a href="{{ route('alamat.create') }}" class="co-outline-btn">
                             + Tambah alamat baru
                         </a>
                     </div>
@@ -908,7 +893,7 @@
             {{-- RINGKASAN PESANAN --}}
             <div class="co-summary-layout">
                 <div>
-                    <a href="{{ route('keranjang.index') }}" class="co-outline-btn" wire:navigate>
+                    <a href="{{ route('keranjang.index') }}" class="co-outline-btn">
                         ← Kembali ke Keranjang
                     </a>
                 </div>
@@ -963,14 +948,13 @@
 
 
 <script>
-function initCheckoutPage() {
-    const page = document.querySelector('.checkout-page');
 
-    if (!page || page.dataset.initialized === 'true') {
-        return;
-    }
+(function () {
+function initCheckout() {
+    const formCek = document.getElementById('checkoutForm');
+    if (!formCek || formCek.dataset.coInit === '1') return;
+    formCek.dataset.coInit = '1';
 
-    page.dataset.initialized = 'true';
     const subtotal = {{ (float) $total }};
     const ongkirText = document.getElementById('ongkirText');
     const totalText = document.getElementById('totalText');
@@ -1093,8 +1077,42 @@ function initCheckoutPage() {
     let scrollLockId = null;
     let scrollLockPrevBehavior = '';
 
+    // ===== HEADER TETAP TERLIHAT SELAMA POPUP =====
+    function tampilkanHeader() {
+        const wadah = document.createElement('div');
+        wadah.id = 'coHeaderSementara';
+        wadah.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:1000;';
+
+        let el = document.querySelector('.checkout-page');
+
+        // Salin semua bagian layout yang berada di atas konten checkout
+        while (el && el !== document.body) {
+            let sebelum = el.previousElementSibling;
+            const bagian = [];
+
+            while (sebelum) {
+                if (!['SCRIPT', 'STYLE', 'LINK'].includes(sebelum.tagName)) {
+                    const salinan = sebelum.cloneNode(true);
+                    salinan.querySelectorAll('script').forEach(s => s.remove());
+                    bagian.unshift(salinan);
+                }
+                sebelum = sebelum.previousElementSibling;
+            }
+
+            wadah.prepend(...bagian);
+            el = el.parentElement;
+        }
+
+        document.body.appendChild(wadah);
+    }
+
+    function hapusHeader() {
+        document.getElementById('coHeaderSementara')?.remove();
+    }
+
     function lockScroll(y) {
         unlockScroll();
+        if (y > 0) tampilkanHeader();
 
         scrollLockPrevBehavior = document.documentElement.style.scrollBehavior;
         document.documentElement.style.scrollBehavior = 'auto';
@@ -1111,6 +1129,8 @@ function initCheckoutPage() {
     }
 
     function unlockScroll() {
+        hapusHeader();
+
         if (scrollLockId !== null) {
             cancelAnimationFrame(scrollLockId);
             scrollLockId = null;
@@ -1118,59 +1138,112 @@ function initCheckoutPage() {
         }
     }
 
+    // ===== STATE & HELPER PEMBAYARAN MIDTRANS =====
+    let snapData = null;
+    let pembayaranSelesai = false;
+
+    function aktifkanLanjutBayar() {
+        if (!submitButton) return;
+
+        submitButton.disabled = false;
+        submitButton.classList.remove('is-loading');
+        submitButton.textContent = 'Lanjutkan Pembayaran';
+    }
+
+    async function tanyaLanjutBayar(pesan) {
+        aktifkanLanjutBayar();
+
+        if (typeof Swal === 'undefined') {
+            window.location.href = snapData.redirect_url;
+            return;
+        }
+
+        const result = await Swal.fire({
+            title: 'Pembayaran Belum Selesai',
+            text: pesan,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Lanjutkan Pembayaran',
+            cancelButtonText: 'Lihat Pesanan',
+            confirmButtonColor: '#2563eb',
+            cancelButtonColor: '#6b7280',
+            allowOutsideClick: false,
+            heightAuto: false,
+            scrollbarPadding: false,
+            returnFocus: false,
+            customClass: {
+                popup: 'em-swal-popup',
+                confirmButton: 'em-swal-confirm'
+            }
+        });
+
+        if (result.isConfirmed) {
+            openMidtransPopup(snapData);
+        } else {
+            window.location.href = snapData.redirect_url;
+        }
+    }
+
     async function openMidtransPopup(data) {
+        snapData = data;
+        pembayaranSelesai = false;
+
         await loadMidtransSnap(data.client_key, data.is_production);
 
         setLoading(false);
 
-        const posisiCheckout = window.scrollY;
-
-        lockScroll(posisiCheckout);
+        // Tahan halaman di posisi sekarang selama popup terbuka
+        lockScroll(window.scrollY);
 
         window.snap.pay(data.snap_token, {
-           onSuccess: async function (result) {
-            unlockScroll();
+            // Pembayaran lunas
+            onSuccess: async function () {
+                pembayaranSelesai = true;
+                unlockScroll();
+                setOrderCreated();
 
-            await showMessage(
-                'Pembayaran berhasil! Terima kasih telah berbelanja di ELECTROMART.',
-                'success'
-            );
-
-            checkoutDiproses = true;
-            setOrderCreated();
-
-            // Arahkan ke halaman detail pesanan
-            window.location.href = data.redirect_url;
-        },
-
-            onPending: async function (result) {
                 await showMessage(
-                    'Pembayaran masih menunggu konfirmasi. Silakan periksa status pesanan melalui menu Pesanan Saya.',
+                    'Pembayaran berhasil! Terima kasih telah berbelanja di ELECTROMART.',
+                    'success'
+                );
+
+                window.location.href = data.redirect_url;
+            },
+
+            // Menunggu pembayaran (VA, QRIS, dll). Arahkan ke detail pesanan
+            onPending: async function () {
+                pembayaranSelesai = true;
+                unlockScroll();
+                setOrderCreated();
+
+                await showMessage(
+                    'Pesanan dibuat dan menunggu pembayaran. Selesaikan pembayaran sesuai instruksi di detail pesanan.',
                     'warning'
                 );
 
-                unlockScroll();
-                setOrderCreated();
+                window.location.href = data.redirect_url;
             },
 
-            onError: async function (result) {
+            // Gagal. Pesanan tetap ada, pelanggan boleh mencoba lagi
+            onError: async function () {
+                unlockScroll();
+                aktifkanLanjutBayar();
+
                 await showMessage(
-                    'Pembayaran belum berhasil. Silakan periksa kembali pembayaran Anda.',
+                    'Pembayaran belum berhasil. Anda dapat menekan "Lanjutkan Pembayaran" untuk mencoba lagi.',
                     'error'
                 );
-
-                unlockScroll();
-                setOrderCreated();
             },
 
+            // Popup ditutup tanpa menyelesaikan pembayaran
             onClose: async function () {
-                await showMessage(
-                    'Popup pembayaran ditutup. Pesanan tetap tersimpan dan pembayaran dapat dilanjutkan melalui menu Pesanan Saya.',
-                    'warning'
-                );
-
                 unlockScroll();
-                setOrderCreated();
+
+                if (pembayaranSelesai) return;
+
+                await tanyaLanjutBayar(
+                    'Popup pembayaran ditutup. Pesanan tetap tersimpan, silakan lanjutkan pembayaran atau lihat pesanan Anda.'
+                );
             }
         });
     }
@@ -1184,6 +1257,12 @@ function initCheckoutPage() {
 
     form.addEventListener('submit', async function (event) {
         event.preventDefault();
+
+        // Pesanan sudah dibuat tapi belum dibayar: buka lagi popup dengan token yang sama
+        if (snapData && !pembayaranSelesai) {
+            openMidtransPopup(snapData);
+            return;
+        }
 
         if (checkoutDiproses) return;
 
@@ -1290,11 +1369,14 @@ function initCheckoutPage() {
     });
 }
 
-initCheckoutPage();
-
-if (!window.emCheckoutNavigationInitialized) {
-    window.emCheckoutNavigationInitialized = true;
-    document.addEventListener('livewire:navigated', initCheckoutPage);
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCheckout);
+} else {
+    initCheckout();
 }
+
+document.addEventListener('livewire:navigated', initCheckout);
+})();
 </script>
+
 @endsection
