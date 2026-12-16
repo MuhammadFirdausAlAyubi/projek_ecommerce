@@ -75,6 +75,7 @@
         font-weight:700;
         cursor:pointer;
         font-size:13px;
+        text-decoration:none;
     }
 
     .btn-primary { background:#246bfd; color:white; }
@@ -131,7 +132,9 @@
                 </div>
 
                 <div class="form-actions">
-                    <a href="{{ route('admin.kategori.index') }}" class="btn btn-light">
+                    <a href="{{ route('admin.kategori.index') }}"
+                       class="btn btn-light"
+                       wire:navigate>
                         <i class="fa-solid fa-arrow-left"></i> Batal
                     </a>
 
@@ -146,39 +149,64 @@
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+(function () {
+    function initEditKategoriPage() {
+        const form = document.getElementById('formEditKategori');
 
-    const form = document.getElementById('formEditKategori');
-    const namaKategori = document.getElementById('nama_kategori');
-
-    if (!form || !namaKategori) return;
-
-    form.addEventListener('submit', function (event) {
-
-        if (namaKategori.value.trim() === '') {
-            event.preventDefault();
-
-            Swal.fire({
-                title: 'Nama kategori wajib diisi!',
-                text: 'Silakan masukkan nama kategori terlebih dahulu.',
-                icon: 'warning',
-                confirmButtonText: 'Mengerti',
-                confirmButtonColor: '#246bfd',
-                customClass: {
-                    popup: 'em-admin-swal-popup',
-                    title: 'em-admin-swal-title'
-                }
-            }).then(function () {
-                namaKategori.focus();
-            });
-
+        if (!form || form.dataset.initialized === 'true') {
             return;
         }
 
-        namaKategori.value = namaKategori.value.trim();
+        form.dataset.initialized = 'true';
 
-    });
+        const namaKategori = form.querySelector('#nama_kategori');
 
-});
+        if (!namaKategori) {
+            return;
+        }
+
+        form.addEventListener('submit', function (event) {
+
+            if (namaKategori.value.trim() === '') {
+                event.preventDefault();
+
+                if (typeof Swal === 'undefined') {
+                    alert('Nama kategori wajib diisi!');
+                    namaKategori.focus();
+                    return;
+                }
+
+                Swal.fire({
+                    title: 'Nama kategori wajib diisi!',
+                    text: 'Silakan masukkan nama kategori terlebih dahulu.',
+                    icon: 'warning',
+                    confirmButtonText: 'Mengerti',
+                    confirmButtonColor: '#246bfd',
+                    customClass: {
+                        popup: 'em-admin-swal-popup',
+                        title: 'em-admin-swal-title'
+                    }
+                }).then(function () {
+                    namaKategori.focus();
+                });
+
+                return;
+            }
+
+            namaKategori.value = namaKategori.value.trim();
+
+        });
+    }
+
+    // Inisialisasi saat halaman pertama kali dibuka
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initEditKategoriPage);
+    } else {
+        initEditKategoriPage();
+    }
+
+    // Inisialisasi ulang setelah navigasi Livewire
+    document.addEventListener('livewire:navigated', initEditKategoriPage);
+})();
 </script>
 @endpush

@@ -488,7 +488,7 @@
             <p>Kelola jasa kurir yang digunakan untuk pengiriman pesanan.</p>
         </div>
 
-        <a href="{{ route('admin.ekspedisi.create') }}" class="exp-btn exp-btn-primary">
+        <a href="{{ route('admin.ekspedisi.create') }}" class="exp-btn exp-btn-primary" wire:navigate>
             <i class="fa-solid fa-plus"></i>
             Tambah Ekspedisi
         </a>
@@ -578,7 +578,7 @@
                 Cari
             </button>
 
-            <a href="{{ route('admin.ekspedisi.index') }}" class="exp-btn exp-btn-light">
+            <a href="{{ route('admin.ekspedisi.index') }}" class="exp-btn exp-btn-light" wire:navigate  >
                 <i class="fa-solid fa-rotate-left"></i>
                 Reset
             </a>
@@ -620,6 +620,7 @@
                                         class="exp-action exp-action-edit"
                                         title="Edit Ekspedisi"
                                         aria-label="Edit ekspedisi {{ $item->nama_ekspedisi }}"
+                                        wire:navigate
                                     >
                                         <i class="fa-solid fa-pen"></i>
                                     </a>
@@ -670,35 +671,51 @@
 </div>
 @endsection
 
+
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.form-hapus-ekspedisi').forEach(function (form) {
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
+(function () {
+    function initEkspedisiPage() {
+        document.querySelectorAll('.form-hapus-ekspedisi').forEach(function (form) {
+            if (form.dataset.initialized === 'true') {
+                return;
+            }
 
-            Swal.fire({
-                title: 'Yakin ingin menghapus?',
-                text: 'Data ekspedisi ini akan dihapus secara permanen.',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Ya, Hapus',
-                cancelButtonText: 'Batal',
-                confirmButtonColor: '#dc3545',
-                cancelButtonColor: '#6c757d',
-                reverseButtons: true,
-                buttonsStyling: true,
-                customClass: {
-                    popup: 'em-admin-swal-popup',
-                    title: 'em-admin-swal-title'
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    form.submit();
-                }
+            form.dataset.initialized = 'true';
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                Swal.fire({
+                    title: 'Yakin ingin menghapus?',
+                    text: 'Data ekspedisi ini akan dihapus secara permanen.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Hapus',
+                    cancelButtonText: 'Batal',
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    reverseButtons: true,
+                    buttonsStyling: true,
+                    customClass: {
+                        popup: 'em-admin-swal-popup',
+                        title: 'em-admin-swal-title'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        HTMLFormElement.prototype.submit.call(form);
+                    }
+                });
             });
         });
-    });
-});
+    }
+
+    if (!window.__ekspedisiPageListenersRegistered) {
+        document.addEventListener('DOMContentLoaded', initEkspedisiPage);
+        document.addEventListener('livewire:navigated', initEkspedisiPage);
+
+        window.__ekspedisiPageListenersRegistered = true;
+    }
+})();
 </script>
 @endpush

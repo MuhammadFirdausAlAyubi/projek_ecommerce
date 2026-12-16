@@ -444,7 +444,7 @@
             <p>Kelola rekening bank yang digunakan dalam transaksi pembayaran.</p>
         </div>
 
-        <a href="{{ route('admin.bank.create') }}" class="bank-btn bank-btn-primary">
+        <a href="{{ route('admin.bank.create') }}" class="bank-btn bank-btn-primary" wire:navigate>
             <i class="fa-solid fa-plus"></i>
             Tambah Bank
         </a>
@@ -534,7 +534,7 @@
                 Cari
             </button>
 
-            <a href="{{ route('admin.bank.index') }}" class="bank-btn bank-btn-light">
+            <a href="{{ route('admin.bank.index') }}" class="bank-btn bank-btn-light" wire:navigate>
                 <i class="fa-solid fa-rotate-left"></i>
                 Reset
             </a>
@@ -581,6 +581,7 @@
                                         class="bank-action bank-action-edit"
                                         title="Edit Bank"
                                         aria-label="Edit bank {{ $item->nama_bank }}"
+                                        wire:navigate
                                     >
                                         <i class="fa-solid fa-pen"></i>
                                     </a>
@@ -631,35 +632,51 @@
 </div>
 @endsection
 
+
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.form-hapus-bank').forEach(function (form) {
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
+(function () {
+    function initBankPage() {
+        document.querySelectorAll('.form-hapus-bank').forEach(function (form) {
+            if (form.dataset.initialized === 'true') {
+                return;
+            }
 
-            Swal.fire({
-                title: 'Yakin ingin menghapus?',
-                text: 'Data bank ini akan dihapus secara permanen.',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Ya, Hapus',
-                cancelButtonText: 'Batal',
-                confirmButtonColor: '#dc3545',
-                cancelButtonColor: '#6c757d',
-                reverseButtons: true,
-                buttonsStyling: true,
-                customClass: {
-                    popup: 'em-admin-swal-popup',
-                    title: 'em-admin-swal-title'
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    form.submit();
-                }
+            form.dataset.initialized = 'true';
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                Swal.fire({
+                    title: 'Yakin ingin menghapus?',
+                    text: 'Data bank ini akan dihapus secara permanen.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Hapus',
+                    cancelButtonText: 'Batal',
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    reverseButtons: true,
+                    buttonsStyling: true,
+                    customClass: {
+                        popup: 'em-admin-swal-popup',
+                        title: 'em-admin-swal-title'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        HTMLFormElement.prototype.submit.call(form);
+                    }
+                });
             });
         });
-    });
-});
+    }
+
+    if (!window.__bankPageListenersRegistered) {
+        document.addEventListener('DOMContentLoaded', initBankPage);
+        document.addEventListener('livewire:navigated', initBankPage);
+
+        window.__bankPageListenersRegistered = true;
+    }
+})();
 </script>
 @endpush

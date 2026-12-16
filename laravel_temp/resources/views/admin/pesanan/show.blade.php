@@ -118,7 +118,7 @@
             <p>Informasi transaksi, detail produk, dan pengelolaan status.</p>
         </div>
 
-        <a href="{{ route('admin.pesanan.index') }}" class="detail-btn detail-btn-back">
+        <a href="{{ route('admin.pesanan.index') }}" class="detail-btn detail-btn-back" wire:navigate>
             <i class="fa-solid fa-arrow-left"></i> Kembali
         </a>
     </div>
@@ -275,10 +275,16 @@
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('formUpdateStatusPesanan');
+(function () {
+    function initUpdateStatusPesanan() {
+        const form = document.getElementById('formUpdateStatusPesanan');
 
-    if (form) {
+        if (!form || form.dataset.initialized === 'true') {
+            return;
+        }
+
+        form.dataset.initialized = 'true';
+
         form.addEventListener('submit', function (e) {
             e.preventDefault();
 
@@ -299,11 +305,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             }).then((result) => {
                 if (result.isConfirmed) {
-                    form.submit();
+                    HTMLFormElement.prototype.submit.call(form);
                 }
             });
         });
     }
-});
+
+    document.addEventListener('DOMContentLoaded', initUpdateStatusPesanan);
+    document.addEventListener('livewire:navigated', initUpdateStatusPesanan);
+})();
 </script>
 @endsection

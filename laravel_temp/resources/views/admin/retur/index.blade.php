@@ -551,7 +551,7 @@
                 Cari
             </button>
 
-            <a href="{{ route('admin.retur.index') }}" class="retur-btn retur-btn-light">
+            <a href="{{ route('admin.retur.index') }}" class="retur-btn retur-btn-light" wire:navigate>
                 <i class="fa-solid fa-rotate-left"></i>
                 Reset
             </a>
@@ -617,6 +617,7 @@
                                     class="retur-action"
                                     title="Detail Retur"
                                     aria-label="Detail retur {{ $item->id_retur }}"
+                                    wire:navigate
                                 >
                                     <i class="fa-regular fa-eye"></i>
                                 </a>

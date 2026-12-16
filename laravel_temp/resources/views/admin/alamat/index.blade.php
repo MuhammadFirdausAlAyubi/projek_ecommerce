@@ -420,7 +420,8 @@
         </div>
 
         <a href="{{ route('admin.alamat.create') }}"
-           class="alamat-btn alamat-primary">
+           class="alamat-btn alamat-primary"
+           wire:navigate>
             <i class="fa-solid fa-plus"></i>
             Tambah Alamat
         </a>
@@ -538,7 +539,8 @@
             </button>
 
             <a href="{{ route('admin.alamat.index') }}"
-               class="alamat-btn alamat-secondary">
+               class="alamat-btn alamat-secondary"
+               wire:navigate>
                 <i class="fa-solid fa-rotate-left"></i>
                 Reset
             </a>
@@ -628,6 +630,7 @@
                                         href="{{ route('admin.alamat.show', $item->id_alamat) }}"
                                         title="Detail alamat"
                                         aria-label="Detail alamat"
+                                        wire:navigate
                                     >
                                         <i class="fa-solid fa-eye"></i>
                                     </a>
@@ -638,6 +641,7 @@
                                         href="{{ route('admin.alamat.edit', $item->id_alamat) }}"
                                         title="Edit alamat"
                                         aria-label="Edit alamat"
+                                        wire:navigate
                                     >
                                         <i class="fa-solid fa-pen"></i>
                                     </a>
@@ -694,33 +698,44 @@
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.form-hapus-alamat').forEach(function (form) {
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
+(function () {
+    function initAlamatPage() {
+        document.querySelectorAll('.form-hapus-alamat').forEach(function (form) {
+            if (form.dataset.initialized === 'true') {
+                return;
+            }
 
-            Swal.fire({
-                title: 'Yakin ingin menghapus?',
-                text: 'Alamat pelanggan ini akan dihapus dan tidak dapat dikembalikan.',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Ya, Hapus',
-                cancelButtonText: 'Batal',
-                buttonsStyling: true,
-                confirmButtonColor: '#dc3545',
-                cancelButtonColor: '#6c757d',
-                reverseButtons: true,
-                customClass: {
-                    popup: 'em-admin-swal-popup',
-                    title: 'em-admin-swal-title'
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    form.submit();
-                }
+            form.dataset.initialized = 'true';
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                Swal.fire({
+                    title: 'Yakin ingin menghapus?',
+                    text: 'Alamat pelanggan ini akan dihapus dan tidak dapat dikembalikan.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Hapus',
+                    cancelButtonText: 'Batal',
+                    buttonsStyling: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    reverseButtons: true,
+                    customClass: {
+                        popup: 'em-admin-swal-popup',
+                        title: 'em-admin-swal-title'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        HTMLFormElement.prototype.submit.call(form);
+                    }
+                });
             });
         });
-    });
-});
+    }
+
+    document.addEventListener('DOMContentLoaded', initAlamatPage);
+    document.addEventListener('livewire:navigated', initAlamatPage);
+})();
 </script>
 @endsection

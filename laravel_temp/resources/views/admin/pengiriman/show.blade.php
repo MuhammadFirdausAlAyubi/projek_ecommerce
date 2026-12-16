@@ -55,7 +55,7 @@
             <h2>Pengiriman #{{ $pengiriman->id_pengiriman }}</h2>
             <p>Informasi pesanan, ekspedisi, dan pembaruan status pengiriman.</p>
         </div>
-        <a href="{{ route('admin.pengiriman.index') }}" class="sd-btn sd-btn-light">
+        <a href="{{ route('admin.pengiriman.index') }}" class="sd-btn sd-btn-light" wire:navigate>
             <i class="fa-solid fa-arrow-left"></i> Kembali
         </a>
     </div>
@@ -184,12 +184,19 @@
 </div>
 @endsection
 
+
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('formUpdateStatusPengiriman');
+(function () {
+    function initUpdateStatusPengirimanPage() {
+        const form = document.getElementById('formUpdateStatusPengiriman');
 
-    if (form) {
+        if (!form || form.dataset.initialized === 'true') {
+            return;
+        }
+
+        form.dataset.initialized = 'true';
+
         form.addEventListener('submit', function (e) {
             e.preventDefault();
 
@@ -216,11 +223,19 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             }).then((result) => {
                 if (result.isConfirmed) {
-                    form.submit();
+                    HTMLFormElement.prototype.submit.call(form);
                 }
             });
         });
     }
-});
+
+    if (!window.__updateStatusPengirimanListenersRegistered) {
+        document.addEventListener('DOMContentLoaded', initUpdateStatusPengirimanPage);
+        document.addEventListener('livewire:navigated', initUpdateStatusPengirimanPage);
+
+        window.__updateStatusPengirimanListenersRegistered = true;
+    }
+})();
 </script>
 @endpush
+

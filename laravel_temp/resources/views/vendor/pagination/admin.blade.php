@@ -31,7 +31,7 @@
                 </span>
             @else
                 <a class="page-btn"
-                   href="{{ $paginator->previousPageUrl() }}">
+                   href="{{ $paginator->previousPageUrl() }}" wire:navigate>
                     <i class="fa-solid fa-chevron-left"></i>
                     Previous
                 </a>
@@ -40,7 +40,7 @@
             {{-- HALAMAN PERTAMA --}}
             @if ($start > 1)
                 <a class="page-number"
-                   href="{{ $paginator->url(1) }}">1</a>
+                   href="{{ $paginator->url(1) }}" wire:navigate>1</a>
 
                 @if ($start > 2)
                     <span class="page-dots">...</span>
@@ -56,7 +56,7 @@
                     </span>
                 @else
                     <a class="page-number"
-                       href="{{ $paginator->url($page) }}">
+                       href="{{ $paginator->url($page) }}" wire:navigate>
                         {{ $page }}
                     </a>
                 @endif
@@ -69,7 +69,7 @@
                 @endif
 
                 <a class="page-number"
-                   href="{{ $paginator->url($last) }}">
+                   href="{{ $paginator->url($last) }}" wire:navigate>
                     {{ $last }}
                 </a>
             @endif
@@ -77,7 +77,7 @@
             {{-- NEXT --}}
             @if ($paginator->hasMorePages())
                 <a class="page-btn"
-                   href="{{ $paginator->nextPageUrl() }}">
+                   href="{{ $paginator->nextPageUrl() }}" wire:navigate>
                     Next
                     <i class="fa-solid fa-chevron-right"></i>
                 </a>

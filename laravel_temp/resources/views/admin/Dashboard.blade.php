@@ -356,8 +356,7 @@
                                     <div class="empty-icon"><i class="fa-solid fa-box-open"></i></div>
                                     <strong>Belum ada produk</strong>
                                     <p>Produk yang ditambahkan akan tampil di sini.</p>
-                                    <a href="{{ route('admin.produk.create') }}" style="color:#246bfd;font-weight:700">
-                                        Tambah produk pertama
+                                        <a href="{{ route('admin.produk.create') }}" wire:navigate style="color:#246bfd;font-weight:700">                                        Tambah produk pertama
                                     </a>
                                 </div>
                             </td>

@@ -108,7 +108,7 @@
             </div>
 
             <div class="pe-actions">
-                <a href="{{ route('admin.pembelian.index') }}" class="pe-btn pe-secondary">Kembali</a>
+                <a href="{{ route('admin.pembelian.index') }}" class="pe-btn pe-secondary" wire:navigate>Kembali</a>
                 <button type="submit" class="pe-btn pe-primary">
                     <i class="fa-solid fa-check"></i> Simpan Status
                 </button>
@@ -118,11 +118,21 @@
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('formProsesPembelian');
-    const status = document.getElementById('status_pembelian');
+(function () {
+    function initProsesPembelianPage() {
+        const form = document.getElementById('formProsesPembelian');
+        const status = document.getElementById('status_pembelian');
 
-    if (form) {
+        if (!form || !status) {
+            return;
+        }
+
+        if (form.dataset.initialized === 'true') {
+            return;
+        }
+
+        form.dataset.initialized = 'true';
+
         form.addEventListener('submit', function (e) {
             e.preventDefault();
 
@@ -169,11 +179,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             }).then((result) => {
                 if (result.isConfirmed) {
-                    form.submit();
+                    HTMLFormElement.prototype.submit.call(form);
                 }
             });
         });
     }
-});
+
+    document.addEventListener('DOMContentLoaded', initProsesPembelianPage);
+    document.addEventListener('livewire:navigated', initProsesPembelianPage);
+})();
 </script>
 @endsection

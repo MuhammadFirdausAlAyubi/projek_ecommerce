@@ -576,7 +576,7 @@
                 Cari
             </button>
 
-            <a href="{{ route('admin.pesanan.index') }}" class="pesanan-btn pesanan-btn-light">
+            <a href="{{ route('admin.pesanan.index') }}" class="pesanan-btn pesanan-btn-light" wire:navigate>
                 <i class="fa-solid fa-rotate-left"></i>
                 Reset
             </a>
@@ -639,6 +639,7 @@
                                     class="pesanan-action"
                                     title="Detail Pesanan"
                                     aria-label="Detail pesanan {{ $item->id_pesanan }}"
+                                    wire:navigate
                                 >
                                     <i class="fa-regular fa-eye"></i>
                                 </a>
@@ -662,7 +663,7 @@
                 Menampilkan {{ $pesanan->firstItem() ?? 0 }}–{{ $pesanan->lastItem() ?? 0 }}
                 dari {{ $pesanan->total() }} pesanan
             </span>
-        {{ $pesanan->appends(request()->query())->links('vendor.pagination.admin') }}
+            {{ $pesanan->appends(request()->query())->links('vendor.pagination.admin') }}
         </div>
     </div>
 </div>

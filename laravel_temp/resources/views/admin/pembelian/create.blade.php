@@ -116,7 +116,7 @@
         </div>
 
         <div class="pc-actions">
-            <a href="{{ route('admin.pembelian.index') }}" class="pc-btn pc-secondary">Batal</a>
+            <a href="{{ route('admin.pembelian.index') }}" class="pc-btn pc-secondary" wire:navigate>Batal</a>
             <button type="submit" class="pc-btn pc-primary">
                 <i class="fa-solid fa-floppy-disk"></i> Simpan Pembelian
             </button>
@@ -150,155 +150,171 @@
 </template>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const daftar = document.getElementById('daftarProduk');
-    const template = document.getElementById('templateProduk');
-    const totalTampil = document.getElementById('totalTampil');
-    const form = document.getElementById('formPembelian');
+(function () {
+    function initPembelianCreatePage() {
+        const daftar = document.getElementById('daftarProduk');
+        const template = document.getElementById('templateProduk');
+        const totalTampil = document.getElementById('totalTampil');
+        const form = document.getElementById('formPembelian');
+        const tombolTambah = document.getElementById('tambahProduk');
 
-    function rupiah(nilai) {
-        return 'Rp ' + Number(nilai || 0).toLocaleString('id-ID', {
-            maximumFractionDigits: 2
-        });
-    }
-
-    function tampilkanPeringatan(pesan) {
-        Swal.fire({
-            title: 'Data belum lengkap!',
-            text: pesan,
-            icon: 'warning',
-            confirmButtonText: 'Mengerti',
-            buttonsStyling: true,
-            confirmButtonColor: '#246bfd',
-            customClass: {
-                popup: 'em-admin-swal-popup',
-                title: 'em-admin-swal-title'
-            }
-        });
-    }
-
-    function hitungTotal() {
-        let total = 0;
-
-        daftar.querySelectorAll('.baris-produk').forEach(function (baris) {
-            const jumlah = Number(baris.querySelector('.jumlah-produk').value) || 0;
-            const harga = Number(baris.querySelector('.harga-produk').value) || 0;
-            const subtotal = jumlah * harga;
-
-            baris.querySelector('.pc-subtotal').textContent = rupiah(subtotal);
-            total += subtotal;
-        });
-
-        totalTampil.textContent = rupiah(total);
-    }
-
-    function tambahBaris() {
-        const clone = template.content.cloneNode(true);
-        daftar.appendChild(clone);
-        hitungTotal();
-    }
-
-    document.getElementById('tambahProduk').addEventListener('click', tambahBaris);
-
-    daftar.addEventListener('input', function (event) {
-        if (event.target.matches('.jumlah-produk, .harga-produk')) {
-            hitungTotal();
-        }
-    });
-
-    daftar.addEventListener('click', function (event) {
-        const tombol = event.target.closest('.hapus-produk');
-
-        if (tombol) {
-            const baris = tombol.closest('.baris-produk');
-
-            if (daftar.querySelectorAll('.baris-produk').length > 1) {
-                baris.remove();
-                hitungTotal();
-            } else {
-                Swal.fire({
-                    title: 'Tidak dapat menghapus!',
-                    text: 'Minimal harus ada satu produk dalam pembelian.',
-                    icon: 'warning',
-                    confirmButtonText: 'Mengerti',
-                    buttonsStyling: true,
-                    confirmButtonColor: '#246bfd',
-                    customClass: {
-                        popup: 'em-admin-swal-popup',
-                        title: 'em-admin-swal-title'
-                    }
-                });
-            }
-        }
-    });
-
-    form.addEventListener('submit', function (event) {
-        const supplier = document.getElementById('id_supplier');
-        const tanggal = document.getElementById('tanggal_pembelian');
-        const baris = daftar.querySelectorAll('.baris-produk');
-
-        if (!supplier.value) {
-            event.preventDefault();
-            tampilkanPeringatan('Silakan pilih supplier terlebih dahulu.');
-            supplier.focus();
+        if (!daftar || !template || !totalTampil || !form || !tombolTambah) {
             return;
         }
 
-        if (!tanggal.value.trim() || !tanggal.checkValidity()) {
-            event.preventDefault();
-            tampilkanPeringatan('Tanggal pembelian wajib diisi dengan format yang valid.');
-            tanggal.focus();
+        if (form.dataset.initialized === 'true') {
             return;
         }
 
-        if (!baris.length) {
-            event.preventDefault();
-            tampilkanPeringatan('Tambahkan minimal satu produk.');
-            return;
+        form.dataset.initialized = 'true';
+
+        function rupiah(nilai) {
+            return 'Rp ' + Number(nilai || 0).toLocaleString('id-ID', {
+                maximumFractionDigits: 2
+            });
         }
 
-        const produkDipilih = Array.from(daftar.querySelectorAll('.pilih-produk'))
-            .map(function (select) {
-                return select.value;
+        function tampilkanPeringatan(pesan) {
+            Swal.fire({
+                title: 'Data belum lengkap!',
+                text: pesan,
+                icon: 'warning',
+                confirmButtonText: 'Mengerti',
+                buttonsStyling: true,
+                confirmButtonColor: '#246bfd',
+                customClass: {
+                    popup: 'em-admin-swal-popup',
+                    title: 'em-admin-swal-title'
+                }
+            });
+        }
+
+        function hitungTotal() {
+            let total = 0;
+
+            daftar.querySelectorAll('.baris-produk').forEach(function (baris) {
+                const jumlah = Number(baris.querySelector('.jumlah-produk').value) || 0;
+                const harga = Number(baris.querySelector('.harga-produk').value) || 0;
+                const subtotal = jumlah * harga;
+
+                baris.querySelector('.pc-subtotal').textContent = rupiah(subtotal);
+                total += subtotal;
             });
 
-        if (produkDipilih.some(function (id) {
-            return !id;
-        })) {
-            event.preventDefault();
-            tampilkanPeringatan('Pilih produk pada semua baris.');
-            return;
+            totalTampil.textContent = rupiah(total);
         }
 
-        if (new Set(produkDipilih).size !== produkDipilih.length) {
-            event.preventDefault();
-            tampilkanPeringatan('Produk yang sama tidak boleh dipilih dua kali. Gabungkan jumlahnya dalam satu baris.');
-            return;
+        function tambahBaris() {
+            const clone = template.content.cloneNode(true);
+            daftar.appendChild(clone);
+            hitungTotal();
         }
 
-        const jumlahProduk = Array.from(daftar.querySelectorAll('.jumlah-produk'));
-        const hargaProduk = Array.from(daftar.querySelectorAll('.harga-produk'));
+        tombolTambah.addEventListener('click', tambahBaris);
 
-        for (let i = 0; i < jumlahProduk.length; i++) {
-            if (!jumlahProduk[i].value.trim() || !jumlahProduk[i].checkValidity()) {
+        daftar.addEventListener('input', function (event) {
+            if (event.target.matches('.jumlah-produk, .harga-produk')) {
+                hitungTotal();
+            }
+        });
+
+        daftar.addEventListener('click', function (event) {
+            const tombol = event.target.closest('.hapus-produk');
+
+            if (tombol) {
+                const baris = tombol.closest('.baris-produk');
+
+                if (daftar.querySelectorAll('.baris-produk').length > 1) {
+                    baris.remove();
+                    hitungTotal();
+                } else {
+                    Swal.fire({
+                        title: 'Tidak dapat menghapus!',
+                        text: 'Minimal harus ada satu produk dalam pembelian.',
+                        icon: 'warning',
+                        confirmButtonText: 'Mengerti',
+                        buttonsStyling: true,
+                        confirmButtonColor: '#246bfd',
+                        customClass: {
+                            popup: 'em-admin-swal-popup',
+                            title: 'em-admin-swal-title'
+                        }
+                    });
+                }
+            }
+        });
+
+        form.addEventListener('submit', function (event) {
+            const supplier = document.getElementById('id_supplier');
+            const tanggal = document.getElementById('tanggal_pembelian');
+            const baris = daftar.querySelectorAll('.baris-produk');
+
+            if (!supplier.value) {
                 event.preventDefault();
-                tampilkanPeringatan('Jumlah produk harus berupa bilangan bulat minimal 1.');
-                jumlahProduk[i].focus();
+                tampilkanPeringatan('Silakan pilih supplier terlebih dahulu.');
+                supplier.focus();
                 return;
             }
-        }
 
-        for (let i = 0; i < hargaProduk.length; i++) {
-            if (!hargaProduk[i].value.trim() || !hargaProduk[i].checkValidity()) {
+            if (!tanggal.value.trim() || !tanggal.checkValidity()) {
                 event.preventDefault();
-                tampilkanPeringatan('Harga beli wajib diisi dan tidak boleh negatif.');
-                hargaProduk[i].focus();
+                tampilkanPeringatan('Tanggal pembelian wajib diisi dengan format yang valid.');
+                tanggal.focus();
                 return;
             }
-        }
-    });
 
-    tambahBaris();
-});
+            if (!baris.length) {
+                event.preventDefault();
+                tampilkanPeringatan('Tambahkan minimal satu produk.');
+                return;
+            }
+
+            const produkDipilih = Array.from(daftar.querySelectorAll('.pilih-produk'))
+                .map(function (select) {
+                    return select.value;
+                });
+
+            if (produkDipilih.some(function (id) {
+                return !id;
+            })) {
+                event.preventDefault();
+                tampilkanPeringatan('Pilih produk pada semua baris.');
+                return;
+            }
+
+            if (new Set(produkDipilih).size !== produkDipilih.length) {
+                event.preventDefault();
+                tampilkanPeringatan('Produk yang sama tidak boleh dipilih dua kali. Gabungkan jumlahnya dalam satu baris.');
+                return;
+            }
+
+            const jumlahProduk = Array.from(daftar.querySelectorAll('.jumlah-produk'));
+            const hargaProduk = Array.from(daftar.querySelectorAll('.harga-produk'));
+
+            for (let i = 0; i < jumlahProduk.length; i++) {
+                if (!jumlahProduk[i].value.trim() || !jumlahProduk[i].checkValidity()) {
+                    event.preventDefault();
+                    tampilkanPeringatan('Jumlah produk harus berupa bilangan bulat minimal 1.');
+                    jumlahProduk[i].focus();
+                    return;
+                }
+            }
+
+            for (let i = 0; i < hargaProduk.length; i++) {
+                if (!hargaProduk[i].value.trim() || !hargaProduk[i].checkValidity()) {
+                    event.preventDefault();
+                    tampilkanPeringatan('Harga beli wajib diisi dan tidak boleh negatif.');
+                    hargaProduk[i].focus();
+                    return;
+                }
+            }
+        });
+
+        tambahBaris();
+    }
+
+    document.addEventListener('DOMContentLoaded', initPembelianCreatePage);
+    document.addEventListener('livewire:navigated', initPembelianCreatePage);
+})();
 </script>
 @endsection

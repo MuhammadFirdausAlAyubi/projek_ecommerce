@@ -77,7 +77,7 @@
                 </div>
 
                 <div class="ef-actions">
-                    <a href="{{ route('admin.ekspedisi.index') }}" class="ef-btn ef-light">
+                    <a href="{{ route('admin.ekspedisi.index') }}" class="ef-btn ef-light" wire:navigate>
                         <i class="fa-solid fa-arrow-left"></i> Batal
                     </a>
                     <button type="submit" class="ef-btn ef-primary">
@@ -90,12 +90,19 @@
 </div>
 @endsection
 
+
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('formTambahEkspedisi');
+(function () {
+    function initTambahEkspedisiPage() {
+        const form = document.getElementById('formTambahEkspedisi');
 
-    if (form) {
+        if (!form || form.dataset.initialized === 'true') {
+            return;
+        }
+
+        form.dataset.initialized = 'true';
+
         form.addEventListener('submit', function (e) {
             e.preventDefault();
 
@@ -140,9 +147,16 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-            form.submit();
+            HTMLFormElement.prototype.submit.call(form);
         });
     }
-});
+
+    if (!window.__tambahEkspedisiListenersRegistered) {
+        document.addEventListener('DOMContentLoaded', initTambahEkspedisiPage);
+        document.addEventListener('livewire:navigated', initTambahEkspedisiPage);
+
+        window.__tambahEkspedisiListenersRegistered = true;
+    }
+})();
 </script>
 @endpush

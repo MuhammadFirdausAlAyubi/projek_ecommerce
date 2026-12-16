@@ -447,7 +447,8 @@
         </div>
 
         <a href="{{ route('admin.user.create') }}"
-           class="user-btn user-btn-primary">
+           class="user-btn user-btn-primary"
+           wire:navigate>
             <i class="fa-solid fa-user-plus"></i>
             Tambah User
         </a>
@@ -563,7 +564,8 @@
             </button>
 
             <a href="{{ route('admin.user.index') }}"
-               class="user-btn user-btn-secondary">
+               class="user-btn user-btn-secondary"
+               wire:navigate>
                 <i class="fa-solid fa-rotate-left"></i>
                 Reset
             </a>
@@ -651,6 +653,7 @@
                                         class="user-action user-btn-edit"
                                         title="Edit user"
                                         aria-label="Edit user"
+                                        wire:navigate
                                     >
                                         <i class="fa-solid fa-pen"></i>
                                     </a>
@@ -711,35 +714,46 @@
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.form-hapus-user').forEach(function (form) {
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
+(function () {
+    function initUserPage() {
+        document.querySelectorAll('.form-hapus-user').forEach(function (form) {
+            if (form.dataset.initialized === 'true') {
+                return;
+            }
 
-            const namaUser = form.dataset.nama;
+            form.dataset.initialized = 'true';
 
-            Swal.fire({
-                title: 'Yakin ingin menghapus?',
-                text: 'Akun ' + namaUser + ' akan dihapus secara permanen.',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Ya, Hapus',
-                cancelButtonText: 'Batal',
-                buttonsStyling: true,
-                confirmButtonColor: '#dc3545',
-                cancelButtonColor: '#6c757d',
-                reverseButtons: true,
-                customClass: {
-                    popup: 'em-admin-swal-popup',
-                    title: 'em-admin-swal-title'
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    form.submit();
-                }
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                const namaUser = form.dataset.nama;
+
+                Swal.fire({
+                    title: 'Yakin ingin menghapus?',
+                    text: 'Akun ' + namaUser + ' akan dihapus secara permanen.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Hapus',
+                    cancelButtonText: 'Batal',
+                    buttonsStyling: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    reverseButtons: true,
+                    customClass: {
+                        popup: 'em-admin-swal-popup',
+                        title: 'em-admin-swal-title'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        HTMLFormElement.prototype.submit.call(form);
+                    }
+                });
             });
         });
-    });
-});
+    }
+
+    document.addEventListener('DOMContentLoaded', initUserPage);
+    document.addEventListener('livewire:navigated', initUserPage);
+})();
 </script>
 @endsection

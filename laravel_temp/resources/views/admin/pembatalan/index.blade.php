@@ -541,6 +541,7 @@
             <a
                 href="{{ route('admin.pembatalan.index') }}"
                 class="pembatalan-btn pembatalan-btn-light"
+                wire:navigate
             >
                 <i class="fa-solid fa-rotate-left"></i>
                 Reset
@@ -615,6 +616,7 @@
                                     href="{{ route('admin.pembatalan.show', $item->id_pembatalan) }}"
                                     class="pembatalan-action"
                                     title="Lihat Detail"
+                                    wire:navigate
                                 >
                                     <i class="fa-solid fa-eye"></i>
                                 </a>
@@ -641,7 +643,7 @@
         </div>
 
         <div class="pembatalan-pagination">
-            {{ $permohonan->links() }}
+            {{ $permohonan->links('vendor.pagination.admin') }}
         </div>
 
     </div>

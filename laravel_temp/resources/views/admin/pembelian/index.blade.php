@@ -383,6 +383,7 @@
         </div>
 
         <a href="{{ route('admin.pembelian.create') }}"
+           wire:navigate
            class="pb-btn pb-primary">
             <i class="fa-solid fa-plus"></i>
             Tambah Pembelian
@@ -456,6 +457,7 @@
             </button>
 
             <a href="{{ route('admin.pembelian.index') }}"
+               wire:navigate
                class="pb-btn pb-secondary">
                 <i class="fa-solid fa-rotate-left"></i>
                 Reset
@@ -536,6 +538,7 @@
                                     {{-- DETAIL --}}
                                     <a
                                         href="{{ route('admin.pembelian.show', $item->id_pembelian) }}"
+                                        wire:navigate
                                         class="pb-action pb-detail"
                                         title="Detail pembelian"
                                         aria-label="Detail pembelian"
@@ -548,6 +551,7 @@
                                         {{-- EDIT --}}
                                         <a
                                             href="{{ route('admin.pembelian.edit', $item->id_pembelian) }}"
+                                            wire:navigate
                                             class="pb-action pb-edit"
                                             title="Ubah status pembelian"
                                             aria-label="Ubah status pembelian"
@@ -610,33 +614,42 @@
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.form-hapus-pembelian').forEach(function (form) {
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
+(function () {
+    function initPembelianPage() {
+        document.querySelectorAll('.form-hapus-pembelian').forEach(function (form) {
+            if (form.dataset.initialized === 'true') return;
 
-            Swal.fire({
-                title: 'Yakin ingin menghapus?',
-                text: 'Pembelian ini beserta detail produknya akan dihapus dan tidak dapat dikembalikan.',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Ya, Hapus',
-                cancelButtonText: 'Batal',
-                buttonsStyling: true,
-                confirmButtonColor: '#dc3545',
-                cancelButtonColor: '#6c757d',
-                reverseButtons: true,
-                customClass: {
-                    popup: 'em-admin-swal-popup',
-                    title: 'em-admin-swal-title'
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    form.submit();
-                }
+            form.dataset.initialized = 'true';
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                Swal.fire({
+                    title: 'Yakin ingin menghapus?',
+                    text: 'Pembelian ini beserta detail produknya akan dihapus dan tidak dapat dikembalikan.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Hapus',
+                    cancelButtonText: 'Batal',
+                    buttonsStyling: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    reverseButtons: true,
+                    customClass: {
+                        popup: 'em-admin-swal-popup',
+                        title: 'em-admin-swal-title'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        HTMLFormElement.prototype.submit.call(form);
+                    }
+                });
             });
         });
-    });
-});
+    }
+
+    document.addEventListener('DOMContentLoaded', initPembelianPage);
+    document.addEventListener('livewire:navigated', initPembelianPage);
+})();
 </script>
 @endpush

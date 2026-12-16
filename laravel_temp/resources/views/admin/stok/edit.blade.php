@@ -62,7 +62,8 @@
         </button>
 
         <a href="{{ route('admin.stok.index') }}"
-           style="margin-left:8px;color:#64748b;text-decoration:none;">
+           style="margin-left:8px;color:#64748b;text-decoration:none;"
+           wire:navigate>
             Kembali
         </a>
     </form>
@@ -71,38 +72,54 @@
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('formEditStok');
+(function () {
+    function initEditStokPage() {
+        const form = document.getElementById('formEditStok');
 
-    form.addEventListener('submit', function (e) {
-        const jumlahStok = document.getElementById('jumlah_stok').value.trim();
-        const stokMinimum = document.getElementById('stok_minimum').value.trim();
-
-        let pesan = '';
-
-        if (jumlahStok === '') {
-            pesan = 'Jumlah stok saat ini belum diisi.';
-        } else if (Number(jumlahStok) < 0) {
-            pesan = 'Jumlah stok tidak boleh kurang dari 0.';
-        } else if (stokMinimum === '') {
-            pesan = 'Batas minimum stok belum diisi.';
-        } else if (Number(stokMinimum) < 0) {
-            pesan = 'Batas minimum stok tidak boleh kurang dari 0.';
+        if (!form || form.dataset.initialized === 'true') {
+            return;
         }
 
-        if (pesan !== '') {
-            e.preventDefault();
+        form.dataset.initialized = 'true';
 
-            Swal.fire({
-                title: 'Data Belum Lengkap!',
-                text: pesan,
-                icon: 'warning',
-                confirmButtonText: 'Mengerti',
-                buttonsStyling: true,
-                confirmButtonColor: '#dc3545'
-            });
-        }
-    });
-});
+        form.addEventListener('submit', function (e) {
+            const jumlahStok = document.getElementById('jumlah_stok').value.trim();
+            const stokMinimum = document.getElementById('stok_minimum').value.trim();
+
+            let pesan = '';
+
+            if (jumlahStok === '') {
+                pesan = 'Jumlah stok saat ini belum diisi.';
+            } else if (Number(jumlahStok) < 0) {
+                pesan = 'Jumlah stok tidak boleh kurang dari 0.';
+            } else if (stokMinimum === '') {
+                pesan = 'Batas minimum stok belum diisi.';
+            } else if (Number(stokMinimum) < 0) {
+                pesan = 'Batas minimum stok tidak boleh kurang dari 0.';
+            }
+
+            if (pesan !== '') {
+                e.preventDefault();
+
+                Swal.fire({
+                    title: 'Data Belum Lengkap!',
+                    text: pesan,
+                    icon: 'warning',
+                    confirmButtonText: 'Mengerti',
+                    buttonsStyling: true,
+                    confirmButtonColor: '#dc3545'
+                });
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initEditStokPage);
+    } else {
+        initEditStokPage();
+    }
+
+    document.addEventListener('livewire:navigated', initEditStokPage);
+})();
 </script>
 @endpush

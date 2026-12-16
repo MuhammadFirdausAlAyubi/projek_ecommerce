@@ -1,4 +1,3 @@
-
 @extends('admin.layouts.app')
 
 @section('title', 'Ulasan Produk')
@@ -520,7 +519,8 @@
             </button>
 
             <a href="{{ route('admin.ulasan.index') }}"
-               class="btn btn-light">
+               class="btn btn-light"
+               wire:navigate>
                 <i class="fa-solid fa-rotate-left"></i>
                 Reset
             </a>
@@ -596,11 +596,11 @@
 
                             <td>
                                 <div class="actions">
-                                   <form
-                                    action="{{ route('admin.ulasan.destroy', $item->id_ulasan) }}"
-                                    method="POST"
-                                    class="form-hapus-ulasan"
-                                >
+                                    <form
+                                        action="{{ route('admin.ulasan.destroy', $item->id_ulasan) }}"
+                                        method="POST"
+                                        class="form-hapus-ulasan"
+                                    >
                                         @csrf
                                         @method('DELETE')
 
@@ -642,34 +642,51 @@
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.form-hapus-ulasan').forEach(function (form) {
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
+(function () {
+    function initUlasanPage() {
+        const forms = document.querySelectorAll('.form-hapus-ulasan');
 
-            Swal.fire({
-                title: 'Yakin ingin menghapus?',
-                text: 'Ulasan yang dihapus tidak dapat dikembalikan.',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Ya, Hapus',
-                cancelButtonText: 'Batal',
-                buttonsStyling: true,
-                confirmButtonColor: '#dc3545',
-                cancelButtonColor: '#6c757d',
-                reverseButtons: true,
-                customClass: {
-                    popup: 'em-admin-swal-popup',
-                    title: 'em-admin-swal-title'
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    form.submit();
-                }
+        forms.forEach(function (form) {
+            if (form.dataset.initialized === 'true') {
+                return;
+            }
+
+            form.dataset.initialized = 'true';
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                Swal.fire({
+                    title: 'Yakin ingin menghapus?',
+                    text: 'Ulasan yang dihapus tidak dapat dikembalikan.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Hapus',
+                    cancelButtonText: 'Batal',
+                    buttonsStyling: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    reverseButtons: true,
+                    customClass: {
+                        popup: 'em-admin-swal-popup',
+                        title: 'em-admin-swal-title'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        HTMLFormElement.prototype.submit.call(form);
+                    }
+                });
             });
         });
-    });
-});
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initUlasanPage);
+    } else {
+        initUlasanPage();
+    }
+
+    document.addEventListener('livewire:navigated', initUlasanPage);
+})();
 </script>
 @endpush
-

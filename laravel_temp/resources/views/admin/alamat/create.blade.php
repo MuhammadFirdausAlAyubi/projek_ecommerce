@@ -1,3 +1,4 @@
+
 @extends('admin.layouts.app')
 
 @section('title', 'Tambah Alamat')
@@ -88,17 +89,23 @@
         </div>
 
         <div class="alamat-actions">
-            <a href="{{ route('admin.alamat.index') }}" class="alamat-btn alamat-back">Batal</a>
+            <a href="{{ route('admin.alamat.index') }}" class="alamat-btn alamat-back" wire:navigate>Batal</a>
             <button type="submit" class="alamat-btn alamat-save"><i class="fa-solid fa-floppy-disk"></i> Simpan Alamat</button>
         </div>
     </form>
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('formTambahAlamat');
+(function () {
+    function initTambahAlamatPage() {
+        const form = document.getElementById('formTambahAlamat');
 
-    if (form) {
+        if (!form || form.dataset.initialized === 'true') {
+            return;
+        }
+
+        form.dataset.initialized = 'true';
+
         form.addEventListener('submit', function (e) {
             e.preventDefault();
 
@@ -114,7 +121,7 @@ document.addEventListener('DOMContentLoaded', function () {
             ];
 
             for (const field of fields) {
-                const input = document.getElementById(field.id);
+                const input = form.querySelector('#' + field.id);
 
                 if (!input.value.trim()) {
                     Swal.fire({
@@ -136,9 +143,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             }
 
-            form.submit();
+            HTMLFormElement.prototype.submit.call(form);
         });
     }
-});
+
+    document.addEventListener('DOMContentLoaded', initTambahAlamatPage);
+    document.addEventListener('livewire:navigated', initTambahAlamatPage);
+})();
 </script>
 @endsection

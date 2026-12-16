@@ -542,7 +542,8 @@
             </button>
 
             <a href="{{ route('admin.keranjang.index') }}"
-               class="kp-btn kp-secondary">
+               class="kp-btn kp-secondary"
+               wire:navigate>
                 <i class="fa-solid fa-rotate-left"></i>
                 Reset
             </a>
@@ -625,6 +626,7 @@
                                         href="{{ route('admin.keranjang.show', $item->id_keranjang) }}"
                                         title="Lihat detail"
                                         aria-label="Lihat detail"
+                                        wire:navigate
                                     >
                                         <i class="fa-solid fa-eye"></i>
                                     </a>
@@ -675,41 +677,52 @@
         {{-- PAGINATION --}}
         @if($keranjang->hasPages())
             <div class="kp-pagination">
-            {{ $keranjang->appends(request()->query())->links('vendor.pagination.admin') }}
-        </div>
+                {{ $keranjang->appends(request()->query())->links('vendor.pagination.admin') }}
+            </div>
         @endif
 
     </div>
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.form-hapus-keranjang').forEach(function (form) {
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
+(function () {
+    function initKeranjangPage() {
+        document.querySelectorAll('.form-hapus-keranjang').forEach(function (form) {
+            if (form.dataset.initialized === 'true') {
+                return;
+            }
 
-            Swal.fire({
-                title: 'Yakin ingin mengosongkan keranjang?',
-                text: 'Seluruh isi keranjang ini akan dikosongkan dan tidak dapat dikembalikan.',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Ya, Kosongkan',
-                cancelButtonText: 'Batal',
-                buttonsStyling: true,
-                confirmButtonColor: '#dc3545',
-                cancelButtonColor: '#6c757d',
-                reverseButtons: true,
-                customClass: {
-                    popup: 'em-admin-swal-popup',
-                    title: 'em-admin-swal-title'
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    form.submit();
-                }
+            form.dataset.initialized = 'true';
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                Swal.fire({
+                    title: 'Yakin ingin mengosongkan keranjang?',
+                    text: 'Seluruh isi keranjang ini akan dikosongkan dan tidak dapat dikembalikan.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Kosongkan',
+                    cancelButtonText: 'Batal',
+                    buttonsStyling: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    reverseButtons: true,
+                    customClass: {
+                        popup: 'em-admin-swal-popup',
+                        title: 'em-admin-swal-title'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        HTMLFormElement.prototype.submit.call(form);
+                    }
+                });
             });
         });
-    });
-});
+    }
+
+    document.addEventListener('DOMContentLoaded', initKeranjangPage);
+    document.addEventListener('livewire:navigated', initKeranjangPage);
+})();
 </script>
 @endsection

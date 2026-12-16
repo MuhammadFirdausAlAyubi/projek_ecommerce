@@ -63,10 +63,10 @@
     </div>
 
     <div class="alamat-detail-actions">
-        <a href="{{ route('admin.alamat.index') }}" class="alamat-btn alamat-back">
+        <a href="{{ route('admin.alamat.index') }}" class="alamat-btn alamat-back" wire:navigate>
             <i class="fa-solid fa-arrow-left"></i> Kembali
         </a>
-        <a href="{{ route('admin.alamat.edit', $alamat->id_alamat) }}" class="alamat-btn alamat-edit">
+        <a href="{{ route('admin.alamat.edit', $alamat->id_alamat) }}" class="alamat-btn alamat-edit" wire:navigate>
             <i class="fa-solid fa-pen"></i> Edit Alamat
         </a>
     </div>

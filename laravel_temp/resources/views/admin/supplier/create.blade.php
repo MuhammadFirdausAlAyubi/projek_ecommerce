@@ -330,7 +330,8 @@
 
                 <div class="supplier-form-actions">
                     <a href="{{ route('admin.supplier.index') }}"
-                       class="supplier-form-btn supplier-form-btn-secondary">
+                       class="supplier-form-btn supplier-form-btn-secondary"
+                       wire:navigate>
                         <i class="fa-solid fa-arrow-left"></i>
                         Batal
                     </a>
@@ -350,10 +351,16 @@
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('formTambahSupplier');
+(function () {
+    function initTambahSupplierPage() {
+        const form = document.getElementById('formTambahSupplier');
 
-    if (form) {
+        if (!form || form.dataset.initialized === 'true') {
+            return;
+        }
+
+        form.dataset.initialized = 'true';
+
         form.addEventListener('submit', function (e) {
             const namaSupplier = document.getElementById('nama_supplier').value.trim();
 
@@ -377,6 +384,14 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
-});
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initTambahSupplierPage);
+    } else {
+        initTambahSupplierPage();
+    }
+
+    document.addEventListener('livewire:navigated', initTambahSupplierPage);
+})();
 </script>
 @endpush

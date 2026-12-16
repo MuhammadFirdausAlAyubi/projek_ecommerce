@@ -90,17 +90,23 @@
         </div>
 
         <div class="alamat-actions">
-            <a href="{{ route('admin.alamat.index') }}" class="alamat-btn alamat-back">Batal</a>
+            <a href="{{ route('admin.alamat.index') }}" class="alamat-btn alamat-back" wire:navigate>Batal</a>
             <button type="submit" class="alamat-btn alamat-save"><i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan</button>
         </div>
     </form>
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('formEditAlamat');
+(function () {
+    function initEditAlamatPage() {
+        const form = document.getElementById('formEditAlamat');
 
-    if (form) {
+        if (!form || form.dataset.initialized === 'true') {
+            return;
+        }
+
+        form.dataset.initialized = 'true';
+
         form.addEventListener('submit', function (e) {
             e.preventDefault();
 
@@ -116,7 +122,7 @@ document.addEventListener('DOMContentLoaded', function () {
             ];
 
             for (const field of fields) {
-                const input = document.getElementById(field.id);
+                const input = form.querySelector('#' + field.id);
 
                 if (!input.value.trim()) {
                     Swal.fire({
@@ -138,9 +144,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             }
 
-            form.submit();
+            HTMLFormElement.prototype.submit.call(form);
         });
     }
-});
+
+    document.addEventListener('DOMContentLoaded', initEditAlamatPage);
+    document.addEventListener('livewire:navigated', initEditAlamatPage);
+})();
 </script>
 @endsection

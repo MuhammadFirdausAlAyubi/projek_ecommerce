@@ -553,7 +553,7 @@
                 Cari
             </button>
 
-            <a href="{{ route('admin.pembayaran.index') }}" class="pembayaran-btn pembayaran-btn-light">
+            <a href="{{ route('admin.pembayaran.index') }}" class="pembayaran-btn pembayaran-btn-light" wire:navigate>
                 <i class="fa-solid fa-rotate-left"></i>
                 Reset
             </a>
@@ -623,6 +623,7 @@
                                     class="pembayaran-action"
                                     title="Detail Pembayaran"
                                     aria-label="Detail pembayaran {{ $item->id_pembayaran }}"
+                                    wire:navigate
                                 >
                                     <i class="fa-regular fa-eye"></i>
                                 </a>

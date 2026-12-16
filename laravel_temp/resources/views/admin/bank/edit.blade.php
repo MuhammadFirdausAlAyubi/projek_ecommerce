@@ -92,7 +92,7 @@
                 </div>
 
                 <div class="be-actions">
-                    <a href="{{ route('admin.bank.index') }}" class="be-btn be-light">
+                    <a href="{{ route('admin.bank.index') }}" wire:navigate class="be-btn be-light">
                         <i class="fa-solid fa-arrow-left"></i> Kembali
                     </a>
                     <div class="be-action-right">
@@ -109,10 +109,16 @@
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('formEditBank');
+(function () {
+    function initEditBankPage() {
+        const form = document.getElementById('formEditBank');
 
-    if (form) {
+        if (!form || form.dataset.initialized === 'true') {
+            return;
+        }
+
+        form.dataset.initialized = 'true';
+
         form.addEventListener('submit', function (e) {
             e.preventDefault();
 
@@ -157,9 +163,16 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-            form.submit();
+            HTMLFormElement.prototype.submit.call(form);
         });
     }
-});
+
+    if (!window.__editBankPageListenersRegistered) {
+        document.addEventListener('DOMContentLoaded', initEditBankPage);
+        document.addEventListener('livewire:navigated', initEditBankPage);
+
+        window.__editBankPageListenersRegistered = true;
+    }
+})();
 </script>
 @endpush
