@@ -578,52 +578,67 @@
             <p>Pastikan alamat, pengiriman, dan pembayaran sudah benar.</p>
         </div>
         @push('scripts')
-        <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            @if (session('success'))
-                Swal.fire({
-                    title: 'Berhasil!',
-                    text: @json(session('success')),
-                    icon: 'success',
-                    confirmButtonText: 'Oke',
-                    confirmButtonColor: '#2563eb',
-                    customClass: {
-                        popup: 'em-swal-popup',
-                        confirmButton: 'em-swal-confirm'
-                    }
-                });
-            @endif
+<script>
+    function initCheckoutNotifications() {
+        const page = document.querySelector('.checkout-page');
 
-            @if (session('error'))
-                Swal.fire({
-                    title: 'Checkout Gagal!',
-                    text: @json(session('error')),
-                    icon: 'error',
-                    confirmButtonText: 'Oke',
-                    confirmButtonColor: '#2563eb',
-                    customClass: {
-                        popup: 'em-swal-popup',
-                        confirmButton: 'em-swal-confirm'
-                    }
-                });
-            @endif
+        if (!page || page.dataset.notificationsInitialized === 'true') {
+            return;
+        }
 
-            @if ($errors->any())
-                Swal.fire({
-                    title: 'Pesanan Belum Dapat Diproses',
-                    text: @json(implode("\n", $errors->all())),
-                    icon: 'warning',
-                    confirmButtonText: 'Periksa Kembali',
-                    confirmButtonColor: '#2563eb',
-                    customClass: {
-                        popup: 'em-swal-popup',
-                        confirmButton: 'em-swal-confirm'
-                    }
-                });
-            @endif
-        });
-        </script>
-        @endpush
+        page.dataset.notificationsInitialized = 'true';
+
+        @if (session('success'))
+            Swal.fire({
+                title: 'Berhasil!',
+                text: @json(session('success')),
+                icon: 'success',
+                confirmButtonText: 'Oke',
+                confirmButtonColor: '#2563eb',
+                customClass: {
+                    popup: 'em-swal-popup',
+                    confirmButton: 'em-swal-confirm'
+                }
+            });
+        @endif
+
+        @if (session('error'))
+            Swal.fire({
+                title: 'Checkout Gagal!',
+                text: @json(session('error')),
+                icon: 'error',
+                confirmButtonText: 'Oke',
+                confirmButtonColor: '#2563eb',
+                customClass: {
+                    popup: 'em-swal-popup',
+                    confirmButton: 'em-swal-confirm'
+                }
+            });
+        @endif
+
+        @if ($errors->any())
+            Swal.fire({
+                title: 'Pesanan Belum Dapat Diproses',
+                text: @json(implode("\n", $errors->all())),
+                icon: 'warning',
+                confirmButtonText: 'Periksa Kembali',
+                confirmButtonColor: '#2563eb',
+                customClass: {
+                    popup: 'em-swal-popup',
+                    confirmButton: 'em-swal-confirm'
+                }
+            });
+        @endif
+    }
+
+    initCheckoutNotifications();
+
+    if (!window.emCheckoutNotificationNavigationInitialized) {
+        window.emCheckoutNotificationNavigationInitialized = true;
+        document.addEventListener('livewire:navigated', initCheckoutNotifications);
+    }
+</script>
+@endpush
         <form action="{{ route('checkout.store') }}" method="POST" id="checkoutForm">
             @csrf
             {{-- ALAMAT PENGIRIMAN --}}
@@ -633,7 +648,7 @@
                         <span style="font-size:22px;">⌖</span>
                         <h2>Alamat Pengiriman</h2>
                     </div>
-                    <a href="{{ route('alamat.index') }}" class="co-link">
+                    <a href="{{ route('alamat.index') }}" class="co-link"  wire:navigate>
                         Kelola alamat →
                     </a>
                 </div>
@@ -665,7 +680,7 @@
                                         {{ $item->provinsi }}
                                         {{ $item->kode_pos }}
                                     </div>
-                                    <a href="{{ route('alamat.index') }}" class="co-link">
+                                    <a href="{{ route('alamat.index') }}" class="co-link" wire:navigate>
                                         Ubah alamat
                                     </a>
                                 </div>
@@ -676,7 +691,7 @@
                         <span class="co-error">{{ $message }}</span>
                     @enderror
                     <div style="margin-top:15px;">
-                        <a href="{{ route('alamat.create') }}" class="co-outline-btn">
+                        <a href="{{ route('alamat.create') }}" class="co-outline-btn" wire:navigate>
                             + Tambah alamat baru
                         </a>
                     </div>
@@ -893,7 +908,7 @@
             {{-- RINGKASAN PESANAN --}}
             <div class="co-summary-layout">
                 <div>
-                    <a href="{{ route('keranjang.index') }}" class="co-outline-btn">
+                    <a href="{{ route('keranjang.index') }}" class="co-outline-btn" wire:navigate>
                         ← Kembali ke Keranjang
                     </a>
                 </div>
@@ -948,8 +963,14 @@
 
 
 <script>
+function initCheckoutPage() {
+    const page = document.querySelector('.checkout-page');
 
-document.addEventListener('DOMContentLoaded', function () {
+    if (!page || page.dataset.initialized === 'true') {
+        return;
+    }
+
+    page.dataset.initialized = 'true';
     const subtotal = {{ (float) $total }};
     const ongkirText = document.getElementById('ongkirText');
     const totalText = document.getElementById('totalText');
@@ -1267,7 +1288,13 @@ document.addEventListener('DOMContentLoaded', function () {
             setLoading(false);
         }
     });
-});
-</script>
+}
 
+initCheckoutPage();
+
+if (!window.emCheckoutNavigationInitialized) {
+    window.emCheckoutNavigationInitialized = true;
+    document.addEventListener('livewire:navigated', initCheckoutPage);
+}
+</script>
 @endsection

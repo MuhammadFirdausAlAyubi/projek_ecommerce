@@ -3,41 +3,53 @@
 @section('content')
 @include('partials.em-ui')
 
-<div class="container py-5" style="max-width: 750px">
-
+<div class="container py-5 em-address-create-page" style="max-width: 750px">
     <div class="em-hero mb-4">
         <h1 class="h2 mb-2">Tambah Alamat Pengiriman</h1>
         <p class="mb-0">
             Lengkapi informasi penerima dan alamat untuk pesanan ELECTROMART.
         </p>
     </div>
-
-    {{-- NOTIFIKASI SWEETALERT --}}
-    @push('scripts')
-        @if ($errors->any())
+        {{-- NOTIFIKASI SWEETALERT --}}
+        @push('scripts')
             <script>
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Gagal Menyimpan Alamat!',
-                    html: @json(implode('<br>', $errors->all())),
-                    confirmButtonText: 'Oke',
-                    confirmButtonColor: '#155eef'
-                });
-            </script>
-        @endif
+                function initAddressCreateNotifications() {
+                    const page = document.querySelector('.em-address-create-page');
 
-        @if (session('error'))
-            <script>
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Gagal!',
-                    text: @json(session('error')),
-                    confirmButtonText: 'Oke',
-                    confirmButtonColor: '#155eef'
-                });
+                    if (!page || page.dataset.notificationsInitialized === 'true') {
+                        return;
+                    }
+
+                    page.dataset.notificationsInitialized = 'true';
+
+                    @if ($errors->any())
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Gagal Menyimpan Alamat!',
+                            html: @json(implode('<br>', $errors->all())),
+                            confirmButtonText: 'Oke',
+                            confirmButtonColor: '#155eef'
+                        });
+                    @elseif (session('error'))
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Gagal!',
+                            text: @json(session('error')),
+                            confirmButtonText: 'Oke',
+                            confirmButtonColor: '#155eef'
+                        });
+                    @endif
+                }
+
+                initAddressCreateNotifications();
+
+                if (!window.emAddressCreateNotificationNavigationInitialized) {
+                    window.emAddressCreateNotificationNavigationInitialized = true;
+                    document.addEventListener('livewire:navigated', initAddressCreateNotifications);
+                }
             </script>
-        @endif
-    @endpush
+        @endpush
+
 
     <div class="em-card">
         <div class="card-body p-4">
@@ -193,7 +205,7 @@
                         Simpan Alamat
                     </button>
 
-                    <a href="{{ route('alamat.index') }}" class="em-btn-ghost">
+                    <a href="{{ route('alamat.index') }}" class="em-btn-ghost" wire:navigate>
                         Batal
                     </a>
                 </div>
@@ -203,130 +215,151 @@
     </div>
 </div>
 
+
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const provinsiSelect = document.getElementById('provinsi');
-    const kotaSelect = document.getElementById('kota');
-    const kecamatanSelect = document.getElementById('kecamatan');
+    function initAddressCreatePage() {
+        const page = document.querySelector('.em-address-create-page');
 
-    const oldProvinsi = @json(old('provinsi'));
-    const oldKota = @json(old('kota'));
-    const oldKecamatan = @json(old('kecamatan'));
+        if (!page || page.dataset.initialized === 'true') {
+            return;
+        }
 
-    function resetSelect(select, placeholder) {
-        select.innerHTML = '';
+        page.dataset.initialized = 'true';
 
-        const option = document.createElement('option');
-        option.value = '';
-        option.textContent = placeholder;
+        const provinsiSelect = page.querySelector('#provinsi');
+        const kotaSelect = page.querySelector('#kota');
+        const kecamatanSelect = page.querySelector('#kecamatan');
 
-        select.appendChild(option);
-        select.disabled = true;
-    }
+        if (!provinsiSelect || !kotaSelect || !kecamatanSelect) {
+            return;
+        }
 
-    function addOptions(select, items, oldValue) {
-        items.forEach(function (item) {
+        const oldProvinsi = @json(old('provinsi'));
+        const oldKota = @json(old('kota'));
+        const oldKecamatan = @json(old('kecamatan'));
+
+        function resetSelect(select, placeholder) {
+            select.innerHTML = '';
+
             const option = document.createElement('option');
-            option.value = item.name;
-            option.textContent = item.name;
-            option.dataset.code = item.code;
-
-            if (item.name === oldValue) {
-                option.selected = true;
-            }
+            option.value = '';
+            option.textContent = placeholder;
 
             select.appendChild(option);
+            select.disabled = true;
+        }
+
+        function addOptions(select, items, oldValue) {
+            items.forEach(function (item) {
+                const option = document.createElement('option');
+                option.value = item.name;
+                option.textContent = item.name;
+                option.dataset.code = item.code;
+
+                if (item.name === oldValue) {
+                    option.selected = true;
+                }
+
+                select.appendChild(option);
+            });
+
+            select.disabled = items.length === 0;
+        }
+
+        async function loadKota(kodeProvinsi, selectedKota = '') {
+            resetSelect(kotaSelect, 'Memuat kabupaten/kota...');
+            resetSelect(kecamatanSelect, 'Pilih kecamatan');
+
+            try {
+                const response = await fetch(
+                    `/wilayah/kota/${encodeURIComponent(kodeProvinsi)}`
+                );
+
+                if (!response.ok) {
+                    throw new Error('Gagal mengambil data kabupaten/kota.');
+                }
+
+                const data = await response.json();
+
+                resetSelect(kotaSelect, 'Pilih kabupaten/kota');
+                addOptions(kotaSelect, data, selectedKota);
+
+                if (selectedKota) {
+                    const selectedOption = kotaSelect.options[kotaSelect.selectedIndex];
+
+                    if (selectedOption && selectedOption.value) {
+                        await loadKecamatan(selectedOption.dataset.code, oldKecamatan);
+                    }
+                }
+            } catch (error) {
+                resetSelect(kotaSelect, 'Gagal memuat kabupaten/kota');
+                console.error(error);
+            }
+        }
+
+        async function loadKecamatan(kodeKota, selectedKecamatan = '') {
+            resetSelect(kecamatanSelect, 'Memuat kecamatan...');
+
+            try {
+                const response = await fetch(
+                    `/wilayah/kecamatan/${encodeURIComponent(kodeKota)}`
+                );
+
+                if (!response.ok) {
+                    throw new Error('Gagal mengambil data kecamatan.');
+                }
+
+                const data = await response.json();
+
+                resetSelect(kecamatanSelect, 'Pilih kecamatan');
+                addOptions(kecamatanSelect, data, selectedKecamatan);
+            } catch (error) {
+                resetSelect(kecamatanSelect, 'Gagal memuat kecamatan');
+                console.error(error);
+            }
+        }
+
+        provinsiSelect.addEventListener('change', function () {
+            const option = provinsiSelect.options[provinsiSelect.selectedIndex];
+
+            if (!option || !option.dataset.code) {
+                resetSelect(kotaSelect, 'Pilih kabupaten/kota');
+                resetSelect(kecamatanSelect, 'Pilih kecamatan');
+                return;
+            }
+
+            loadKota(option.dataset.code);
         });
 
-        select.disabled = items.length === 0;
-    }
+        kotaSelect.addEventListener('change', function () {
+            const option = kotaSelect.options[kotaSelect.selectedIndex];
 
-    async function loadKota(kodeProvinsi, selectedKota = '') {
-        resetSelect(kotaSelect, 'Memuat kabupaten/kota...');
-        resetSelect(kecamatanSelect, 'Pilih kecamatan');
+            if (!option || !option.dataset.code) {
+                resetSelect(kecamatanSelect, 'Pilih kecamatan');
+                return;
+            }
 
-        try {
-            const response = await fetch(
-                `/wilayah/kota/${encodeURIComponent(kodeProvinsi)}`
+            loadKecamatan(option.dataset.code);
+        });
+
+        // Memulihkan pilihan setelah validasi form gagal.
+        if (oldProvinsi) {
+            const option = Array.from(provinsiSelect.options).find(
+                item => item.value === oldProvinsi
             );
 
-            if (!response.ok) {
-                throw new Error('Gagal mengambil data kabupaten/kota.');
+            if (option && option.dataset.code) {
+                loadKota(option.dataset.code, oldKota);
             }
-
-            const data = await response.json();
-
-            resetSelect(kotaSelect, 'Pilih kabupaten/kota');
-            addOptions(kotaSelect, data, selectedKota);
-
-            if (selectedKota) {
-                const selectedOption = kotaSelect.options[kotaSelect.selectedIndex];
-
-                if (selectedOption && selectedOption.value) {
-                    await loadKecamatan(selectedOption.dataset.code, oldKecamatan);
-                }
-            }
-        } catch (error) {
-            resetSelect(kotaSelect, 'Gagal memuat kabupaten/kota');
-            console.error(error);
         }
     }
 
-    async function loadKecamatan(kodeKota, selectedKecamatan = '') {
-        resetSelect(kecamatanSelect, 'Memuat kecamatan...');
+    initAddressCreatePage();
 
-        try {
-            const response = await fetch(
-                `/wilayah/kecamatan/${encodeURIComponent(kodeKota)}`
-            );
-
-            if (!response.ok) {
-                throw new Error('Gagal mengambil data kecamatan.');
-            }
-
-            const data = await response.json();
-
-            resetSelect(kecamatanSelect, 'Pilih kecamatan');
-            addOptions(kecamatanSelect, data, selectedKecamatan);
-        } catch (error) {
-            resetSelect(kecamatanSelect, 'Gagal memuat kecamatan');
-            console.error(error);
-        }
+    if (!window.emAddressCreateNavigationInitialized) {
+        window.emAddressCreateNavigationInitialized = true;
+        document.addEventListener('livewire:navigated', initAddressCreatePage);
     }
-
-    provinsiSelect.addEventListener('change', function () {
-        const option = provinsiSelect.options[provinsiSelect.selectedIndex];
-
-        if (!option || !option.dataset.code) {
-            resetSelect(kotaSelect, 'Pilih kabupaten/kota');
-            resetSelect(kecamatanSelect, 'Pilih kecamatan');
-            return;
-        }
-
-        loadKota(option.dataset.code);
-    });
-
-    kotaSelect.addEventListener('change', function () {
-        const option = kotaSelect.options[kotaSelect.selectedIndex];
-
-        if (!option || !option.dataset.code) {
-            resetSelect(kecamatanSelect, 'Pilih kecamatan');
-            return;
-        }
-
-        loadKecamatan(option.dataset.code);
-    });
-
-    // Memulihkan pilihan setelah validasi form gagal.
-    if (oldProvinsi) {
-        const option = Array.from(provinsiSelect.options).find(
-            item => item.value === oldProvinsi
-        );
-
-        if (option && option.dataset.code) {
-            loadKota(option.dataset.code, oldKota);
-        }
-    }
-});
 </script>
+
 @endsection

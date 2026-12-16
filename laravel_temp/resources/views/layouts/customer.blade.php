@@ -527,6 +527,7 @@
 
     {{-- CSS KHUSUS HALAMAN --}}
     @stack('styles')
+    @livewireStyles
 </head>
 
 <body>
@@ -591,10 +592,10 @@
         <header class="em-header">
             <div class="em-header-main">
 
-                <a href="{{ route('home') }}" class="em-logo">
+                <a href="{{ route('home') }}" wire:navigate class="em-logo">
                     ELECTRO<span>MART</span>
                 </a>
-
+                
                 <form class="em-search" action="{{ route('shop.index') }}" method="GET" role="search">
                     <input
                         type="search"
@@ -611,13 +612,13 @@
                 <div class="em-actions">
 
                     {{-- AKUN: profil jika sudah login, login jika belum --}}
-                    <a href="{{ auth()->check() ? route('account.profile') : route('login') }}" class="em-action">
+                    <a href="{{ auth()->check() ? route('account.profile') : route('login') }}" wire:navigate class="em-action">
                         <i class="fa-regular fa-user"></i>
                         <span class="em-action-label">Akun</span>
                     </a>
 
                     {{-- PESANAN SAYA --}}
-                    <a href="{{ auth()->check() ? route('pesanan-saya.index') : route('login') }}" class="em-action">
+                    <a href="{{ auth()->check() ? route('pesanan-saya.index') : route('login') }}" wire:navigate class="em-action">
                         <span class="em-action-icon">
                             <i class="fa-solid fa-receipt"></i>
                             @if (auth()->check() && $jumlahPesanan > 0)
@@ -630,7 +631,7 @@
                     </a>
 
                     {{-- KERANJANG --}}
-                    <a href="{{ auth()->check() ? route('keranjang.index') : route('login') }}" class="em-action">
+                    <a href="{{ auth()->check() ? route('keranjang.index') : route('login') }}" wire:navigate class="em-action">
                         <span class="em-action-icon">
                             <i class="fa-solid fa-bag-shopping"></i>
                             @if (auth()->check() && $jumlahKeranjang > 0)
@@ -649,36 +650,43 @@
             <div class="em-categories-inner">
 
                 <a href="{{ route('shop.index') }}"
+                    wire:navigate
                    class="{{ request()->routeIs('shop.index') ? 'active' : '' }}">
                     Semua Produk
                 </a>
 
-                <a href="{{ route('shop.category', ['category' => 'smartphone']) }}"
-                   class="{{ request()->is('shop/smartphone') ? 'active' : '' }}">
+               <a href="{{ route('shop.category', ['category' => 'smartphone']) }}"
+                    wire:navigate
+                    class="{{ request()->is('shop/smartphone') ? 'active' : '' }}">
                     Smartphone
                 </a>
 
                 <a href="{{ route('shop.category', ['category' => 'laptop']) }}"
+                    wire:navigate
                    class="{{ request()->is('shop/laptop') ? 'active' : '' }}">
                     Laptop
                 </a>
 
                 <a href="{{ route('shop.category', ['category' => 'komputer']) }}"
+                    wire:navigate
                    class="{{ request()->is('shop/komputer') ? 'active' : '' }}">
                     Komputer
                 </a>
 
                 <a href="{{ route('shop.category', ['category' => 'aksesori']) }}"
+                   wire:navigate
                    class="{{ request()->is('shop/aksesori') ? 'active' : '' }}">
                     Aksesori
                 </a>
 
                 <a href="{{ route('shop.category', ['category' => 'gaming']) }}"
+                    wire:navigate
                    class="{{ request()->is('shop/gaming') ? 'active' : '' }}">
                     Gaming
                 </a>
 
                 <a href="{{ route('shop.category', ['category' => 'networking']) }}"
+                    wire:navigate
                    class="{{ request()->is('shop/networking') ? 'active' : '' }}">
                     Networking
                 </a>
@@ -757,14 +765,14 @@
                 <section>
                     <h3>Kebijakan &amp; Pedoman</h3>
 
-                    <div class="em-footer-links">
-                        <a href="{{ url('/about') }}">Tentang Kami</a>
-                        <a href="{{ url('/warranty') }}">Kebijakan Garansi</a>
-                        <a href="{{ url('/returns') }}">Ketentuan Pengembalian dan Penggantian</a>
-                        <a href="{{ url('/privacy') }}">Kebijakan Privasi</a>
-                        <a href="{{ url('/terms') }}">Syarat dan Ketentuan</a>
-                        <a href="{{ url('/shipping') }}">Panduan Pengiriman</a>
-                        <a href="{{ url('/help') }}">Pusat Bantuan</a>
+                   <div class="em-footer-links">
+                        <a href="{{ url('/about') }}" wire:navigate>Tentang Kami</a>
+                        <a href="{{ url('/warranty') }}" wire:navigate>Kebijakan Garansi</a>
+                        <a href="{{ url('/returns') }}" wire:navigate>Ketentuan Pengembalian dan Penggantian</a>
+                        <a href="{{ url('/privacy') }}" wire:navigate>Kebijakan Privasi</a>
+                        <a href="{{ url('/terms') }}" wire:navigate>Syarat dan Ketentuan</a>
+                        <a href="{{ url('/shipping') }}" wire:navigate>Panduan Pengiriman</a>
+                        <a href="{{ url('/help') }}" wire:navigate>Pusat Bantuan</a>
                     </div>
                 </section>
 
@@ -805,9 +813,10 @@
 
                     {{-- LOGO KEMBALI KE BERANDA --}}
                     <a href="{{ route('home') }}"
-                       class="em-footer-brand"
-                       aria-label="ELECTROMART - Beranda">
-                        ELECTRO<span>MART</span>
+                        wire:navigate
+                        class="em-footer-brand"
+                        aria-label="ELECTROMART - Beranda">
+                            ELECTRO<span>MART</span>
                     </a>
 
                     <div class="em-footer-brand-note">
@@ -832,13 +841,19 @@
 {{-- NOTIFIKASI SWEETALERT GLOBAL --}}
 @if (session('auth_alert'))
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        function showAuthAlert() {
+            if (typeof Swal === 'undefined') return;
+
             Swal.fire(@json(session('auth_alert')));
-        });
+        }
+
+        showAuthAlert();
     </script>
 @endif
 
 {{-- JAVASCRIPT KHUSUS HALAMAN --}}
 @stack('scripts')
+@livewireScripts
+
 </body>
 </html>

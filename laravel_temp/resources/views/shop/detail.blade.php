@@ -241,12 +241,13 @@ $hargaVarianAwalValid = $varianAwal && $varianAwal->harga !== null;
 
     {{-- BREADCRUMB --}}
     <nav class="dt-breadcrumb" aria-label="Breadcrumb">
-        <a href="{{ route('home') }}">Beranda</a>
-        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+    <a href="{{ route('home') }}" wire:navigate>Beranda</a>
         @if ($slugKategori)
-            <a href="{{ route('shop.category', ['category' => $slugKategori]) }}">{{ $namaKategori }}</a>
+            <a href="{{ route('shop.category', ['category' => $slugKategori]) }}" wire:navigate>
+                {{ $namaKategori }}
+            </a>
         @else
-            <a href="{{ route('shop.index') }}">Semua Produk</a>
+            <a href="{{ route('shop.index') }}" wire:navigate>Semua Produk</a>
         @endif
         <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
         <span class="dt-current">{{ $produk->nama_produk }}</span>
@@ -592,7 +593,14 @@ function pilihGambarProduk(tombol) {
     tombol.classList.add('active');
 }
 
-document.addEventListener('DOMContentLoaded', function () {
+function initDetailProduk() {
+    const halaman = document.querySelector('.dt-page');
+
+    if (!halaman || halaman.dataset.initialized === 'true') {
+        return;
+    }
+
+    halaman.dataset.initialized = 'true';
     const gambarUtama = document.getElementById('detail-image-preview');
     const gambarError = document.getElementById('detail-image-error');
     const pilihanVarian = document.querySelectorAll('.dt-variant');
@@ -793,7 +801,11 @@ if (thumbnailVarian) {
         });
     }
 
-    ubahJumlah(1);
-});
+        ubahJumlah(1);
+}
+// Jalankan saat pertama kali halaman dibuka.
+initDetailProduk();
+// Jalankan kembali setiap navigasi Livewire selesai.
+document.addEventListener('livewire:navigated', initDetailProduk);
 </script>
 @endsection

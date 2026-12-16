@@ -143,7 +143,7 @@
                 <p>Pantau status dan riwayat belanja kamu di ELECTROMART.</p>
             </div>
 
-            <a href="{{ route('shop.index') }}" class="em-btn-light">
+            <a href="{{ route('shop.index') }}" class="em-btn-light" wire:navigate>
                 <i class="fa-solid fa-bag-shopping"></i> Belanja Lagi
             </a>
         </header>
@@ -151,7 +151,7 @@
         <div class="em-card">
 
             <div class="em-tabs">
-                <a href="{{ route('pesanan-saya.index') }}">
+                <a href="{{ route('pesanan-saya.index') }}" wire:navigate>
                     <i class="fa-solid fa-box-open"></i> Semua Pesanan
                 </a>
                 @if (! $pesanan->isEmpty())
@@ -160,8 +160,16 @@
             </div>
             {{-- NOTIFIKASI SWEETALERT --}}
             @push('scripts')
-            <script>
-            document.addEventListener('DOMContentLoaded', function () {
+            <script>        
+            function initOrderNotifications() {
+                const page = document.querySelector('.em-orders');
+
+                if (!page || page.dataset.notificationsInitialized === 'true') {
+                    return;
+                }
+
+                page.dataset.notificationsInitialized = 'true';
+
                 @if (session('success'))
                     Swal.fire({
                         title: 'Berhasil!',
@@ -187,7 +195,15 @@
                         }
                     });
                 @endif
-            });
+            }
+
+            initOrderNotifications();
+
+            if (!window.emOrderNotificationNavigationInitialized) {
+                window.emOrderNotificationNavigationInitialized = true;
+                document.addEventListener('livewire:navigated', initOrderNotifications);
+            }
+
             </script>
             @endpush
             @if ($pesanan->isEmpty())
@@ -196,7 +212,7 @@
                     <div class="em-empty-art"><i class="fa-solid fa-box-open"></i></div>
                     <h2>Belum ada pesanan</h2>
                     <p>Pesanan yang kamu buat akan muncul di halaman ini.</p>
-                    <a href="{{ route('shop.index') }}" class="em-shop-btn">
+                    <a href="{{ route('shop.index') }}" class="em-shop-btn" wire:navigate>
                         <i class="fa-solid fa-bag-shopping"></i> Mulai Belanja
                     </a>
                 </div>
@@ -292,7 +308,7 @@
                                     <strong>Rp{{ number_format((float) $item->total_harga, 0, ',', '.') }}</strong>
                                 </div>
 
-                                <a href="{{ route('pesanan-saya.show', $item->id_pesanan) }}" class="em-btn-detail">
+                                <a href="{{ route('pesanan-saya.show', $item->id_pesanan) }}" class="em-btn-detail"wire:navigate>
                                     Lihat Detail <i class="fa-solid fa-arrow-right"></i>
                                 </a>
                             </div>
@@ -302,7 +318,7 @@
                 </div>
 
                 <div class="em-pagination">
-                    {{ $pesanan->links() }}
+                    {{ $pesanan->links('components.pagination-spa') }}
                 </div>
 
             @endif

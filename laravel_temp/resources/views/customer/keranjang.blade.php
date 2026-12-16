@@ -271,11 +271,11 @@
             </div>
 
             <div class="em-hero-actions">
-                <a href="{{ route('pesanan-saya.index') }}" class="em-btn-ghost">
-                    <i class="fa-solid fa-receipt"></i> Pesanan Saya
+                <a href="{{ route('pesanan-saya.index') }}" class="em-btn-ghost" wire:navigate>                   
+                     <i class="fa-solid fa-receipt"></i> Pesanan Saya
                 </a>
-                <a href="{{ url('/shop') }}" class="em-btn-ghost">
-                    <i class="fa-solid fa-arrow-left"></i> Lanjut Belanja
+                <a href="{{ url('/shop') }}" class="em-btn-ghost" wire:navigate>
+                        <i class="fa-solid fa-arrow-left"></i> Lanjut Belanja
                 </a>
             </div>
         </header>
@@ -327,13 +327,31 @@
 {{-- NOTIFIKASI KERANJANG KOSONG --}}
 @push('scripts')
 <script>
-    Swal.fire({
-        icon: 'warning',
-        title: 'Keranjang Masih Kosong!',
-        text: 'Keranjang belanja kamu masih kosong. Yuk, cari produk yang kamu inginkan!',
-        confirmButtonText: 'Oke',
-        confirmButtonColor: '#155eef'
-    });
+    function initCartPage() {
+        const emptyCart = document.querySelector('.em-cart .em-empty');
+
+        if (!emptyCart || emptyCart.dataset.alertShown === 'true') {
+            return;
+        }
+
+        emptyCart.dataset.alertShown = 'true';
+
+        Swal.fire({
+            icon: 'warning',
+            title: 'Keranjang Masih Kosong!',
+            text: 'Keranjang belanja kamu masih kosong. Yuk, cari produk yang kamu inginkan!',
+            confirmButtonText: 'Oke',
+            confirmButtonColor: '#155eef'
+        });
+    }
+
+    initCartPage();
+
+    if (!window.emCartNavigationInitialized) {
+        window.emCartNavigationInitialized = true;
+
+        document.addEventListener('livewire:navigated', initCartPage);
+    }
 </script>
 @endpush
 
@@ -343,8 +361,8 @@
             <div class="em-empty-art"><i class="fa-solid fa-cart-shopping"></i></div>
             <h2>Keranjangmu masih kosong</h2>
             <p>Belum ada produk yang kamu pilih. Temukan perangkat elektronik favoritmu di ELECTROMART.</p>
-            <a href="{{ url('/shop') }}" class="em-shop-btn">
-                <i class="fa-solid fa-bag-shopping"></i> Mulai Belanja
+            <a href="{{ url('/shop') }}" class="em-shop-btn" wire:navigate>
+                    <i class="fa-solid fa-bag-shopping"></i> Mulai Belanja
             </a>
         </div>
     </div>
@@ -526,7 +544,7 @@
                     </section>
 
                     <div class="em-more">
-                        <a href="{{ url('/shop') }}">
+                        <a href="{{ url('/shop') }}" wire:navigate>
                             <i class="fa-solid fa-plus"></i> Tambah produk lainnya
                         </a>
                     </div>
@@ -581,7 +599,7 @@
                                     Varian perlu diperiksa
                                 </button>
                             @else
-                                <a href="{{ route('checkout.index') }}" class="em-checkout">
+                                <a href="{{ route('checkout.index') }}" class="em-checkout" wire:navigate>
                                     <i class="fa-solid fa-lock"></i> Lanjut ke Checkout
                                 </a>
                             @endif

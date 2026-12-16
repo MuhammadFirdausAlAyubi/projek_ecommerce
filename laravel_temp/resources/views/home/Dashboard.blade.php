@@ -1209,7 +1209,8 @@
                     @foreach ($heroImages as $index => $banner)
                         <a href="{{ route('shop.index') }}"
                            class="em-ad-slide"
-                           aria-label="{{ $banner['alt'] }}">
+                           aria-label="{{ $banner['alt'] }}"
+                           wire:navigate>
                             <img
                                 src="{{ asset('assets/gambar/iklan/' . $banner['file']) }}"
                                 alt="{{ $banner['alt'] }}"
@@ -1253,15 +1254,15 @@
                 {{-- BANNER KANAN ATAS: KHUSUS SMARTPHONE --}}
                 <div class="em-side-ad" data-em-side-slider>
                     <div class="em-side-track">
-                        <a href="{{ route('shop.index') }}" class="em-side-slide" aria-label="Promo smartphone 1">
+                        <a href="{{ route('shop.index') }}" class="em-side-slide" aria-label="Promo smartphone 1" wire:navigate>
                             <img src="{{ asset('assets/gambar/iklan/promo-smartphone.png') }}"
                                  alt="Promo smartphone premium" loading="eager">
                         </a>
-                        <a href="{{ route('shop.index') }}" class="em-side-slide" aria-label="Promo smartphone 2">
+                        <a href="{{ route('shop.index') }}" class="em-side-slide" aria-label="Promo smartphone 2" wire:navigate>
                             <img src="{{ asset('assets/gambar/iklan/promo-smartphone-2.png') }}"
                                  alt="Promo smartphone kamera unggulan" loading="lazy">
                         </a>
-                        <a href="{{ route('shop.index') }}" class="em-side-slide" aria-label="Promo smartphone 3">
+                        <a href="{{ route('shop.index') }}" class="em-side-slide" aria-label="Promo smartphone 3" wire:navigate>
                             <img src="{{ asset('assets/gambar/iklan/promo-smartphone-3.png') }}"
                                  alt="Promo smartphone dan aksesori" loading="lazy">
                         </a>
@@ -1282,15 +1283,15 @@
                 {{-- BANNER KANAN BAWAH: KHUSUS GAMING DAN AKSESORI --}}
                 <div class="em-side-ad" data-em-side-slider>
                     <div class="em-side-track">
-                        <a href="{{ route('shop.index') }}" class="em-side-slide" aria-label="Promo gaming 1">
+                        <a href="{{ route('shop.index') }}" class="em-side-slide" aria-label="Promo gaming 1" wire:navigate>
                             <img src="{{ asset('assets/gambar/iklan/promo-gaming-aksesori.png') }}"
                                  alt="Promo headset gaming dan keyboard" loading="lazy">
                         </a>
-                        <a href="{{ route('shop.index') }}" class="em-side-slide" aria-label="Promo gaming 2">
+                        <a href="{{ route('shop.index') }}" class="em-side-slide" aria-label="Promo gaming 2" wire:navigate>
                             <img src="{{ asset('assets/gambar/iklan/promo-gaming-aksesori-2.png') }}"
                                  alt="Promo mouse gaming dan keyboard RGB" loading="lazy">
                         </a>
-                        <a href="{{ route('shop.index') }}" class="em-side-slide" aria-label="Promo gaming 3">
+                        <a href="{{ route('shop.index') }}" class="em-side-slide" aria-label="Promo gaming 3" wire:navigate>
                             <img src="{{ asset('assets/gambar/iklan/promo-gaming-aksesori-3.png') }}"
                                  alt="Promo controller, headset, dan aksesori komputer" loading="lazy">
                         </a>
@@ -1370,7 +1371,7 @@
                 <div>
                     <h2>Kategori Produk</h2>
                 </div>
-                <a href="{{ route('shop.index') }}" class="em-section-link">
+                <a href="{{ route('shop.index') }}" class="em-section-link" wire:navigate>
                     Semua produk
                     <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                 </a>
@@ -1379,7 +1380,7 @@
             <div class="em-category-grid">
                 @foreach ($homeCategories as $category)
                     <a href="{{ route('shop.category', ['category' => $category['slug']]) }}"
-                       class="em-category-card">
+                       class="em-category-card" wire:navigate>
                         <span class="em-category-icon">
                             <i class="fa-solid {{ $category['icon'] }}" aria-hidden="true"></i>
                         </span>
@@ -1398,7 +1399,7 @@
         </div>
 
         <a href="{{ route('shop.index', ['max_price' => 9999999]) }}"
-           class="em-section-link">
+           class="em-section-link" wire:navigate>
             Lihat semua
             <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
         </a>
@@ -1424,7 +1425,7 @@
         </div>
 
         <a href="{{ route('shop.index', ['sort' => 'terbaru']) }}"
-           class="em-section-link">
+           class="em-section-link" wire:navigate>
             Lihat semua
             <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
         </a>
@@ -1467,7 +1468,7 @@
                     <div>
                         <h2>Pilihan Brand</h2>
                     </div>
-                    <a href="{{ route('shop.index') }}" class="em-section-link">
+                    <a href="{{ route('shop.index') }}" class="em-section-link" wire:navigate>
                         Lihat semua produk
                         <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                     </a>
@@ -1484,7 +1485,7 @@
                           <a href="{{ route('shop.index', ['brand' => [$brand->id_brand]]) }}"
                            class="em-brand-card"
                            title="{{ $brandName }}"
-                           aria-label="Lihat produk {{ $brandName }}">
+                           aria-label="Lihat produk {{ $brandName }}" wire:navigate>
                             @if ($logoFile)
                                 <img
                                     src="{{ asset('assets/gambar/brand/' . $logoFile) }}"
@@ -1606,195 +1607,173 @@
 </div>
 @endsection
 
+
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('[data-em-ad-slider]').forEach(function (slider) {
-        const track = slider.querySelector('.em-ad-track');
-        const slides = slider.querySelectorAll('.em-ad-slide');
-        const dots = slider.querySelectorAll('.em-ad-dots button');
-        const prev = slider.querySelector('.em-ad-prev');
-        const next = slider.querySelector('.em-ad-next');
+(function () {
+    // Hindari memasang event listener berulang kali.
+    if (window.emDashboardNavigateInit) return;
+    window.emDashboardNavigateInit = true;
 
-        if (!track || slides.length < 2) return;
+    let activeSliders = [];
+    let visibilityHandler = null;
 
-        let currentIndex = 0;
-        let timer = null;
-        const interval = 4500;
-
-        const reduceMotion = window.matchMedia(
-            '(prefers-reduced-motion: reduce)'
-        ).matches;
-
-        function showSlide(index) {
-            currentIndex = (index + slides.length) % slides.length;
-            track.style.transform =
-                'translateX(-' + (currentIndex * 100) + '%)';
-
-            dots.forEach(function (dot, dotIndex) {
-                const active = dotIndex === currentIndex;
-                dot.classList.toggle('active', active);
-                dot.setAttribute('aria-current', active ? 'true' : 'false');
-            });
-        }
-
-        function stopSlider() {
-            if (timer !== null) {
-                clearInterval(timer);
-                timer = null;
-            }
-        }
-
-        function startSlider() {
-            stopSlider();
-
-            if (reduceMotion || document.hidden) return;
-
-            timer = setInterval(function () {
-                showSlide(currentIndex + 1);
-            }, interval);
-        }
-
-        if (prev) {
-            prev.addEventListener('click', function () {
-                showSlide(currentIndex - 1);
-                startSlider();
-            });
-        }
-
-        if (next) {
-            next.addEventListener('click', function () {
-                showSlide(currentIndex + 1);
-                startSlider();
-            });
-        }
-
-        dots.forEach(function (dot, index) {
-            dot.addEventListener('click', function () {
-                showSlide(index);
-                startSlider();
-            });
+    function cleanupDashboard() {
+        activeSliders.forEach(function (slider) {
+            clearInterval(slider.timer);
         });
 
-        /*
-         * Hover tidak menghentikan slider.
-         * Gambar terus berganti otomatis walaupun kursor berada di banner.
-         */
-        slider.addEventListener('keydown', function (event) {
-            if (event.key === 'ArrowLeft') {
-                showSlide(currentIndex - 1);
-                startSlider();
+        activeSliders = [];
+
+        if (visibilityHandler) {
+            document.removeEventListener('visibilitychange', visibilityHandler);
+            visibilityHandler = null;
+        }
+    }
+
+    function initDashboard() {
+        cleanupDashboard();
+
+        // Slider banner utama
+        document.querySelectorAll('[data-em-ad-slider]').forEach(function (slider) {
+            const track = slider.querySelector('.em-ad-track');
+            const slides = slider.querySelectorAll('.em-ad-slide');
+            const dots = slider.querySelectorAll('.em-ad-dots button');
+            const prev = slider.querySelector('.em-ad-prev');
+            const next = slider.querySelector('.em-ad-next');
+
+            if (!track || slides.length < 2) return;
+
+            let currentIndex = 0;
+            const item = { timer: null };
+
+            function showSlide(index) {
+                currentIndex = (index + slides.length) % slides.length;
+                track.style.transform =
+                    'translateX(-' + (currentIndex * 100) + '%)';
+
+                dots.forEach(function (dot, i) {
+                    dot.classList.toggle('active', i === currentIndex);
+                    dot.setAttribute(
+                        'aria-current',
+                        i === currentIndex ? 'true' : 'false'
+                    );
+                });
             }
 
-            if (event.key === 'ArrowRight') {
-                showSlide(currentIndex + 1);
-                startSlider();
+            function start() {
+                clearInterval(item.timer);
+
+                if (
+                    document.hidden ||
+                    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                ) return;
+
+                item.timer = setInterval(function () {
+                    showSlide(currentIndex + 1);
+                }, 4500);
             }
-        });
-
-        document.addEventListener('visibilitychange', function () {
-            if (document.hidden) {
-                stopSlider();
-            } else {
-                startSlider();
+            item.start = start;
+            if (prev) {
+                prev.addEventListener('click', function () {
+                    showSlide(currentIndex - 1);
+                    start();
+                });
             }
-        });
 
-        showSlide(0);
-        startSlider();
-    });
+            if (next) {
+                next.addEventListener('click', function () {
+                    showSlide(currentIndex + 1);
+                    start();
+                });
+            }
 
-    // SLIDER OTOMATIS UNTUK MASING-MASING BANNER KECIL
-    document.querySelectorAll("[data-em-side-slider]").forEach(function (slider) {
-        const track = slider.querySelector(".em-side-track");
-        const slides = slider.querySelectorAll(".em-side-slide");
-        const dots = slider.querySelectorAll(".em-side-dots button");
-        const prev = slider.querySelector(".em-side-prev");
-        const next = slider.querySelector(".em-side-next");
-
-        if (!track || slides.length < 2) return;
-
-        let currentIndex = 0;
-        let timer = null;
-
-        function showSideSlide(index) {
-            currentIndex = (index + slides.length) % slides.length;
-            track.style.transform =
-                "translateX(-" + (currentIndex * 100) + "%)";
-
-            dots.forEach(function (dot, dotIndex) {
-                dot.classList.toggle("active", dotIndex === currentIndex);
+            dots.forEach(function (dot, index) {
+                dot.addEventListener('click', function () {
+                    showSlide(index);
+                    start();
+                });
             });
-        }
 
-        function stopSideSlider() {
-            if (timer !== null) {
-                clearInterval(timer);
-                timer = null;
+            showSlide(0);
+            activeSliders.push(item);
+            start();
+        });
+
+        // Dua slider banner kecil di sebelah kanan
+        document.querySelectorAll('[data-em-side-slider]').forEach(function (slider) {
+            const track = slider.querySelector('.em-side-track');
+            const slides = slider.querySelectorAll('.em-side-slide');
+            const dots = slider.querySelectorAll('.em-side-dots button');
+            const prev = slider.querySelector('.em-side-prev');
+            const next = slider.querySelector('.em-side-next');
+
+            if (!track || slides.length < 2) return;
+
+            let currentIndex = 0;
+            const item = { timer: null };
+
+            function showSlide(index) {
+                currentIndex = (index + slides.length) % slides.length;
+                track.style.transform =
+                    'translateX(-' + (currentIndex * 100) + '%)';
+
+                dots.forEach(function (dot, i) {
+                    dot.classList.toggle('active', i === currentIndex);
+                });
             }
-        }
 
-        function startSideSlider() {
-            stopSideSlider();
+            function start() {
+                clearInterval(item.timer);
 
-            if (document.hidden) return;
+                if (document.hidden) return;
 
-            timer = setInterval(function () {
-                showSideSlide(currentIndex + 1);
-            }, 4000);
-        }
-
-        if (prev) {
-            prev.addEventListener("click", function () {
-                showSideSlide(currentIndex - 1);
-                startSideSlider();
-            });
-        }
-
-        if (next) {
-            next.addEventListener("click", function () {
-                showSideSlide(currentIndex + 1);
-                startSideSlider();
-            });
-        }
-
-        dots.forEach(function (dot, index) {
-            dot.addEventListener("click", function () {
-                showSideSlide(index);
-                startSideSlider();
-            });
-        });
-
-        // Slider tetap berjalan ketika kursor berada di atas banner.
-        slider.addEventListener("mouseenter", startSideSlider);
-        slider.addEventListener("mouseleave", startSideSlider);
-
-        document.addEventListener('visibilitychange', function () {
-            if (document.hidden) {
-                stopSideSlider();
-            } else {
-                startSideSlider();
+                item.timer = setInterval(function () {
+                    showSlide(currentIndex + 1);
+                }, 4000);
             }
+            item.start = start;
+            if (prev) {
+                prev.addEventListener('click', function () {
+                    showSlide(currentIndex - 1);
+                    start();
+                });
+            }
+
+            if (next) {
+                next.addEventListener('click', function () {
+                    showSlide(currentIndex + 1);
+                    start();
+                });
+            }
+
+            dots.forEach(function (dot, index) {
+                dot.addEventListener('click', function () {
+                    showSlide(index);
+                    start();
+                });
+            });
+
+            showSlide(0);
+            activeSliders.push(item);
+            start();
         });
+        visibilityHandler = function () {
+            activeSliders.forEach(function (slider) {
+                if (document.hidden) {
+                    clearInterval(slider.timer);
+                    slider.timer = null;
+                } else {
+                    slider.start();
+                }
+            });
+        };
 
-        showSideSlide(0);
-        startSideSlider();
-    });
-});
-
-// Tombol "Lihat selengkapnya" pada ulasan pelanggan
-document.addEventListener('DOMContentLoaded', function () {
-    const moreButton = document.getElementById('emReviewMoreBtn');
-    if (!moreButton) return;
-
-    moreButton.addEventListener('click', function () {
-        document.querySelectorAll('[data-em-review-card].is-hidden').forEach(function (card) {
-            card.classList.remove('is-hidden');
-        });
-
-        // Semua ulasan sudah tampil, tombol dihilangkan.
-        moreButton.closest('.em-review-more').remove();
-    });
-});
+document.addEventListener('visibilitychange', visibilityHandler);
+}
+    document.addEventListener('DOMContentLoaded', initDashboard);
+    document.addEventListener('livewire:navigated', initDashboard);
+    document.addEventListener('livewire:navigating', cleanupDashboard);
+})();
 </script>
 @endpush

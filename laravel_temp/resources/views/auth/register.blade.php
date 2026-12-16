@@ -294,32 +294,44 @@
 
         <div class="login-register">
             Sudah punya akun?
-            <a href="{{ route('login') }}">Masuk</a>
+            <a href="{{ route('login') }}" wire:navigate>Masuk</a>
         </div>
 
     </div>
 </div>
-
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.toggle-password').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            const input = document.getElementById(btn.dataset.target);
-            const icon = btn.querySelector('i');
-            if (!input || !icon) return;
+(function () {
+    function initRegisterPage() {
+        document.querySelectorAll('.toggle-password').forEach(function (btn) {
+            // Cegah event listener terpasang berulang
+            if (btn.dataset.initialized === 'true') return;
 
-            const isPassword = input.type === 'password';
-            input.type = isPassword ? 'text' : 'password';
+            btn.dataset.initialized = 'true';
 
-            icon.classList.toggle('fa-eye', !isPassword);
-            icon.classList.toggle('fa-eye-slash', isPassword);
+            btn.addEventListener('click', function () {
+                const input = document.getElementById(btn.dataset.target);
+                const icon = btn.querySelector('i');
 
-            const label = isPassword ? 'Sembunyikan password' : 'Tampilkan password';
-            btn.setAttribute('aria-label', label);
-            btn.setAttribute('title', label);
+                if (!input || !icon) return;
+
+                const isPassword = input.type === 'password';
+                input.type = isPassword ? 'text' : 'password';
+
+                icon.classList.toggle('fa-eye', !isPassword);
+                icon.classList.toggle('fa-eye-slash', isPassword);
+
+                const label = isPassword
+                    ? 'Sembunyikan password'
+                    : 'Tampilkan password';
+
+                btn.setAttribute('aria-label', label);
+                btn.setAttribute('title', label);
+            });
         });
-    });
-});
-</script>
+    }
 
+    document.addEventListener('DOMContentLoaded', initRegisterPage);
+    document.addEventListener('livewire:navigated', initRegisterPage);
+})();
+</script>
 @endsection
