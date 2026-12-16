@@ -41,7 +41,95 @@
 .rd-alert{padding:13px 16px;margin-bottom:20px;border-radius:10px;font-size:13px}
 .rd-success{color:#13865c;background:#e8f8f0}
 .rd-danger{color:#c03939;background:#fff0f0}
-@media(max-width:760px){.rd-grid,.rd-form-grid{grid-template-columns:1fr;gap:15px}.rd-heading h2{font-size:21px}.rd-body,.rd-header{padding:17px}.rd-form-grid{gap:0}.rd-form-actions .rd-btn{width:100%}}
+
+/* BUKTI FOTO / VIDEO RETUR */
+.rd-evidence-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+    gap:15px;
+}
+
+.rd-evidence-item{
+    overflow:hidden;
+    border:1px solid #e8edf4;
+    border-radius:12px;
+    background:#fff;
+}
+
+.rd-evidence-item a{
+    display:block;
+}
+
+.rd-evidence-item img,
+.rd-evidence-item video{
+    display:block;
+    width:100%;
+    height:180px;
+    object-fit:cover;
+    background:#f3f5f9;
+}
+
+.rd-evidence-item img{
+    cursor:zoom-in;
+}
+
+.rd-evidence-item span{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    padding:10px 12px;
+    color:#526075;
+    font-size:12px;
+    font-weight:600;
+}
+
+.rd-evidence-item span i{
+    color:#246bfd;
+}
+
+.rd-evidence-empty{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    padding:30px 15px;
+    border:1px dashed #dce3ed;
+    border-radius:10px;
+    background:#f9fafc;
+    text-align:center;
+}
+
+.rd-evidence-empty>i{
+    color:#9aa5b5;
+    font-size:30px;
+}
+
+.rd-evidence-empty strong{
+    color:#526075;
+    font-size:13px;
+}
+
+.rd-evidence-empty span{
+    color:#8a94a5;
+    font-size:12px;
+}
+
+.rd-evidence-unknown{
+    padding:20px;
+    color:#c03939;
+    font-size:12px;
+}
+
+@media(max-width:760px){
+    .rd-grid,.rd-form-grid{grid-template-columns:1fr;gap:15px}
+    .rd-heading h2{font-size:21px}
+    .rd-body,.rd-header{padding:17px}
+    .rd-form-grid{gap:0}
+    .rd-form-actions .rd-btn{width:100%}
+    .rd-evidence-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .rd-evidence-item img,.rd-evidence-item video{height:140px}
+}
 </style>
 @endpush
 
@@ -126,6 +214,81 @@
                     <td><div class="rd-text">{{ $retur->keputusan_admin ?: 'Belum ada catatan keputusan.' }}</div></td>
                 </tr>
             </table>
+        </div>
+    </section>
+
+    {{-- BUKTI FOTO / VIDEO RETUR --}}
+    <section class="rd-panel">
+        <div class="rd-header">
+            <i class="fa-solid fa-images"></i>
+            Bukti Foto / Video Retur
+        </div>
+
+        <div class="rd-body">
+            @php
+                $daftarBukti = $retur->bukti_retur ?? [];
+            @endphp
+
+            @if (!empty($daftarBukti))
+                <div class="rd-evidence-grid">
+                    @foreach ($daftarBukti as $bukti)
+                        @php
+                            $extension = strtolower(pathinfo($bukti, PATHINFO_EXTENSION));
+
+                            $isImage = in_array($extension, [
+                                'jpg', 'jpeg', 'png', 'webp'
+                            ]);
+
+                            $isVideo = in_array($extension, [
+                                'mp4', 'mov', 'webm'
+                            ]);
+                        @endphp
+
+                        <div class="rd-evidence-item">
+                            @if ($isImage)
+                                <a
+                                    href="{{ asset('storage/' . $bukti) }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    <img
+                                        src="{{ asset('storage/' . $bukti) }}"
+                                        alt="Bukti retur pelanggan"
+                                        loading="lazy"
+                                    >
+                                </a>
+
+                                <span>
+                                    <i class="fa-solid fa-image"></i>
+                                    Foto bukti retur
+                                </span>
+
+                            @elseif ($isVideo)
+                                <video controls preload="metadata">
+                                    <source src="{{ asset('storage/' . $bukti) }}">
+                                    Browser tidak mendukung pemutaran video.
+                                </video>
+
+                                <span>
+                                    <i class="fa-solid fa-video"></i>
+                                    Video bukti retur
+                                </span>
+
+                            @else
+                                <div class="rd-evidence-unknown">
+                                    Format file tidak didukung.
+                                </div>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="rd-evidence-empty">
+                    <i class="fa-regular fa-image"></i>
+                    <strong>Belum ada bukti retur</strong>
+                    <span>Pelanggan belum mengunggah foto atau video bukti.</span>
+                </div>
+            @endif
         </div>
     </section>
 

@@ -38,8 +38,10 @@
     @if ($errors->any())
         <div class="em-alert em-alert-danger mb-4">
             <i class="fa-solid fa-circle-exclamation"></i>
+
             <div>
                 <strong>Periksa kembali data pengajuan kamu:</strong>
+
                 <ul class="mb-0 mt-2">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -56,6 +58,7 @@
             <form
                 action="{{ route('pesanan-saya.retur.store', $pesanan->id_pesanan) }}"
                 method="POST"
+                enctype="multipart/form-data"
                 class="em-form"
             >
                 @csrf
@@ -187,6 +190,8 @@
                     @enderror
                 </div>
 
+                <hr class="my-4">
+
                 {{-- ALASAN RETUR --}}
                 <div class="em-section-title mb-3">
                     <span class="em-icon-chip">
@@ -220,14 +225,104 @@
                     @enderror
                 </div>
 
+                <hr class="my-4">
+
+                {{-- BUKTI FOTO DAN VIDEO --}}
+                <div class="em-section-title mb-3">
+                    <span class="em-icon-chip">
+                        <i class="fa-solid fa-camera"></i>
+                    </span>
+                    <h2>Bukti Foto / Video</h2>
+                </div>
+
+                <div class="mb-4">
+
+                    <label for="bukti_retur" class="form-label">
+                        Unggah bukti kondisi produk
+                    </label>
+
+                    <div class="retur-upload-box">
+                        <input
+                            type="file"
+                            id="bukti_retur"
+                            name="bukti_retur[]"
+                            class="retur-file-input"
+                            accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.webm,image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm"
+                            multiple
+                            required
+                        >
+
+                        <label
+                            for="bukti_retur"
+                            class="retur-upload-label"
+                        >
+                            <span class="retur-upload-icon">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                            </span>
+
+                            <strong>Pilih Foto atau Video</strong>
+
+                            <span>
+                                Klik untuk memilih file dari perangkat kamu
+                            </span>
+
+                            <small>
+                                Maksimal 5 file, masing-masing 20 MB
+                            </small>
+                        </label>
+                    </div>
+
+                    <div class="retur-file-info mt-3">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>
+                            Format yang didukung: JPG, JPEG, PNG, WEBP,
+                            MP4, MOV, dan WEBM.
+                        </span>
+                    </div>
+
+                    {{-- PREVIEW FILE --}}
+                    <div
+                        id="returPreviewContainer"
+                        class="retur-preview-container mt-3"
+                        hidden
+                    >
+                        <div class="retur-preview-heading">
+                            <strong>
+                                <i class="fa-solid fa-images me-1"></i>
+                                Bukti yang Dipilih
+                            </strong>
+
+                            <span id="returFileCount">0 file</span>
+                        </div>
+
+                        <div
+                            id="returPreviewList"
+                            class="retur-preview-list"
+                        ></div>
+                    </div>
+
+                    @error('bukti_retur')
+                        <div class="retur-field-error">{{ $message }}</div>
+                    @enderror
+
+                    @error('bukti_retur.*')
+                        <div class="retur-field-error">{{ $message }}</div>
+                    @enderror
+                </div>
+
                 {{-- CATATAN --}}
                 <div class="retur-info-note mb-4">
                     <i class="fa-solid fa-circle-info"></i>
+
                     <div>
                         <strong>Informasi Pengajuan</strong>
+
                         <p class="mb-0">
                             Setelah dikirim, pengajuan akan diperiksa oleh admin.
-                            Pengajuan belum berarti retur disetujui.
+                            Pastikan foto atau video menunjukkan kondisi produk
+                            yang ingin diretur. Pengajuan belum berarti retur disetujui.
+                            Jika disetujui, barang pengganti akan berupa produk
+                            dan varian yang sama dengan pesanan awal.
                         </p>
                     </div>
                 </div>
@@ -365,6 +460,7 @@
         background: var(--em-surface, #f9fafb);
     }
 
+    /* INFORMASI */
     .retur-info-note {
         display: flex;
         align-items: flex-start;
@@ -392,12 +488,160 @@
         line-height: 1.7;
     }
 
+    /* UPLOAD */
+    .retur-upload-box {
+        position: relative;
+        border: 2px dashed var(--em-border, #d1d5db);
+        border-radius: 13px;
+        background: var(--em-surface, #f9fafb);
+        transition: .2s;
+    }
+
+    .retur-upload-box:hover {
+        border-color: var(--em-primary, #2563eb);
+        background: var(--em-primary-soft, #eff6ff);
+    }
+
+    .retur-file-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .retur-upload-label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 30px 15px;
+        margin: 0;
+        cursor: pointer;
+        text-align: center;
+    }
+
+    .retur-upload-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 55px;
+        height: 55px;
+        margin-bottom: 5px;
+        border-radius: 14px;
+        background: var(--em-primary-soft, #eff6ff);
+        color: var(--em-primary, #2563eb);
+        font-size: 23px;
+    }
+
+    .retur-upload-label strong {
+        color: var(--em-text, #202124);
+        font-size: 15px;
+    }
+
+    .retur-upload-label span:not(.retur-upload-icon) {
+        color: var(--em-muted, #6b7280);
+        font-size: 13px;
+    }
+
+    .retur-upload-label small {
+        color: var(--em-muted, #6b7280);
+        font-size: 12px;
+    }
+
+    .retur-file-info {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        color: var(--em-muted, #6b7280);
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .retur-file-info i {
+        margin-top: 3px;
+        color: var(--em-primary, #2563eb);
+    }
+
+    /* PREVIEW */
+    .retur-preview-container {
+        padding: 15px;
+        border: 1px solid var(--em-border, #e5e7eb);
+        border-radius: 12px;
+        background: var(--em-card-bg, #fff);
+    }
+
+    .retur-preview-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 13px;
+        color: var(--em-text, #202124);
+        font-size: 13px;
+    }
+
+    .retur-preview-heading span {
+        color: var(--em-muted, #6b7280);
+        font-size: 12px;
+    }
+
+    .retur-preview-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+        gap: 12px;
+    }
+
+    .retur-preview-item {
+        position: relative;
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid var(--em-border, #e5e7eb);
+        border-radius: 10px;
+        background: var(--em-surface, #f9fafb);
+    }
+
+    .retur-preview-media {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 115px;
+        overflow: hidden;
+        background: var(--em-surface, #f3f4f6);
+    }
+
+    .retur-preview-media img,
+    .retur-preview-media video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .retur-preview-media i {
+        color: var(--em-primary, #2563eb);
+        font-size: 32px;
+    }
+
+    .retur-preview-name {
+        display: block;
+        padding: 8px;
+        overflow: hidden;
+        color: var(--em-text, #202124);
+        font-size: 11px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
     .retur-field-error {
         margin-top: 6px;
         color: #dc2626;
         font-size: 13px;
     }
 
+    /* RESPONSIVE */
     @media (max-width: 576px) {
         .retur-product-option {
             gap: 10px;
@@ -418,6 +662,127 @@
         .retur-page .card-body {
             padding: 20px !important;
         }
+
+        .retur-upload-label {
+            padding: 24px 12px;
+        }
+
+        .retur-preview-list {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
     }
 </style>
+
+<script>
+(function () {
+    function initReturFilePreview() {
+        const input = document.getElementById('bukti_retur');
+        const container = document.getElementById('returPreviewContainer');
+        const previewList = document.getElementById('returPreviewList');
+        const fileCount = document.getElementById('returFileCount');
+
+        if (!input || !container || !previewList || !fileCount) {
+            return;
+        }
+
+        if (input.dataset.initialized === 'true') {
+            return;
+        }
+
+        input.dataset.initialized = 'true';
+
+        input.addEventListener('change', function () {
+            previewList.innerHTML = '';
+
+            const files = Array.from(input.files || []);
+
+            if (files.length === 0) {
+                container.hidden = true;
+                return;
+            }
+
+            if (files.length > 5) {
+                alert('Maksimal pilih lima file bukti retur.');
+
+                input.value = '';
+                container.hidden = true;
+                return;
+            }
+
+            const maxSize = 20 * 1024 * 1024;
+            const allowedTypes = [
+                'image/jpeg',
+                'image/png',
+                'image/webp',
+                'video/mp4',
+                'video/quicktime',
+                'video/webm'
+            ];
+
+            const invalidFile = files.find(function (file) {
+                return !allowedTypes.includes(file.type) ||
+                    file.size > maxSize;
+            });
+
+            if (invalidFile) {
+                alert(
+                    'Periksa kembali file yang dipilih. ' +
+                    'Format harus JPG, PNG, WEBP, MP4, MOV, atau WEBM ' +
+                    'dengan ukuran maksimal 20 MB per file.'
+                );
+
+                input.value = '';
+                container.hidden = true;
+                return;
+            }
+
+            fileCount.textContent = files.length + ' file';
+            container.hidden = false;
+
+            files.forEach(function (file) {
+                const item = document.createElement('div');
+                item.className = 'retur-preview-item';
+
+                const media = document.createElement('div');
+                media.className = 'retur-preview-media';
+
+                const objectUrl = URL.createObjectURL(file);
+
+                if (file.type.startsWith('image/')) {
+                    const img = document.createElement('img');
+                    img.src = objectUrl;
+                    img.alt = 'Preview bukti retur';
+
+                    media.appendChild(img);
+                } else {
+                    const video = document.createElement('video');
+                    video.src = objectUrl;
+                    video.controls = true;
+                    video.preload = 'metadata';
+
+                    media.appendChild(video);
+                }
+
+                const name = document.createElement('span');
+                name.className = 'retur-preview-name';
+                name.textContent = file.name;
+                name.title = file.name;
+
+                item.appendChild(media);
+                item.appendChild(name);
+
+                previewList.appendChild(item);
+            });
+        });
+    }
+
+    initReturFilePreview();
+
+    document.addEventListener(
+        'livewire:navigated',
+        initReturFilePreview
+    );
+})();
+</script>
+
 @endsection
