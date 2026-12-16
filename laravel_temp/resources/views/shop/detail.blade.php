@@ -143,45 +143,75 @@
 
 @section('content')
 @php
-    $daftarGambar = collect();
 
-    if ($produk->gambar) {
-        $daftarGambar->push($produk->gambar);
+$semuaVarian = $produk->varianProduk ?? collect();
+
+$varianAktif = $semuaVarian
+    ->where('status_varian', true)
+    ->values();
+
+$memilikiVarian = $semuaVarian->isNotEmpty();
+$stokProduk = (int) ($produk->stok->jumlah_stok ?? 0);
+
+$urlGambarProduk = function ($gambar) {
+    if (!$gambar) return null;
+
+    return preg_match('/^https?:\/\//i', $gambar)
+        ? $gambar
+        : asset('storage/' . ltrim($gambar, '/'));
+};
+
+// Gabungkan seluruh foto produk dan foto varian.
+$daftarGaleri = collect();
+
+$tambahGambarGaleri = function ($gambar, $idVarian = null, $label = null)
+    use ($daftarGaleri, $urlGambarProduk) {
+
+    $url = $urlGambarProduk($gambar);
+
+    if (!$url) return;
+
+    $sudahAda = $daftarGaleri->contains(function ($item) use ($url, $idVarian) {
+        return $item['url'] === $url
+            && $item['id_varian'] === $idVarian;
+    });
+
+    if (!$sudahAda) {
+        $daftarGaleri->push([
+            'url' => $url,
+            'id_varian' => $idVarian,
+            'label' => $label,
+        ]);
     }
+};
 
-    if ($produk->relationLoaded('fotoProduk')) {
-        foreach ($produk->fotoProduk as $foto) {
-            if ($foto->gambar && !$daftarGambar->contains($foto->gambar)) {
-                $daftarGambar->push($foto->gambar);
-            }
-        }
+// Foto utama produk.
+$tambahGambarGaleri($produk->gambar);
+
+// Foto tambahan produk.
+foreach ($produk->fotoProduk ?? collect() as $foto) {
+    $tambahGambarGaleri($foto->gambar);
+}
+
+// Foto setiap varian aktif.
+foreach ($varianAktif as $varian) {
+    if ($varian->gambar) {
+        $label = collect([$varian->warna, $varian->kapasitas])
+            ->filter()
+            ->implode(' · ');
+
+        $tambahGambarGaleri(
+            $varian->gambar,
+            $varian->id_varian,
+            $label ?: $varian->nama_varian
+        );
     }
+}
 
-    $daftarGambar = $daftarGambar->take(4)->values();
+$gambarUtama = $daftarGaleri->first()['url'] ?? null;
 
-    $semuaVarian = $produk->varianProduk ?? collect();
-
-    $varianAktif = $semuaVarian
-        ->where('status_varian', true)
-        ->values();
-
-    // Produk tetap dianggap memiliki varian meskipun seluruh variannya nonaktif.
-    $memilikiVarian = $semuaVarian->isNotEmpty();
-    $stokProduk = (int) ($produk->stok->jumlah_stok ?? 0);
-    $varianAwal = $varianAktif->first();
-    $hargaVarianAwalValid = $varianAwal && $varianAwal->harga !== null;
-
-    $urlGambarProduk = function ($gambar) {
-        if (!$gambar) return null;
-
-        return preg_match('/^https?:\/\//i', $gambar)
-            ? $gambar
-            : asset('storage/' . ltrim($gambar, '/'));
-    };
-
-    $gambarUtama = $daftarGambar->isNotEmpty()
-        ? $urlGambarProduk($daftarGambar->first())
-        : null;
+$varianAwal = $varianAktif->first();
+$hargaVarianAwalValid = $varianAwal && $varianAwal->harga !== null;
 
     $stokAwal = $memilikiVarian
         ? (int) ($varianAwal->jumlah_stok ?? 0)
@@ -240,19 +270,23 @@
                 @endif
             </div>
 
-            @if ($daftarGambar->count() > 1)
-                <div class="dt-thumbs">
-                    @foreach ($daftarGambar as $index => $gambar)
-                        <button type="button"
-                            class="dt-thumb {{ $index === 0 ? 'active' : '' }}"
-                            onclick="pilihGambarProduk(this)"
-                            data-image="{{ $urlGambarProduk($gambar) }}"
-                            aria-label="Lihat foto {{ $index + 1 }}">
-                            <img src="{{ $urlGambarProduk($gambar) }}" alt="Foto {{ $index + 1 }}">
-                        </button>
-                    @endforeach
-                </div>
-            @endif
+          
+@if ($daftarGaleri->count() > 1)
+    <div class="dt-thumbs">
+        @foreach ($daftarGaleri as $index => $gambar)
+            <button type="button"
+                class="dt-thumb {{ $index === 0 ? 'active' : '' }}"
+                onclick="pilihGambarProduk(this)"
+                data-image="{{ $gambar['url'] }}"
+                data-variant-id="{{ $gambar['id_varian'] ?? '' }}"
+                aria-label="Lihat {{ $gambar['label'] ?? 'foto produk ' . ($index + 1) }}">
+                <img src="{{ $gambar['url'] }}"
+                    alt="{{ $gambar['label'] ?? 'Foto produk ' . ($index + 1) }}">
+            </button>
+        @endforeach
+    </div>
+@endif
+
         </div>
 
         {{-- KOLOM 2: INFORMASI --}}
@@ -525,7 +559,22 @@
 </div>
 
 <script>
+
 function pilihGambarProduk(tombol) {
+    const idVarian = tombol.dataset.variantId;
+
+    // Jika foto merupakan foto varian, pilih varian tersebut juga.
+    if (idVarian) {
+        const tombolVarian = Array.from(
+            document.querySelectorAll('.dt-variant')
+        ).find(item => item.dataset.id === idVarian);
+
+        if (tombolVarian) {
+            tombolVarian.click();
+            return;
+        }
+    }
+
     const gambarUtama = document.getElementById('detail-image-preview');
     const gambarError = document.getElementById('detail-image-error');
 
@@ -648,19 +697,32 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (tombolBeli) tombolBeli.disabled = !dapatDibeli;
 
-        const gambarVarian = tombol.dataset.image;
+    
+const gambarVarian = tombol.dataset.image;
+const idVarian = tombol.dataset.id;
 
-        if (gambarVarian && gambarUtama) {
-            gambarUtama.src = gambarVarian;
-            gambarUtama.style.display = 'block';
+// Cari thumbnail yang terhubung dengan varian ini.
+const thumbnailVarian = Array.from(
+    document.querySelectorAll('.dt-thumb')
+).find(item => item.dataset.variantId === idVarian);
 
-            if (gambarError) gambarError.style.display = 'none';
+document.querySelectorAll('.dt-thumb').forEach(function (item) {
+    item.classList.remove('active');
+});
 
-            document.querySelectorAll('.dt-thumb').forEach(function (item) {
-                item.classList.remove('active');
-            });
+if (thumbnailVarian) {
+    thumbnailVarian.classList.add('active');
+}
+
+    if (gambarVarian && gambarUtama) {
+        gambarUtama.src = gambarVarian;
+        gambarUtama.style.display = 'block';
+
+        if (gambarError) {
+            gambarError.style.display = 'none';
         }
     }
+}
 
     pilihanVarian.forEach(function (tombol) {
         tombol.addEventListener('click', function () {
