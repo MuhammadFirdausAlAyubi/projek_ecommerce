@@ -13,12 +13,15 @@ class ReturProduk extends Model
 
     protected $fillable = [
         'id_detail_pesanan', 'tanggal_retur', 'jumlah_retur',
-        'alasan', 'status_retur', 'keputusan_admin',
+        'alasan', 'bukti_retur', 'status_retur', 'keputusan_admin',
     ];
 
     protected function casts(): array
     {
-        return ['tanggal_retur' => 'datetime'];
+        return [
+            'tanggal_retur' => 'datetime',
+            'bukti_retur' => 'array',
+        ];
     }
 
     public function detailPesanan(): BelongsTo

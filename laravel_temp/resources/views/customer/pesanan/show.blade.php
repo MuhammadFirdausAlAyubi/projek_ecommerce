@@ -829,6 +829,294 @@
             justify-content: center;
         }
     }
+
+/* ======================================
+   RIWAYAT RETUR PRODUK
+====================================== */
+
+.em-return-history {
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid #e8edf4;
+    border-radius: 14px;
+    background: #f9fafc;
+}
+
+.em-return-history-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.em-return-history-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: #fff3e8;
+    color: #c45b18;
+    font-size: 17px;
+}
+
+.em-return-history-heading h4 {
+    margin: 0 0 3px;
+    color: #253044;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.em-return-history-heading p {
+    margin: 0;
+    color: #8490a1;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.em-return-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.em-return-history-card {
+    overflow: hidden;
+    border: 1px solid #e5eaf1;
+    border-radius: 12px;
+    background: #fff;
+    transition: box-shadow .2s ease;
+}
+
+.em-return-history-card:hover {
+    box-shadow: 0 4px 14px rgba(20, 35, 60, .05);
+}
+
+/* Header */
+.em-return-history-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.em-return-history-date {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.em-return-date-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+    border-radius: 9px;
+    background: #f2f5fa;
+    color: #64748b;
+}
+
+.em-return-history-date strong {
+    display: block;
+    color: #273449;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.em-return-history-date small {
+    display: block;
+    margin-top: 3px;
+    color: #8994a5;
+    font-size: 11px;
+}
+
+/* Status badge */
+.em-return-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.em-return-status.pending {
+    color: #a16207;
+    background: #fef3c7;
+}
+
+.em-return-status.approved {
+    color: #15803d;
+    background: #dcfce7;
+}
+
+.em-return-status.rejected {
+    color: #b91c1c;
+    background: #fee2e2;
+}
+
+.em-return-status.completed {
+    color: #047857;
+    background: #d1fae5;
+}
+
+/* Content */
+.em-return-history-content {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    padding: 15px 16px;
+}
+
+.em-return-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.em-return-detail-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #8490a1;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.em-return-detail-label i {
+    width: 14px;
+    color: #8b98aa;
+}
+
+.em-return-detail > strong {
+    color: #344054;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.em-return-detail > p {
+    margin: 0;
+    color: #526075;
+    font-size: 13px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+/* Catatan admin */
+.em-return-admin-note {
+    padding: 12px 14px;
+    border-radius: 9px;
+    border-left: 3px solid;
+}
+
+.em-return-admin-note.pending {
+    border-color: #d97706;
+    background: #fffbeb;
+}
+
+.em-return-admin-note.approved {
+    border-color: #16a34a;
+    background: #f0fdf4;
+}
+
+.em-return-admin-note.rejected {
+    border-color: #dc2626;
+    background: #fef2f2;
+}
+
+.em-return-admin-note.completed {
+    border-color: #059669;
+    background: #ecfdf5;
+}
+
+.em-return-admin-note-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 5px;
+    color: #475467;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.em-return-admin-note p {
+    margin: 0;
+    color: #526075;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* Status message */
+.em-return-status-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 11px 12px;
+    border-radius: 9px;
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+.em-return-status-message i {
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.em-return-status-message.pending {
+    color: #92400e;
+    background: #fffbeb;
+}
+
+.em-return-status-message.approved {
+    color: #166534;
+    background: #f0fdf4;
+}
+
+.em-return-status-message.rejected {
+    color: #991b1b;
+    background: #fef2f2;
+}
+
+.em-return-status-message.completed {
+    color: #065f46;
+    background: #ecfdf5;
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+    .em-return-history {
+        padding: 13px;
+        margin-top: 15px;
+    }
+
+    .em-return-history-heading h4 {
+        font-size: 14px;
+    }
+
+    .em-return-history-card-header {
+        align-items: flex-start;
+        padding: 12px;
+    }
+
+    .em-return-history-content {
+        padding: 13px 12px;
+        gap: 11px;
+    }
+
+    .em-return-status {
+        margin-left: 45px;
+    }
+}
+
 </style>
 
 @php
@@ -1017,6 +1305,7 @@
                         </strong>
                     </div>
 
+                                        
                     {{-- RIWAYAT RETUR PRODUK --}}
                     @if ($pesanan->status_pesanan === 'selesai' && auth()->check())
                         @php
@@ -1025,96 +1314,143 @@
                             $statusReturMap = [
                                 'diajukan' => [
                                     'label' => 'Menunggu Pemeriksaan',
-                                    'warna' => '#b45309',
                                     'ikon' => 'fa-clock',
+                                    'class' => 'pending',
                                 ],
                                 'disetujui' => [
                                     'label' => 'Retur Disetujui',
-                                    'warna' => '#15803d',
                                     'ikon' => 'fa-circle-check',
+                                    'class' => 'approved',
                                 ],
                                 'ditolak' => [
                                     'label' => 'Retur Ditolak',
-                                    'warna' => '#b91c1c',
                                     'ikon' => 'fa-circle-xmark',
+                                    'class' => 'rejected',
                                 ],
                                 'selesai' => [
                                     'label' => 'Retur Selesai',
-                                    'warna' => '#15803d',
                                     'ikon' => 'fa-check-double',
+                                    'class' => 'completed',
                                 ],
                             ];
                         @endphp
 
                         @if ($daftarRetur->isNotEmpty())
-                            <div class="em-box em-return">
-                                <h4>
-                                    <i class="fa-solid fa-rotate-left"></i>
-                                    Riwayat Retur Produk
-                                </h4>
+                            <div class="em-return-history">
 
-                                @foreach ($daftarRetur->sortByDesc('tanggal_retur') as $retur)
-                                    @php
-                                        $statusInfo = $statusReturMap[$retur->status_retur]
-                                            ?? [
-                                                'label' => ucwords(str_replace('_', ' ', $retur->status_retur)),
-                                                'warna' => '#1d4ed8',
-                                                'ikon' => 'fa-circle-info',
-                                            ];
-                                    @endphp
+                                <div class="em-return-history-heading">
+                                    <div class="em-return-history-icon">
+                                        <i class="fa-solid fa-rotate-left"></i>
+                                    </div>
 
-                                    <div class="em-history">
-                                        <strong>
-                                            Pengajuan Retur
-                                            @if ($retur->tanggal_retur)
-                                                — {{ \Illuminate\Support\Carbon::parse($retur->tanggal_retur)->format('d M Y, H:i') }}
-                                            @endif
-                                        </strong>
+                                    <div>
+                                        <h4>Riwayat Retur Produk</h4>
+                                        <p>Informasi perkembangan pengajuan retur produk kamu.</p>
+                                    </div>
+                                </div>
 
-                                        <div class="em-history-item">
-                                            <p>
-                                                Jumlah:
-                                                <strong>{{ $retur->jumlah_retur }} produk</strong>
-                                            </p>
+                                <div class="em-return-history-list">
+                                    @foreach ($daftarRetur->sortByDesc('tanggal_retur') as $retur)
+                                        @php
+                                            $statusInfo = $statusReturMap[$retur->status_retur]
+                                                ?? [
+                                                    'label' => ucwords(str_replace('_', ' ', $retur->status_retur)),
+                                                    'ikon' => 'fa-circle-info',
+                                                    'class' => 'pending',
+                                                ];
+                                        @endphp
 
-                                            <p>Alasan: {{ $retur->alasan }}</p>
+                                        <div class="em-return-history-card">
 
-                                            <p>
-                                                Status:
-                                                <strong style="color: {{ $statusInfo['warna'] }}">
+                                            {{-- HEADER CARD --}}
+                                            <div class="em-return-history-card-header">
+                                                <div class="em-return-history-date">
+                                                    <span class="em-return-date-icon">
+                                                        <i class="fa-regular fa-calendar"></i>
+                                                    </span>
+
+                                                    <div>
+                                                        <strong>Pengajuan Retur</strong>
+                                                        <small>
+                                                            {{ $retur->tanggal_retur
+                                                                ? \Illuminate\Support\Carbon::parse($retur->tanggal_retur)->format('d M Y, H:i')
+                                                                : '-' }}
+                                                        </small>
+                                                    </div>
+                                                </div>
+
+                                                <span class="em-return-status {{ $statusInfo['class'] }}">
                                                     <i class="fa-solid {{ $statusInfo['ikon'] }}"></i>
                                                     {{ $statusInfo['label'] }}
-                                                </strong>
-                                            </p>
+                                                </span>
+                                            </div>
 
-                                            @if ($retur->keputusan_admin)
-                                                <p>
-                                                    Keputusan Admin:
-                                                    {{ $retur->keputusan_admin }}
-                                                </p>
-                                            @endif
+                                            {{-- INFORMASI RETUR --}}
+                                            <div class="em-return-history-content">
 
-                                            @if ($retur->status_retur === 'diajukan')
-                                                <p class="em-note">
-                                                    Pengajuan kamu sedang menunggu pemeriksaan admin.
-                                                </p>
-                                            @elseif ($retur->status_retur === 'disetujui')
-                                                <p class="em-note">
-                                                    Pengajuan retur kamu telah disetujui oleh admin.
-                                                    Silakan periksa catatan keputusan untuk instruksi selanjutnya.
-                                                </p>
-                                            @elseif ($retur->status_retur === 'ditolak')
-                                                <p class="em-note">
-                                                    Pengajuan retur kamu ditolak. Silakan periksa catatan keputusan admin.
-                                                </p>
-                                            @elseif ($retur->status_retur === 'selesai')
-                                                <p class="em-note">
-                                                    Proses retur kamu telah selesai.
-                                                </p>
-                                            @endif
+                                                <div class="em-return-detail">
+                                                    <span class="em-return-detail-label">
+                                                        <i class="fa-solid fa-box"></i>
+                                                        Jumlah Retur
+                                                    </span>
+
+                                                    <strong>{{ $retur->jumlah_retur }} produk</strong>
+                                                </div>
+
+                                                <div class="em-return-detail">
+                                                    <span class="em-return-detail-label">
+                                                        <i class="fa-solid fa-comment-dots"></i>
+                                                        Alasan Pengajuan
+                                                    </span>
+
+                                                    <p>{{ $retur->alasan }}</p>
+                                                </div>
+
+                                                @if ($retur->keputusan_admin)
+                                                    <div class="em-return-admin-note {{ $statusInfo['class'] }}">
+                                                        <div class="em-return-admin-note-title">
+                                                            <i class="fa-solid fa-user-shield"></i>
+                                                            Catatan Admin
+                                                        </div>
+
+                                                        <p>{{ $retur->keputusan_admin }}</p>
+                                                    </div>
+                                                @endif
+
+                                                {{-- PESAN BERDASARKAN STATUS --}}
+                                                <div class="em-return-status-message {{ $statusInfo['class'] }}">
+                                                    @if ($retur->status_retur === 'diajukan')
+                                                        <i class="fa-solid fa-clock"></i>
+                                                        <span>
+                                                            Pengajuan kamu sedang menunggu pemeriksaan admin.
+                                                        </span>
+
+                                                    @elseif ($retur->status_retur === 'disetujui')
+                                                        <i class="fa-solid fa-circle-check"></i>
+                                                        <span>
+                                                            Pengajuan retur kamu telah disetujui.
+                                                            Silakan periksa catatan admin untuk instruksi selanjutnya.
+                                                        </span>
+
+                                                    @elseif ($retur->status_retur === 'ditolak')
+                                                        <i class="fa-solid fa-circle-xmark"></i>
+                                                        <span>
+                                                            Pengajuan retur kamu ditolak.
+                                                            Silakan periksa catatan keputusan admin.
+                                                        </span>
+
+                                                    @elseif ($retur->status_retur === 'selesai')
+                                                        <i class="fa-solid fa-check-double"></i>
+                                                        <span>
+                                                            Proses retur kamu telah selesai.
+                                                        </span>
+                                                    @endif
+                                                </div>
+
+                                            </div>
                                         </div>
-                                    </div>
-                                @endforeach
+                                    @endforeach
+                                </div>
                             </div>
                         @endif
                     @endif
@@ -1213,6 +1549,32 @@
                 @empty
                     <p class="em-muted">Rincian produk untuk pesanan ini belum tersedia.</p>
                 @endforelse
+
+                @if ($pesanan->status_pesanan === 'selesai' && auth()->check())
+                    @php
+                        $adaProdukBisaDiretur = $pesanan->detailPesanan->contains(function ($detail) {
+                            $jumlahSudahDiretur = ($detail->returProduk ?? collect())
+                                ->whereIn('status_retur', ['diajukan', 'disetujui', 'selesai'])
+                                ->sum('jumlah_retur');
+
+                            return (int) $detail->jumlah > (int) $jumlahSudahDiretur;
+                        });
+                    @endphp
+
+                    @if ($adaProdukBisaDiretur)
+                        <div class="em-bottom">
+                            <a
+                                href="{{ route('pesanan-saya.retur.create', $pesanan->id_pesanan) }}"
+                                class="em-btn-retur"
+                                wire:navigate
+                            >
+                                <i class="fa-solid fa-rotate-left"></i>
+                                Ajukan Retur Produk
+                            </a>
+                        </div>
+                    @endif
+                @endif
+
             </div>
         </section>
 
