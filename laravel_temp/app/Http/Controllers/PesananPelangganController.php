@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pesanan;
+use App\Models\Pembayaran;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -11,6 +12,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Midtrans\Config;
 use Midtrans\Snap;
+use Midtrans\Transaction;
 
 class PesananPelangganController extends Controller
 {
@@ -282,7 +284,7 @@ class PesananPelangganController extends Controller
     }
 
     /**
-     * Mengambil status pembayaran terbaru untuk halaman detail pesanan.
+     * Mengambil dan menyinkronkan status pembayaran terbaru dari Midtrans.
      */
     public function cekStatusPembayaran($id)
     {
@@ -290,6 +292,170 @@ class PesananPelangganController extends Controller
             ->where('id_pesanan', $id)
             ->where('id_user', Auth::user()->id_user)
             ->firstOrFail();
+
+        $pembayaran = $pesanan->pembayaran;
+
+        // Jika tidak menggunakan Midtrans, gunakan status database.
+        if (
+            !$pembayaran ||
+            $pembayaran->metode_pembayaran !== 'midtrans' ||
+            empty($pembayaran->midtrans_order_id)
+        ) {
+            return response()->json([
+                'success' => true,
+                'status_pesanan' => $pesanan->status_pesanan,
+                'status_pembayaran' => $pembayaran
+                    ? $pembayaran->status_pembayaran
+                    : null,
+            ]);
+        }
+
+        try {
+            if (!config('midtrans.server_key')) {
+                throw new \RuntimeException(
+                    'MIDTRANS_SERVER_KEY belum dikonfigurasi.'
+                );
+            }
+
+            Config::$serverKey = config('midtrans.server_key');
+            Config::$isProduction = (bool) config('midtrans.is_production');
+            Config::$isSanitized = true;
+            Config::$is3ds = true;
+
+            // Meminta status transaksi langsung ke Midtrans.
+            $orderId = $pembayaran->midtrans_order_id;
+            $status = Transaction::status($orderId);
+
+            // Validasi order ID.
+            if (
+                empty($status->order_id) ||
+                $status->order_id !== $orderId
+            ) {
+                throw new \RuntimeException(
+                    'Order ID dari respons Midtrans tidak sesuai.'
+                );
+            }
+
+            // Validasi nominal transaksi.
+            if (
+                !isset($status->gross_amount) ||
+                !is_numeric($status->gross_amount) ||
+                round((float) $status->gross_amount, 2) !==
+                round((float) $pembayaran->nominal, 2)
+            ) {
+                throw new \RuntimeException(
+                    'Nominal transaksi Midtrans tidak sesuai.'
+                );
+            }
+
+            $transactionStatus = $status->transaction_status ?? null;
+            $fraudStatus = $status->fraud_status ?? null;
+
+            DB::transaction(function () use (
+                $pembayaran,
+                $pesanan,
+                $orderId,
+                $transactionStatus,
+                $fraudStatus
+            ) {
+                $payment = Pembayaran::where(
+                    'id_pembayaran',
+                    $pembayaran->id_pembayaran
+                )
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $pesananTerkunci = Pesanan::where(
+                    'id_pesanan',
+                    $pesanan->id_pesanan
+                )
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                // Pastikan transaksi yang diperiksa masih transaksi aktif.
+                if ($payment->midtrans_order_id !== $orderId) {
+                    return;
+                }
+
+                $isSuccessful =
+                    $transactionStatus === 'settlement' ||
+                    (
+                        $transactionStatus === 'capture' &&
+                        $fraudStatus === 'accept'
+                    );
+
+                // Jangan menurunkan status pembayaran yang sudah berhasil.
+                if ($payment->status_pembayaran !== 'berhasil') {
+
+                    if ($isSuccessful) {
+
+                        // Lindungi pesanan yang sudah dibatalkan.
+                        if (
+                            $pesananTerkunci->status_pesanan !== 'dibatalkan' &&
+                            (int) $pesananTerkunci->stok_dikembalikan !== 1
+                        ) {
+                            $payment->status_pembayaran = 'berhasil';
+
+                            if (!$payment->tanggal_pembayaran) {
+                                $payment->tanggal_pembayaran = now();
+                            }
+
+                            if (
+                                $pesananTerkunci->status_pesanan ===
+                                'menunggu_pembayaran'
+                            ) {
+                                $pesananTerkunci->status_pesanan = 'dibayar';
+                                $pesananTerkunci->save();
+                            }
+                        }
+
+                    } elseif ($transactionStatus === 'pending') {
+
+                        $payment->status_pembayaran = 'menunggu';
+
+                    } elseif (in_array($transactionStatus, [
+                        'deny',
+                        'cancel',
+                        'expire',
+                        'failure',
+                    ], true)) {
+
+                        $payment->status_pembayaran = 'gagal';
+                    }
+                }
+
+                // Simpan status transaksi Midtrans.
+                $payment->transaction_status = $transactionStatus;
+                $payment->fraud_status = $fraudStatus;
+                $payment->save();
+
+                // Perbarui riwayat transaksi.
+                DB::table('midtrans_transaksi')
+                    ->where('order_id', $orderId)
+                    ->update([
+                        'transaction_status' => $transactionStatus,
+                        'updated_at' => now(),
+                    ]);
+            });
+
+            // Ambil ulang status terbaru dari database.
+            $pesanan->refresh();
+            $pesanan->load('pembayaran');
+
+        } catch (\Throwable $e) {
+            Log::warning(
+                'Gagal melakukan sinkronisasi status pembayaran Midtrans.',
+                [
+                    'id_pesanan' => $pesanan->id_pesanan,
+                    'order_id' => $pembayaran->midtrans_order_id,
+                    'error' => $e->getMessage(),
+                ]
+            );
+
+            // Jika Midtrans gagal diakses, gunakan status terakhir database.
+            $pesanan->refresh();
+            $pesanan->load('pembayaran');
+        }
 
         return response()->json([
             'success' => true,
