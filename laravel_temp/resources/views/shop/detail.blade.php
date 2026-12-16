@@ -106,6 +106,7 @@
 .dt-subtotal strong{color:#155eef;font-size:18px;font-weight:850;overflow-wrap:anywhere;text-align:right}
 .dt-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:48px;padding:0 18px;border-radius:12px;font-size:14px;font-weight:800;text-decoration:none;cursor:pointer;transition:background .2s,color .2s,transform .2s,box-shadow .2s}
 .dt-btn + .dt-btn{margin-top:10px}
+.dt-buy-livewire { margin-top: 10px;}
 .dt-btn-outline{border:2px solid #155eef;background:#fff;color:#155eef}
 .dt-btn-outline:hover{background:#f0f5ff}
 .dt-btn-solid{border:2px solid #155eef;background:#155eef;color:#fff}
@@ -533,11 +534,7 @@ $hargaVarianAwalValid = $varianAwal && $varianAwal->harga !== null;
                             <span>{{ $memilikiVarian && !$hargaVarianAwalValid ? 'Harga Belum Tersedia' : ($stokAwal > 0 ? 'Tambah ke Keranjang' : 'Stok Habis') }}</span>
                         </button>
 
-                        <button type="submit" name="beli_langsung" value="1" class="dt-btn dt-btn-solid"
-                            id="tombol-beli-langsung" {{ ($stokAwal < 1 || ($memilikiVarian && !$hargaVarianAwalValid)) ? 'disabled' : '' }}>
-                            <i class="fa-solid fa-bolt" aria-hidden="true"></i>
-                            <span>Beli Sekarang</span>
-                        </button>
+                        <livewire:shop.beli-langsung :id-produk="$produk->id_produk" />
                     </form>
                 @else
                     <button type="button" class="dt-btn dt-btn-solid" disabled>Varian Tidak Tersedia</button>
