@@ -2059,7 +2059,7 @@ function initOrderDetailPage() {
 
         document.documentElement.style.scrollBehavior =
             scrollBehaviorSebelumnya;
-    }
+    }x
    window.emOrderDetailCleanup = function () {
         if (pollingStatus) {
             clearInterval(pollingStatus);
