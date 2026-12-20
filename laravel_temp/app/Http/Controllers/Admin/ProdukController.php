@@ -11,9 +11,25 @@ use App\Models\VarianProduk;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Intervention\Image\Laravel\Facades\Image;
+use Illuminate\Http\UploadedFile;
 
 class ProdukController extends Controller
 {
+    private function simpanGambarWebp(UploadedFile $file, string $folder): string
+    {
+        $namaFile = Str::uuid() . '.webp';
+        $path = $folder . '/' . $namaFile;
+
+        $gambar = Image::decode($file)
+            ->encodeUsingFileExtension('webp', quality: 82);
+
+        Storage::disk('public')->put($path, (string) $gambar);
+
+        return $path;
+    }
+
     public function index(Request $request)
     {
         $query = Produk::with([
@@ -139,8 +155,10 @@ class ProdukController extends Controller
             $gambar = $varian?->gambar;
 
             if ($request->hasFile("varian.$index.gambar")) {
-                $gambarBaru = $request->file("varian.$index.gambar")
-                    ->store('produk/varian', 'public');
+                $gambarBaru = $this->simpanGambarWebp(
+                    $request->file("varian.$index.gambar"),
+                    'produk/varian'
+                );
 
                 $pathsBaru['baru'][] = $gambarBaru;
 
@@ -183,7 +201,7 @@ class ProdukController extends Controller
 
         try {
             foreach ($request->file('gambar', []) as $file) {
-                $pathsFoto[] = $file->store('produk', 'public');
+                $pathsFoto[] = $this->simpanGambarWebp($file, 'produk');
             }
 
             DB::transaction(function () use (
@@ -257,7 +275,7 @@ class ProdukController extends Controller
 
         try {
             foreach ($request->file('gambar', []) as $file) {
-                $pathsFotoBaru[] = $file->store('produk', 'public');
+                $pathsFotoBaru[] = $this->simpanGambarWebp($file, 'produk');
             }
 
             DB::transaction(function () use (

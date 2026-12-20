@@ -390,8 +390,8 @@
         .pcard-link{display:flex;flex:1;flex-direction:column;min-width:0;color:inherit;text-decoration:none}
         .pcard-link:hover{color:inherit}
         .pcard-image{display:flex;align-items:center;justify-content:center;width:100%;height:165px;padding:10px;overflow:hidden;background:#f7f9fc;box-sizing:border-box}
-        .pcard-image img{display:block;width:100%;height:100%;object-fit:contain;transition:transform .25s}
-        .pcard:hover .pcard-image img{transform:scale(1.03)}
+        .pcard-image img{display:block;width:100%;height:100%;object-fit:contain;transition:none;transform:none}
+        .pcard:hover .pcard-image img{transform:none}
         .pcard-placeholder{display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:#98a2b3;font-size:11px;text-align:center}
         .pcard-info{display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:10px 10px 12px;box-sizing:border-box}
         .pcard-brand{color:#667085;font-size:10px;line-height:1.4}
