@@ -5,19 +5,19 @@
 @php
     $heroImages = [
         [
-            'file' => 'iphone-18-pro.png',
+            'file' => 'iphone-18-pro.webp',
             'alt' => 'Promo iPhone 18 Pro ELECTROMART',
         ],
         [
-            'file' => 'infinix-xbook-14-neo.png',
+            'file' => 'infinix-xbook-14-neo.webp',
             'alt' => 'Promo Infinix XBOOK 14 Neo',
         ],
         [
-            'file' => 'starlink-standard-v4.png',
+            'file' => 'starlink-standard-v4.webp',
             'alt' => 'Promo Starlink Standard V4',
         ],
         [
-            'file' => 'windows-11-campus.png',
+            'file' => 'windows-11-campus.webp',
             'alt' => 'Promo Windows 11 Back to Campus',
         ],
     ];
@@ -1255,15 +1255,15 @@
                 <div class="em-side-ad" data-em-side-slider>
                     <div class="em-side-track">
                         <a href="{{ route('shop.index') }}" class="em-side-slide" aria-label="Promo smartphone 1" wire:navigate>
-                            <img src="{{ asset('assets/gambar/iklan/promo-smartphone.png') }}"
+                            <img src="{{ asset('assets/gambar/iklan/promo-smartphone.webp') }}"
                                  alt="Promo smartphone premium" loading="eager">
                         </a>
                         <a href="{{ route('shop.index') }}" class="em-side-slide" aria-label="Promo smartphone 2" wire:navigate>
-                            <img src="{{ asset('assets/gambar/iklan/promo-smartphone-2.png') }}"
+                            <img src="{{ asset('assets/gambar/iklan/promo-smartphone-2.webp') }}"
                                  alt="Promo smartphone kamera unggulan" loading="lazy">
                         </a>
                         <a href="{{ route('shop.index') }}" class="em-side-slide" aria-label="Promo smartphone 3" wire:navigate>
-                            <img src="{{ asset('assets/gambar/iklan/promo-smartphone-3.png') }}"
+                            <img src="{{ asset('assets/gambar/iklan/promo-smartphone-3.webp') }}"
                                  alt="Promo smartphone dan aksesori" loading="lazy">
                         </a>
                     </div>
@@ -1284,15 +1284,15 @@
                 <div class="em-side-ad" data-em-side-slider>
                     <div class="em-side-track">
                         <a href="{{ route('shop.index') }}" class="em-side-slide" aria-label="Promo gaming 1" wire:navigate>
-                            <img src="{{ asset('assets/gambar/iklan/promo-gaming-aksesori.png') }}"
+                            <img src="{{ asset('assets/gambar/iklan/promo-gaming-aksesori.webp') }}"
                                  alt="Promo headset gaming dan keyboard" loading="lazy">
                         </a>
                         <a href="{{ route('shop.index') }}" class="em-side-slide" aria-label="Promo gaming 2" wire:navigate>
-                            <img src="{{ asset('assets/gambar/iklan/promo-gaming-aksesori-2.png') }}"
+                            <img src="{{ asset('assets/gambar/iklan/promo-gaming-aksesori-2.webp') }}"
                                  alt="Promo mouse gaming dan keyboard RGB" loading="lazy">
                         </a>
                         <a href="{{ route('shop.index') }}" class="em-side-slide" aria-label="Promo gaming 3" wire:navigate>
-                            <img src="{{ asset('assets/gambar/iklan/promo-gaming-aksesori-3.png') }}"
+                            <img src="{{ asset('assets/gambar/iklan/promo-gaming-aksesori-3.webp') }}"
                                  alt="Promo controller, headset, dan aksesori komputer" loading="lazy">
                         </a>
                     </div>
